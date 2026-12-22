@@ -1,6 +1,6 @@
 # Decisions
 
-Status: backend decisions, written before the build. This file is updated in the same commit as the code it describes.
+Status: the backend is built, deployed and tested (103 automatic tests against the hosted server). The app sections are added as the app is built.
 
 ## 1. Backend: Supabase
 
@@ -49,9 +49,12 @@ Status: backend decisions, written before the build. This file is updated in the
 
 ## 8. Images
 
-- **Chosen:** a script makes two small versions of every image once. The original URL is kept untouched and a small-image field is added. The app still handles any image failing.
-- **Why:** the originals are 1 to 4 MB each, 71 are broken and 130 are on a slow host. Real products serve sized images, and real images still fail.
-- **Reward:** the server does not pick a card with a known missing image as a reward.
+- **Found:** the originals are 1 to 4 MB each and up to 2,600 px wide. 27 return "not found". 130 sit on a host that takes about 4 seconds. 44 more load fine but are random stock photos, not cards.
+- **Chosen:** a script makes two small versions of every image once: a grid size (about 37 KB) and a detail size (about 380 KB), plus a tiny blur placeholder. The original URL is kept untouched and the new fields are added beside it. The app still handles any image failing.
+- **Why:** real products serve sized images, and real images still fail. Downloading 3 MB per grid tile is the main cause of the starter's lag.
+- **Reward:** the server does not pick a card with a known missing image as a reward. Those cards stay in the catalogue and in challenges.
+- **The 44 stock photos are left as they are.** They are valid images in the data we were given, and the server does not judge what a picture shows.
+- **Cost:** the small versions use 830 MB of the 1 GB of free storage.
 
 ## 9. Test accounts
 
@@ -67,6 +70,15 @@ Status: backend decisions, written before the build. This file is updated in the
 
 - `GET /daily`: also returns tomorrow's challenge, the settings, and the reward when the day is finished.
 - `GET /me`: adds today's date and best streak.
-- `Card`: adds a small-image URL and a blur placeholder.
+- `Card`: adds `thumbUrl`, `largeUrl`, `placeholder` and `imageOk`.
 - `POST /auth/login`: accepts the device timezone.
+- `POST /daily/complete`: `reward` is `null` when the user already owns every card.
+- `GET /cards`: adds `order` (`asc` or `desc`).
+- `GET /collection`: adds the day each card was acquired.
 - New: `POST /auth/logout`, `GET /catalogue`, `GET /health`, and the three `/debug` routes.
+
+## Still open
+
+- The daily ping that stops the free project being paused is not set up yet.
+- A search that looks like a database attack is blocked by Supabase's firewall before it reaches our code, and the reply is a web page, not our error format. The app must handle that.
+- Ten wrong passwords lock an email for 15 minutes, including for its real owner.

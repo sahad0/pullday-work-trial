@@ -1,6 +1,6 @@
 # Pullday plan
 
-Status: Day 1 is planned and not started. Nothing below is built yet.
+Status: Day 1 backend is built, deployed and tested. The daily ping (step 15) is still open. A box is ticked only after the check next to it has passed.
 
 ## What we are building
 
@@ -9,66 +9,105 @@ Pullday is a daily-habit card app. Each day the user swipes 8 cards, gets one ne
 ## How we work
 
 - Decisions are made in the main session and written in `DECISIONS.md`.
+- The exact build reference is `backend/SPEC.md`. Code follows the spec; if the spec is wrong, the spec is changed first.
 - Tasks and code are done by sub-agents (Opus), one clear task each.
-- Small commits. The starter is the first commit, untouched.
+- A feature is committed once, when it is finished and its checks pass. Nothing is pushed until asked.
 
-## Day 1: the backend (today)
+## Day 1: the backend
 
-### What gets built
+### Checklist
 
-1. Supabase project: database, API, image storage.
-2. Tables: users, logins, cards, finished days, owned cards, challenge downloads.
-3. The 1,993 cards loaded from `data/data.sql`.
-4. Image script: two small versions of every card image, plus a blur placeholder. Broken images are marked.
-5. All routes below.
-6. Automatic tests for every case below.
-7. The five test accounts.
-8. Deployed and reachable from the internet, with a daily ping so the free project is not paused.
-9. `backend/README.md`: run and deploy from a fresh clone.
+| # | Step | Passes when | Done |
+|---|---|---|---|
+| 1 | Starter committed untouched as the first commit | `git log` shows it first, 33 files | [x] |
+| 2 | Supabase project created (free plan, Mumbai) | Dashboard shows it healthy | [x] |
+| 3 | Hosting proven before building on it | Deploy without Docker, our own login reaches our code, a database transaction commits and rolls back, 10 parallel inserts leave one row | [x] |
+| 4 | Tables created | `npm run setup` runs clean on an empty database, twice | [x] |
+| 5 | Cards loaded | 1,993 rows; one card read back matches `data/cards.json` | [x] |
+| 6 | Login routes | Sign up, log in, log out, wrong password, repeated email | [x] |
+| 7 | User routes | `GET /me` and timezone change return the contract shape | [x] |
+| 8 | Card routes | Search, each sort both ways, paging through all 1,993 with no repeat or gap, single card, catalogue | [x] |
+| 9 | Daily routes | Same 8 cards on every call for one user and day; tomorrow included | [x] |
+| 10 | Complete route | Every case in the test list below | [x] |
+| 11 | Developer routes | Day moves forward and back; reset today; reset account | [x] |
+| 12 | Test accounts | All five log in and show the right state, in three different timezones | [x] |
+| 13 | Images | Small versions in storage for every working image; the broken ones marked | [x] |
+| 14 | Deployed | Every test passes against the public URL | [x] |
+| 15 | Daily ping | The project is touched once a day without us | [ ] |
+| 16 | Documents | `DECISIONS.md` matches what was built; `backend/README.md` written (not yet tried from a fresh clone) | [x] |
+| 17 | Committed | One clean commit per finished feature | [x] |
 
-### Routes
+### Test list
 
-| Area | Routes |
-|---|---|
-| Login | `POST /auth/signup`, `POST /auth/login`, `POST /auth/logout` |
-| User | `GET /me`, `PUT /me/timezone` |
-| Cards | `GET /cards`, `GET /cards/:id`, `GET /catalogue` (light list of all cards) |
-| Collection | `GET /collection` |
-| Daily | `GET /daily` (today and tomorrow), `POST /daily/complete` |
-| Developer | `POST /debug/time`, `POST /debug/reset-today`, `POST /debug/reset-account` |
-| Health | `GET /health` |
+Automatic tests in `backend/test`, run with `npm test` against the deployed server. All pass (103 tests, which include extra cases beyond this list).
 
-### Rules the server enforces
+**Finish once**
+- [x] The same finish sent twice returns the same card and adds none.
+- [x] Ten finishes for one day sent at the same moment leave one finished day and one card.
+- [x] A finish with a new request ID for a finished day returns the first result.
+- [x] A request ID reused for a different day is refused.
 
-- **Day:** the user's local day, taken from the moment of the 8th swipe.
-- **Cards:** the same 8 cards for one user on one day, every time they ask.
-- **Finish:** one per user per day. The finish, the streak step and the reward card are saved together or not at all.
-- **Retry:** the same request sent again returns the first result.
-- **Reward:** one card the user does not own, never one with a known missing image.
-- **Streak:** worked out from finished days.
-- **Clock:** the server's clock decides. The phone's clock is not trusted.
-- **Offline:** a finish can arrive up to 2 days late, only for a day whose cards that user downloaded.
-- **Timezone:** the day never goes backwards. A streak survives travel if under 48 real hours passed.
+**Day and clock**
+- [x] A day in the future is refused.
+- [x] A day more than 2 days old is refused.
+- [x] A day 1 and 2 days old is accepted when its cards were downloaded.
+- [x] A day whose cards were never downloaded is refused.
+- [x] Yesterday's cards finished today count for today (11:55 pm start, 12:03 am finish).
+- [x] The same set of cards cannot be used to finish two days.
 
-### Cases the tests cover
+**Answers**
+- [x] Wrong cards, cards in the wrong order, 7 answers and 9 answers are refused.
+- [x] An unknown rarity is refused.
 
-- The same finish sent twice, and from two phones at the same moment.
-- Response lost, app retries.
-- A day in the future. A day more than 2 days old.
-- A day whose cards were never downloaded.
-- Wrong cards, or not exactly 8 answers.
-- 11:55 pm start, 12:03 am finish.
-- Timezone changed to repeat a day or to stretch it.
-- One user asking for another user's data.
-- The five test accounts in the right state, in any timezone.
-- The day moved forward and back from the developer tools.
-- Card data in the exact shape of `api/contract.ts`.
+**Streak**
+- [x] Finishing day after day adds one each time.
+- [x] Missing a day shows 0, and the next finish shows 1.
+- [x] Moving the day forward then back shows the same streak as before.
+- [x] A late finish for yesterday repairs the streak for today.
 
-### Day 1 is done when
+**Timezone**
+- [x] Switching to a timezone where it is still yesterday does not bring yesterday back.
+- [x] A streak survives a timezone change inside 48 hours.
+- [x] An unknown timezone name is refused.
+- [x] `Asia/Calcutta`, the old name some phones report, is accepted.
 
-- Every test passes against the deployed server.
-- All five test accounts log in and show the right state.
-- `DECISIONS.md` matches what was built.
+**Reward and collection**
+- [x] The reward is a card the user did not own.
+- [x] The reward never has a known missing image.
+- [x] The collection grows by exactly one per finished day.
+
+**Safety**
+- [x] No token, a wrong token and a logged-out token are refused.
+- [x] One user cannot read or finish for another user.
+- [x] Search text with `%`, `_` and quotes returns normal results.
+- [x] Developer routes are refused when the server switch is off.
+- [x] Tables cannot be read through Supabase's own API with the public key.
+
+**Shape**
+- [x] Every response matches `api/contract.ts`, including `grade` as a number and `priceHistory` with `priceCents`.
+
+**Test accounts**
+- [x] `new`: nothing done.
+- [x] `today`: streak 12, today not done, 12 cards.
+- [x] `done`: streak 30, today done, 30 cards.
+- [x] `missed`: streak 0, best 40, 40 cards.
+- [x] `collector`: 300 cards, no streak, today not done.
+- [x] Each is back to this state after being used and signed in again.
+
+### Sub-agent log
+
+Every task handed to a sub-agent, and what came back. A result is trusted only after the check in the checklist passes.
+
+| # | Task | Status | Result |
+|---|---|---|---|
+| 1 | Research: can a re-swipe after a wipe be prevented | Done | No reliable phone storage survives a wipe. Decision 2 in `DECISIONS.md`. |
+| 2 | Open Supabase sign-in in the browser | Done | Signed in by hand. |
+| 3 | Create the Supabase project and save its details | Done | Project `pullday-test`, Mumbai, free plan. Details in `backend/.env.local` (not in git). |
+| 4 | Prove the hosting works (checklist step 3) | Done | All 9 checks passed on the free project. Response time 30 to 160 ms, about 0.6 s after idle. |
+| 5 | Build the backend from `backend/SPEC.md` (steps 4 to 12, 14) | Done | Deployed. Builder's own checks pass on every route. Then simplified to one `db/schema.sql` and one `npm run setup`. Independent tests still to run. |
+| 6 | Write and run the test list against the deployed server | Done | 103 tests written. Every line of the test list passed. 2 extra tests failed: the login limit could be bypassed by parallel requests, and a token without `Bearer` was accepted. |
+| 8 | Fix the 2 failures, plus login timing that revealed which emails have accounts | Done | All three fixed and deployed. 103 of 103 tests pass, two runs in a row. |
+| 7 | Image script: small versions of every card image (step 13) | Done | 1,966 cards have small versions. 27 are marked broken (not 71 as first counted: 44 of those load, as stock photos). 830 MB of the 1 GB storage used. |
 
 ## Days 2 to 5
 
@@ -80,7 +119,4 @@ Pullday is a daily-habit card app. Each day the user swipes 8 cards, gets one ne
 | 5 | Proof and hand-in | Performance script, after numbers, 5-minute run, emulator check, APK, documents, screen recording. |
 | Any | Requirement change | Their mid-trial change, when it arrives. |
 
-## Needed before Day 1 starts
-
-1. Supabase: logged in, in the browser the agent can use.
-2. The name and email to use for git commits.
+Each day gets its own checklist and test list in this file before its work starts.
