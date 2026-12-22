@@ -1,0 +1,21 @@
+import { useEffect, type ReactNode } from 'react';
+import type { ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+
+type Props = { delay: number; style?: ViewStyle; children: ReactNode };
+
+// Used instead of Reanimated's `entering`, which left the content hidden with reduced motion on.
+export function FadeUp({ delay, style, children }: Props) {
+  const shown = useSharedValue(0);
+
+  useEffect(() => {
+    shown.value = withDelay(delay, withTiming(1, { duration: 250 }));
+  }, [shown, delay]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: shown.value,
+    transform: [{ translateY: (1 - shown.value) * 24 }],
+  }));
+
+  return <Animated.View style={[style, animatedStyle]}>{children}</Animated.View>;
+}
