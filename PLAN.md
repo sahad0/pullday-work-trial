@@ -85,7 +85,7 @@ Automatic tests in `backend/test`, run with `npm test` against the deployed serv
 - [x] Tables cannot be read through Supabase's own API with the public key.
 
 **Shape**
-- [x] Every response matches `api/contract.ts`, including `grade` as a number and `priceHistory` with `priceCents`.
+- [x] Every response matches `src/api/contract.ts`, including `grade` as a number and `priceHistory` with `priceCents`.
 
 **Test accounts**
 - [x] `new`: nothing done.
@@ -97,12 +97,63 @@ Automatic tests in `backend/test`, run with `npm test` against the deployed serv
 
 ## Days 2 to 5
 
-| Day | Title | Covers |
-|---|---|---|
-| 2 | App foundation and collection | Measure the starter first. Login, data saved on the phone, sync, collection grid, search and sort, image handling. |
-| 3 | The daily loop | Swipe challenge, reveal, streak, offline and kill recovery, developer menu, reminder notification. |
-| 4 | Design and animation | The designs, motion, loading / empty / error / offline states, accessibility, large fonts, reduced motion. |
-| 5 | Proof and hand-in | Performance script, after numbers, 5-minute run, emulator check, APK, documents, screen recording. |
-| Any | Requirement change | Their mid-trial change, when it arrives. |
+| Phase | Day | Title | Covers |
+|---|---|---|---|
+| 1 | 2 | Foundation | Packages, folders, theme, text, scaling, fonts, shared components, API layer, login, navigation. |
+| 2 | 3 | Features | Collection with search and sort, swipe challenge, reveal, streak, offline and kill recovery, developer menu, reminder notification. |
+| 3 | 4 | Polish and measurement | Animation, loading / empty / error / offline states, accessibility, largest font, reduced motion. Measure the starter (release build of the first commit) and our build with one script, then fix what the numbers show. |
+| 4 | 5 | Proof and hand-in | After numbers, emulator check, APK, documents, screen recording. |
+| Any | Any | Requirement change | Their mid-trial change, when it arrives. |
 
-Each day gets its own checklist and test list in this file before its work starts.
+Each phase gets its own checklist and test list in this file before its work starts.
+
+### Things in the brief that are easy to miss
+
+- The starter is measured from its own commit (`8e0f1db`), in Phase 3, and the starter's test IDs must stay the same, so one script drives both builds.
+- Numbers come from release builds. The reviewers use an emulator with 2 cores and 2 GB RAM, so heavy effects (blur, Skia, big shadows) are a risk.
+- `KNOWN_ISSUES.md` lists six tester complaints. Each one needs a found cause, a fix and a proof.
+- Nothing may clip at the largest font size, so font scaling stays on and no text sits in a fixed height.
+- The developer menu must be reachable in the release APK.
+- `app.json` allows rotation and follows the system dark mode. Both need a decision.
+- Native code that is not needed earns nothing.
+- No real app names or logos. The feel can be playful, but no other app's mascot, name or look.
+- Small, frequent commits.
+
+## Phase 1: foundation (Day 2)
+
+### Decisions
+
+- **Server data:** TanStack Query with Axios. One Axios client adds the token and turns server errors into one error shape.
+- **Saved on the phone:** MMKV for app data, SecureStore for the login token.
+- **Lists and images:** FlashList and expo-image.
+- **Motion:** Gesture Handler and Reanimated.
+- **Keyboard:** react-native-keyboard-controller, used once inside `Screen`.
+- **Scaling:** React Native sizes are already independent of pixel density. One small `scale()` helper adjusts sizes by screen width, with a limit so tablets do not blow up. System font scaling stays on.
+- **Text:** one `AppText` component. Variants (`display`, `title`, `body`, `label`, `caption`) and weights live in one typography file. A font change is one file.
+- **Colours:** components use names (`background`, `surface`, `textPrimary`, `primary`, `danger`), never hex values. One light palette now. Dark mode later is a second palette.
+- **Folders:**
+
+```
+src/
+  app/          routes only, thin
+  features/     auth, daily, reveal, collection, card, dev-menu
+  components/   shared UI: AppText, Button, Screen, ...
+  theme/        colors, typography, spacing, radius
+  api/          client, contract, query keys
+  utils/        scale, storage, day, format
+```
+
+### Checklist
+
+| # | Step | Passes when | Done |
+|---|---|---|---|
+| 2 | Packages installed | `npx expo install --check` is clean, `expo-doctor` is clean | [x] |
+| 3 | Development build | The app opens on the emulator (done) and on the phone (not yet) | [ ] |
+| 4 | Folders moved to `src/` | Typecheck clean, every old screen still opens, test IDs unchanged | [x] |
+| 5 | Theme | Colours, spacing, radius and type in one place; no hex value in a screen | [x] |
+| 6 | Fonts | Loaded before the splash screen hides; no flash of the system font | [x] |
+| 7 | `AppText` and scaling | Looks right at 360 dp and 412 dp wide, and at the largest font size | [x] |
+| 8 | Shared components | Button, Screen, Icon button, with press feedback and 48 dp touch targets | [x] |
+| 9 | API layer | Axios client, token, errors, query client; `/health` and `/me` work | [x] |
+| 10 | Login | Sign in, wrong password, no network, token kept after the app is killed, sign out | [x] |
+| 11 | Navigation shell | Tabs and login gate; no flash of the wrong screen on a cold start | [x] |

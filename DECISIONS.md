@@ -69,6 +69,17 @@ Status: the backend is built, deployed and covered by automatic tests that run a
 - The card count, the rarities and the day rules are settings on the server, sent to the app with the challenge.
 - If the card count changes, one setting changes. The app reads the count from the challenge.
 
+## 11. App foundation
+
+- **One place for each design value.** Colours, fonts, spacing and radius live in `src/theme`. Screens use names such as `primary` and `textPrimary`, never hex values. A dark mode would be a second palette, picked in `useTheme`.
+- **One text component.** Every text goes through `AppText`, so the font can be changed in one file.
+- **Scaling.** React Native sizes already follow the pixel density. `scale()` only adjusts for screen width, by half the difference and within 0.85 to 1.25.
+- **Large system fonts.** Font scaling is never turned off, but each text style has a limit, set in `typography.ts`: display 1.15, title 1.25, heading 1.6, body 2, inputs and buttons 1.5, label and caption 1.5. Big headings grow little, as Android 14 and iOS do with their own large text. Reading text can reach 200%. The trade-off: labels, inputs and buttons stop at 150%, below the 200% that WCAG and Apple recommend.
+- **Portrait and light only.** The starter allowed rotation and followed the system dark mode. Neither is designed yet, so both are fixed for now. `expo-system-ui` makes the light setting work on Android too.
+- **Server data:** TanStack Query with one Axios client. The login token is in SecureStore; other saved data is in MMKV.
+- **Development build, not Expo Go.** MMKV and the keyboard package have native code. This stays inside the managed workflow: `android/` is generated and not committed.
+- **The tab is called "Binder".** The starter called it "Collection". Its test IDs are unchanged.
+
 ## Contract changes
 
 - `GET /daily`: also returns tomorrow's challenge, the settings, and the reward when the day is finished.

@@ -10,15 +10,18 @@ This is a work-trial project, not a real product. The repo starts from the start
 | --- | --- |
 | Backend | Built, deployed and tested |
 | Card images | Small versions made and stored |
-| App | Still the starter. Work starts next: measure it, then rebuild it on the backend |
+| App | Foundation built: theme, shared components, API layer and login. The Today, collection, card and reveal screens are still the starter's and are rebuilt next |
 
 ## What is where
 
 | Path | What |
 | --- | --- |
-| `app/`, `components/`, `lib/` | The app (Expo, expo-router). Still the starter code |
-| `api/contract.ts` | The typed API the app talks to |
-| `api/client.ts` | Fetch wrapper. Reads the server URL from `EXPO_PUBLIC_API_URL` |
+| `src/app/` | Routes (expo-router). Thin files that point at a feature screen |
+| `src/features/` | One folder per feature: `auth`, `daily`, `collection`, `card`, `reveal` |
+| `src/components/` | Shared UI: `AppText`, `Button`, `TextField`, `Screen` and others |
+| `src/theme/` | Colours, fonts, spacing and radius. The only place with colour and font values |
+| `src/utils/` | Plain helpers: `scale`, `storage`, day and format |
+| `src/api/` | The typed contract and the Axios client. The client uses the hosted server by default |
 | `backend/` | The server behind the contract |
 | `data/` | The card catalogue as given (`schema.sql`, `data.sql`, `cards.json`). Not changed |
 | `DECISIONS.md` | What was decided, and why |
@@ -80,16 +83,22 @@ npm test                     # runs the tests against the hosted server
 
 The app uses yarn. The backend uses npm.
 
+The app has native packages, so it needs a development build. It does not open in Expo Go.
+
 ```bash
 yarn install
-yarn start
+npx expo run:android     # builds and installs the development build, then starts Metro
 ```
 
-Open it in Expo Go, or build a development build:
+After the first build, `yarn start` is enough.
+
+On Windows, a long folder path can break the native build (260-character limit). If it does, build with:
 
 ```bash
-npx expo run:android
+env 'ORG_GRADLE_PROJECT_expo.android.cmakeObjectPathMax=255' npx expo run:android
 ```
+
+Sign in with one of the test accounts above.
 
 ### Build an APK
 
