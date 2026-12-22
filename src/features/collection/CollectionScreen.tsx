@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 
 import type { Card } from '@/api/contract';
-import CardTile from '@/components/CardTile';
+import CardTile from '@/features/collection/CardTile';
 import cardsData from '@/data/cards.json';
 import { OWNED_300 } from '@/data/owned';
 

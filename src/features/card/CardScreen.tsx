@@ -3,7 +3,7 @@ import { Image, ScrollView, Text, View } from 'react-native';
 
 import type { Card } from '@/api/contract';
 import cardsData from '@/data/cards.json';
-import { formatGrade, formatPrice } from '@/lib/format';
+import { formatGrade, formatPrice } from '@/utils/format';
 
 const cards = cardsData as Card[];
 

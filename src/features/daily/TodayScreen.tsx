@@ -3,10 +3,10 @@ import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import type { Card, Rarity } from '@/api/contract';
-import SwipeCard from '@/components/SwipeCard';
+import SwipeCard from '@/features/daily/SwipeCard';
 import cardsData from '@/data/cards.json';
-import { CARDS_PER_DAY, pickDailyCards } from '@/lib/daily';
-import { formatDay, todayKey } from '@/lib/day';
+import { CARDS_PER_DAY, pickDailyCards } from '@/utils/daily';
+import { formatDay, todayKey } from '@/utils/day';
 
 const cards = cardsData as Card[];
 
