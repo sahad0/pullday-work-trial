@@ -66,6 +66,7 @@ Automatic tests in `backend/test`, run with `npm test` against the deployed serv
 
 **Timezone**
 - [x] Switching to a timezone where it is still yesterday does not bring yesterday back.
+- [x] The same is true when the server has not seen the new day before the switch.
 - [x] Missing a day resets the streak, even if the timezone changed afterwards.
 - [x] A traveller whose calendar skips a day keeps the streak.
 - [x] An unknown timezone name is refused.

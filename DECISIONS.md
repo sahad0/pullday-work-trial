@@ -40,7 +40,8 @@ Status: the backend is built, deployed and covered by automatic tests that run a
 - **The problem:** the same moment is a different day in different places. When a user travels, or changes the phone's timezone, their "today" can jump back or forward. Jumping back could let them play a day twice. Jumping forward can skip a calendar day they never had.
 - **Rule 1: the day never goes backwards.** The server remembers the latest day it has seen for the user. No day can be played twice and there is never more than one card per day.
 - **Rule 2: back-to-back days in either place keep the streak.** Each finished day is saved with the timezone it was finished in. If the calendar skipped one day, the streak still continues when the new finish falls on the next day in the timezone of the previous finish. Los Angeles Monday night, then Tokyo Wednesday morning, is Tuesday in Los Angeles, so the streak is kept.
-- **Why it cannot be abused:** a day missed at home is missed in both timezones. Changing the phone's timezone afterwards does not change where the previous day was finished.
+- **What is prevented:** changing the phone's clock does nothing. A day that has ended cannot become today again, because the server stores today in the old timezone before it changes the timezone. The traveller rule cannot bring back a missed day, because a day missed at home is missed in both timezones.
+- **What cannot be fully prevented:** a user who changes the phone's timezone before their day ends looks the same as a real traveller, so they can stretch that day by some hours. Stopping that would need location checks, which is too much for a daily streak.
 - **Tried and removed:** keeping the streak for any timezone change inside 48 hours. That also brought back a streak after a really missed day.
 - **Cost:** a timezone change can make one day a few hours longer or shorter, the same as for a real traveller.
 

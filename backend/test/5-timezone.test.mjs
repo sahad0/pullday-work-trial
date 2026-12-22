@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import { bestStreak, currentStreak } from '../supabase/functions/api/daily/streak.ts';
 import { dayInTimezone } from '../supabase/functions/api/shared/days.ts';
-import { addDays, assertError, assertOk, newEmail, newUser, noonTimezone, PASSWORD, request } from './helpers.mjs';
+import {
+  addDays, assertError, assertOk, connectToDatabase, newEmail, newUser, noonTimezone, PASSWORD, request,
+} from './helpers.mjs';
+
+const sql = connectToDatabase();
+after(() => sql.end());
 
 // Always 25 hours apart, so it is always at least one day earlier in Pago Pago.
 const FAR_EAST = 'Pacific/Kiritimati';
@@ -31,6 +36,15 @@ test('switching to a timezone where it is still yesterday does not bring yesterd
   const daily = await user.daily();
   assert.equal(daily.day, day);
   assert.equal(daily.completed, true);
+});
+
+test('a day the server has not seen yet does not go back when the timezone changes', async () => {
+  const user = await newUser(FAR_EAST);
+  const { today } = await user.me();
+  // As if the app was last opened the day before.
+  await sql`update users set day_high_water = ${addDays(today, -1)} where id = ${user.userId}`;
+
+  assert.equal((await user.setTimezone(FAR_WEST)).today, today);
 });
 
 test('missing a day resets the streak even if the timezone changed', async () => {

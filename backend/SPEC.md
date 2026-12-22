@@ -57,7 +57,7 @@ backend/
 - `local_day = (effective_now at time zone users.timezone)::date`.
 - `today = greatest(local_day, day_high_water)`. Every authenticated daily, me and complete call stores `today` back into `day_high_water`.
 - Timezones are checked against `pg_timezone_names`. An unknown name is a 400.
-- `PUT /me/timezone` and a login that sends a timezone store it.
+- `PUT /me/timezone` and a login that sends a timezone store it. The same statement first stores `today` in the old timezone into `day_high_water`.
 
 ## Deck
 

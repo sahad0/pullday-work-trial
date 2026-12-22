@@ -34,6 +34,14 @@ export async function checkTimezone(sql: Db, timezone: string) {
   }
 }
 
+// Today in the old timezone is stored first. Inside `set`, `timezone` is still the old one.
 export async function setTimezone(sql: Db, userId: string, timezone: string) {
-  await sql`update users set timezone = ${timezone} where id = ${userId}`;
+  await sql`
+    update users
+    set day_high_water = greatest(
+        ((now() + debug_offset_days * interval '1 day') at time zone timezone)::date,
+        day_high_water
+      ),
+      timezone = ${timezone}
+    where id = ${userId}`;
 }
