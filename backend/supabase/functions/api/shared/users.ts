@@ -34,9 +34,6 @@ export async function checkTimezone(sql: Db, timezone: string) {
   }
 }
 
-// The app sends its timezone on every login. Only a real change may start the travel grace.
 export async function setTimezone(sql: Db, userId: string, timezone: string) {
-  await sql`
-    update users set timezone = ${timezone}, tz_changed_at = now()
-    where id = ${userId} and timezone <> ${timezone}`;
+  await sql`update users set timezone = ${timezone} where id = ${userId}`;
 }

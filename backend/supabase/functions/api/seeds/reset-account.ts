@@ -9,7 +9,7 @@ export async function resetAccount(sql: Sql, userId: string) {
   await sql.begin(async (tx) => {
     await tx`
       update users
-      set debug_offset_days = 0, day_high_water = null, tz_changed_at = null
+      set debug_offset_days = 0, day_high_water = null
       where id = ${userId}`;
     await tx`delete from completions where user_id = ${userId}`;
     await tx`delete from user_cards where user_id = ${userId}`;
@@ -37,18 +37,15 @@ async function addFinishedDays(tx: TransactionSql, user: User, count: number, la
   const userCards = [];
   for (let i = 0; i < count; i++) {
     const day = addDays(lastDay, -i);
-    const finishedAt = timeOnDay(user, day);
     completions.push({
       user_id: user.id,
       day,
       request_id: `seed-${day}`,
       deck_day: day,
       answers: tx.json([]),
-      completed_at_client: finishedAt,
-      received_at: finishedAt,
+      completed_at_client: user.effective_now,
       timezone: user.timezone,
       reward_card_id: rewards[i].id,
-      streak_after: count - i,
     });
     userCards.push({
       user_id: user.id,
@@ -59,15 +56,12 @@ async function addFinishedDays(tx: TransactionSql, user: User, count: number, la
   }
 
   await tx`insert into completions ${tx(completions)}`;
+  await tx`
+    update completions
+    set completed_at_client = (day + time '12:00') at time zone timezone,
+      received_at = (day + time '12:00') at time zone timezone
+    where user_id = ${user.id}`;
   await tx`insert into user_cards ${tx(userCards)}`;
-}
-
-// The current time of day, moved back to an earlier day.
-function timeOnDay(user: User, day: string) {
-  const time = new Date(user.effective_now);
-  const daysAgo = (Date.parse(user.today) - Date.parse(day)) / (24 * 60 * 60 * 1000);
-  time.setUTCDate(time.getUTCDate() - daysAgo);
-  return time;
 }
 
 // Every sixth card, the same rule as the starter's data/owned.ts.

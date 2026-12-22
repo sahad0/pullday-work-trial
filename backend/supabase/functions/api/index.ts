@@ -13,4 +13,9 @@ if (!url) throw new Error('SUPABASE_DB_URL is not set');
 
 const app = createApp(createDb(url), '/api');
 
-Deno.serve((req) => app.fetch(req));
+Deno.serve(async (req) => {
+  const response = await app.fetch(req);
+  // Supabase sometimes never sends the response if part of the request was left unread.
+  if (!req.bodyUsed) await req.arrayBuffer();
+  return response;
+});

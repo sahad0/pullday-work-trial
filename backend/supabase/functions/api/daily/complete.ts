@@ -6,7 +6,7 @@ import { apiError, invalidRequest } from '../shared/errors.ts';
 import { CARDS_PER_DAY, OFFLINE_WINDOW_DAYS, RARITIES, type Rarity } from '../shared/settings.ts';
 import { loadUser } from '../shared/users.ts';
 import { getDeck, pickReward } from './deck.ts';
-import { currentStreak, latestCompletion, nextStreak, recomputeLaterStreaks } from './streak.ts';
+import { currentStreak, finishedDays } from './streak.ts';
 
 const MAX_REQUEST_ID_LENGTH = 100;
 
@@ -109,26 +109,25 @@ export async function completeDay(sql: Sql, userId: string, request: CompleteReq
     // 7. Pick the reward.
     const reward = await pickReward(tx, userId, day);
 
-    // 8. Save the finished day, the card and the streak.
-    const streakAfter = nextStreak(await latestCompletion(tx, userId, day), day);
+    // 8. Save the finished day and the card.
+    // received_at includes the debug days, so the streak rules also work with time travel.
     await tx`
       insert into completions (
         user_id, day, request_id, deck_day, answers,
-        completed_at_client, timezone, reward_card_id, streak_after
+        completed_at_client, received_at, timezone, reward_card_id
       ) values (
         ${userId}, ${day}, ${requestId}, ${deckDay}, ${tx.json(answers)},
-        ${completedAt}, ${user.timezone}, ${reward?.id ?? null}, ${streakAfter}
+        ${completedAt}, ${user.effective_now}, ${user.timezone}, ${reward?.id ?? null}
       )`;
     if (reward) {
       await tx`
         insert into user_cards (user_id, card_id, acquired_day, source)
         values (${userId}, ${reward.id}, ${day}, 'daily')`;
     }
-    await recomputeLaterStreaks(tx, userId, day, streakAfter);
 
-    // 9. Finishing an older day can change today's streak, so read it again.
-    const latest = await latestCompletion(tx, userId, user.today);
-    return { reward, streak: currentStreak(latest, user.today), alreadyCompleted: false };
+    // 9. The streak as of today, also when an older day was finished.
+    const streak = currentStreak(await finishedDays(tx, userId), user.today);
+    return { reward, streak, alreadyCompleted: false };
   });
 }
 
@@ -139,8 +138,8 @@ async function alreadyCompleted(
   completion: Completion,
 ) {
   const reward = completion.reward_card_id ? await findCard(tx, completion.reward_card_id) : null;
-  const latest = await latestCompletion(tx, userId, today);
-  return { reward, streak: currentStreak(latest, today), alreadyCompleted: true };
+  const streak = currentStreak(await finishedDays(tx, userId), today);
+  return { reward, streak, alreadyCompleted: true };
 }
 
 async function findDeckDay(tx: TransactionSql, userId: string, day: string, answers: Answer[]) {

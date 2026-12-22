@@ -18,7 +18,6 @@ create table if not exists public.users (
   email              text not null unique check (email = lower(email)),
   password_hash      text not null,
   timezone           text not null,
-  tz_changed_at      timestamptz,
   debug_offset_days  int not null default 0,
   day_high_water     date,          -- the latest day this user has seen; their day never goes below it
   seed_kind          text check (seed_kind in ('new', 'today', 'done', 'missed', 'collector')),
@@ -34,13 +33,6 @@ create table if not exists public.sessions (
 );
 
 create index if not exists sessions_user_idx on public.sessions (user_id);
-
-create table if not exists public.login_failures (
-  email  text not null,
-  at     timestamptz not null default now()
-);
-
-create index if not exists login_failures_email_idx on public.login_failures (email, at);
 
 -- One row the first time a day's cards are sent to a user.
 create table if not exists public.daily_issues (
@@ -61,7 +53,6 @@ create table if not exists public.completions (
   received_at          timestamptz not null default now(),
   timezone             text not null,
   reward_card_id       text references public.cards,
-  streak_after         int not null check (streak_after > 0),
   primary key (user_id, day),
   unique (user_id, request_id)
 );
@@ -81,7 +72,6 @@ alter table public.cards enable row level security;
 alter table public.card_images enable row level security;
 alter table public.users enable row level security;
 alter table public.sessions enable row level security;
-alter table public.login_failures enable row level security;
 alter table public.daily_issues enable row level security;
 alter table public.completions enable row level security;
 alter table public.user_cards enable row level security;

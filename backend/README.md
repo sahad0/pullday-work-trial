@@ -20,7 +20,8 @@ supabase/functions/api/
   shared/       database, settings, errors, body reading, days, users, card shape
 db/schema.sql          our tables (`cards` comes from ../data/schema.sql, unchanged)
 src/dev-server.ts      entry on Node
-scripts/               setup and smoke test
+scripts/               setup and card images
+test/                  tests that call a running server
 ```
 
 ## Run it locally
@@ -34,7 +35,7 @@ From `backend/`:
 3. `npm run setup` creates the tables, loads the 1,993 cards from `../data/data.sql` and creates the test accounts. It is safe to run again.
 4. `npm run dev` starts the API on `http://localhost:8787`.
 
-`npm run smoke` calls every route once on the local server. `npm run smoke -- <base url>` does the same on another one. `npm run typecheck` checks the types.
+`npm test` runs the tests against the hosted server. Set `API_URL` to test another one. `npm run test:cleanup` deletes the users they created. `npm run typecheck` checks the types.
 
 ## Images
 

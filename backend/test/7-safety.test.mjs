@@ -104,27 +104,13 @@ test('sign up refuses a short password, a bad email and an email already in use'
   assertError(await signUp({ email: email.toUpperCase() }), 409, 'email_taken');
 });
 
-test('ten wrong passwords in 15 minutes lock that email, and only that one', async () => {
-  const [locked, other] = await Promise.all([newUser(), newUser()]);
-  const login = (email, password) => request('POST', '/auth/login', { body: { email, password } });
-
-  for (let i = 0; i < 10; i++) {
-    assertError(await login(locked.email, 'wrong-password'), 401, 'invalid_credentials');
-  }
-  assertError(await login(locked.email, PASSWORD), 429);
-  assertOk(await login(other.email, PASSWORD));
-
-  await sql`update login_failures set at = at - interval '15 minutes' where email = ${locked.email}`;
-  assertOk(await login(locked.email, PASSWORD));
-});
-
-test('sending wrong passwords at the same moment does not get past the limit of ten', async () => {
+test('a wrong password and an unknown email are refused', async () => {
   const { email } = await newUser();
-  const responses = await Promise.all(
-    Array.from({ length: 30 }, () => request('POST', '/auth/login', { body: { email, password: 'wrong-password' } })),
-  );
-  const checked = responses.filter((response) => response.status === 401).length;
-  assert.ok(checked <= 10, `${checked} of 30 passwords were checked`);
+  const login = (body) => request('POST', '/auth/login', { body });
+
+  assertError(await login({ email, password: 'wrong-password' }), 401, 'invalid_credentials');
+  assertError(await login({ email: newEmail(), password: PASSWORD }), 401, 'invalid_credentials');
+  assertOk(await login({ email, password: PASSWORD }));
 });
 
 // ---------- strange input ----------
@@ -285,7 +271,7 @@ test("tables cannot be read or written through Supabase's own API with the publi
 
   const schema = readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8');
   const tables = [...schema.matchAll(/create table if not exists public\.(\w+)/g)].map((match) => match[1]);
-  assert.equal(tables.length, 7);
+  assert.equal(tables.length, 6);
 
   for (const table of tables) {
     const read = await call('GET', `/rest/v1/${table}?limit=1`);
@@ -293,6 +279,6 @@ test("tables cannot be read or written through Supabase's own API with the publi
     assert.ok(!Array.isArray(read.body), `${table} returned rows`);
     assert.equal(read.body.code, '42501', 'permission denied by the database');
   }
-  const write = await call('POST', '/rest/v1/login_failures', { email: newEmail() });
+  const write = await call('POST', '/rest/v1/users', { email: newEmail() });
   assert.ok([401, 403, 404].includes(write.status), `a write gave ${write.status}`);
 });

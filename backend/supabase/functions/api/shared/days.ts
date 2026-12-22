@@ -11,3 +11,13 @@ export function isDay(value: string): boolean {
   // JavaScript reads 2026-02-30 as 2 March, so check that the day comes back unchanged.
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
+
+export function dayInTimezone(instant: Date, timezone: string): string {
+  // The en-CA format is YYYY-MM-DD.
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: timezone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(instant);
+}

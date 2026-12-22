@@ -1,6 +1,5 @@
 import { Hono } from 'hono';
 import type { AuthEnv } from '../auth/sessions.ts';
-import { recomputeLaterStreaks } from '../daily/streak.ts';
 import { getMe } from '../me/get-me.ts';
 import { resetAccount } from '../seeds/reset-account.ts';
 import { readBody } from '../shared/body.ts';
@@ -34,7 +33,6 @@ export function debugRoutes(sql: Sql) {
           delete from user_cards
           where user_id = ${userId} and card_id = ${completion.reward_card_id}`;
       }
-      await recomputeLaterStreaks(tx, userId, today, 0);
     });
     return c.json(await getMe(sql, userId));
   });

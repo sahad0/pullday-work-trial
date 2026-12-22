@@ -32,7 +32,6 @@ The server decides everything that has value: which day it is for the user, whic
 | `cards_mismatch` | 422 | Wrong cards, or the right cards in the wrong order |
 | `not_issued` | 422 | The user never downloaded these cards |
 | `deck_already_used` | 422 | These cards already finished another day |
-| `too_many_attempts` | 429 | 10 failed logins for this email in 15 minutes |
 | `internal` | 500 | Something failed on the server |
 
 An unknown route without a valid token gives 401, because the token is checked first.
@@ -100,9 +99,9 @@ Signs the user in. A test account is put back to its starting state first.
 
 The response is the same as signup.
 
-An unknown email and a wrong password give the same error and take about the same time, so nobody can find out who has an account from this route. After 10 failures even the right password is refused until the 15 minutes pass.
+An unknown email and a wrong password give the same error.
 
-Errors: `invalid_request`, `invalid_timezone`, `invalid_credentials`, `too_many_attempts`.
+Errors: `invalid_request`, `invalid_timezone`, `invalid_credentials`.
 
 ```bash
 curl -X POST $API/auth/login -H 'Content-Type: application/json' \
@@ -358,7 +357,7 @@ curl $API/daily -H 'Authorization: Bearer <token>'
 
 ### POST /daily/complete
 
-Finishes a day. The server saves the day, picks the reward card and updates the streak, all together or not at all. Wrong guesses do not matter: finishing all 8 is what counts.
+Finishes a day. The server picks the reward card, then saves the day and the card together or not at all. Wrong guesses do not matter: finishing all 8 is what counts.
 
 | Request field | Type | Required | Rules |
 |---|---|---|---|
@@ -486,9 +485,9 @@ curl $API/health
 | Offline window | Up to 2 days late (`OFFLINE_WINDOW_DAYS`), and only with downloaded cards |
 | Timezone | A change never brings an earlier day back |
 | Reward | A card the user does not own, with a working image |
-| Streak | Plus 1 when the day before is finished, otherwise back to 1. Shows 0 once a full day is missed |
-| Late finish | Finishing a missed day late repairs the streak of the days after it |
-| Travel | One missing day is forgiven if the timezone changed after the last finish and less than 48 hours passed (`TRAVEL_GRACE_HOURS`) |
+| Streak | Days finished in a row, counted from the saved days, ending today or yesterday. A missed day ends it, even after a timezone change |
+| Travel | One skipped day is allowed if the later finish was still on the next day in the timezone of the finish before it. Example: Los Angeles on Monday, then Tokyo on Wednesday |
+| Late finish | Finishing a missed day late, inside the offline window, repairs the streak |
 | Session | A token lasts 30 days (`SESSION_DAYS`) |
 
 ## Test accounts

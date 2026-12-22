@@ -39,18 +39,17 @@ backend/
 
 ## Settings (one module)
 
-`CARDS_PER_DAY = 8`, `RARITIES = ['common','rare','holo']`, `DIRECTIONS = { left:'common', right:'rare', up:'holo' }`, `OFFLINE_WINDOW_DAYS = 2`, `TRAVEL_GRACE_HOURS = 48`, `SESSION_DAYS = 30`. Secrets from env: `DECK_SECRET`, `DEBUG_TOOLS` (`1` enables `/debug/*`).
+`CARDS_PER_DAY = 8`, `RARITIES = ['common','rare','holo']`, `DIRECTIONS = { left:'common', right:'rare', up:'holo' }`, `OFFLINE_WINDOW_DAYS = 2`, `SESSION_DAYS = 30`. Secrets from env: `DECK_SECRET`, `DEBUG_TOOLS` (`1` enables `/debug/*`).
 
 ## Tables
 
 - `cards`: exactly as given in `data/schema.sql`. Nothing is added to it.
 - `card_images`: `card_id text pk references cards`, `thumb_url text`, `large_url text`, `placeholder text`, `image_ok boolean not null default true`. A card with no row counts as working, with null URLs.
-- `users`: `id uuid pk`, `email text unique` (stored lower case), `password_hash text` (pgcrypto bcrypt), `timezone text`, `tz_changed_at timestamptz`, `debug_offset_days int default 0`, `day_high_water date`, `seed_kind text` (null for normal users), `created_at`.
+- `users`: `id uuid pk`, `email text unique` (stored lower case), `password_hash text` (pgcrypto bcrypt), `timezone text`, `debug_offset_days int default 0`, `day_high_water date`, `seed_kind text` (null for normal users), `created_at`.
 - `sessions`: `token_hash text pk` (sha256 of the token), `user_id`, `created_at`, `expires_at`, `revoked_at`.
 - `daily_issues`: `(user_id, day) pk`, `first_issued_at`. One row the first time a day's cards are sent to a user.
-- `completions`: `(user_id, day) pk`, `unique (user_id, request_id)`, `deck_day date`, `answers jsonb`, `completed_at_client timestamptz`, `received_at timestamptz default now()`, `timezone text`, `reward_card_id text null references cards`, `streak_after int`.
+- `completions`: `(user_id, day) pk`, `unique (user_id, request_id)`, `deck_day date`, `answers jsonb`, `completed_at_client timestamptz`, `received_at timestamptz default now()`, `timezone text`, `reward_card_id text null references cards`.
 - `user_cards`: `(user_id, card_id) pk`, `acquired_day date`, `source text check in ('daily','seed')`.
-- `login_failures`: `email`, `at`. Ten failures for one email in 15 minutes gives 429.
 
 ## Time
 
@@ -58,7 +57,7 @@ backend/
 - `local_day = (effective_now at time zone users.timezone)::date`.
 - `today = greatest(local_day, day_high_water)`. Every authenticated daily, me and complete call stores `today` back into `day_high_water`.
 - Timezones are checked against `pg_timezone_names`. An unknown name is a 400.
-- `PUT /me/timezone` and a login that sends a timezone store it. `tz_changed_at = now()` is set only when the timezone really changes, so a normal login does not restart the travel grace.
+- `PUT /me/timezone` and a login that sends a timezone store it.
 
 ## Deck
 
@@ -66,13 +65,11 @@ backend/
 
 ## Streak
 
-- Each completion stores `streak_after`. With `prev` = the latest completion before this day:
-  - `prev.day = day - 1` gives `prev.streak_after + 1`.
-  - Travel grace: `prev.day = day - 2`, the timezone changed after `prev.received_at`, and less than `TRAVEL_GRACE_HOURS` passed since `prev.received_at`, gives `prev.streak_after + 1`.
-  - Otherwise `1`.
-- After inserting a completion, recompute `streak_after` for any later completions of that user.
-- Current streak: take the latest completion `L` with `L.day <= today`. It is `L.streak_after` if `L.day >= today - 1` (or the travel grace applies for `today`), else `0`.
-- `bestStreak` = the highest `streak_after`.
+Nothing is stored. The streak is counted from the user's finished days. Each finished day has its `day`, the `timezone` it was finished in, and `received_at` (the user's effective now at that moment, so it follows the debug offset).
+
+- Two finished days `prev` and `cur` are in a row when `cur.day = prev.day + 1`, or when `cur.day = prev.day + 2` and `cur.received_at`, seen in `prev.timezone`, falls on `prev.day + 1` (a traveller whose calendar skipped a day).
+- Current streak: take the finished days up to `today`. If the newest is `today` or `today - 1`, it is the number of days in a row ending at it. Otherwise it is `0`.
+- `bestStreak`: the longest run of days in a row over all finished days.
 
 ## Routes
 
@@ -113,7 +110,7 @@ One transaction, with the user's row locked (`select ... for update`).
 5. The answer card ids, in order, must equal `deck(user, day)` (`deck_day = day`) or `deck(user, day - 1)` (`deck_day = day - 1`, the midnight case). Else 422 `cards_mismatch`.
 6. `daily_issues` must have `(user, deck_day)`. Else 422 `not_issued`. Another completion of this user already has this `deck_day`: 422 `deck_already_used`.
 7. Reward: the first card the user does not own whose `card_images.image_ok` is not false, ordered by `md5(user_id || ':' || day || ':' || DECK_SECRET || ':reward:' || card.id)`. If the user owns every such card the reward is `null`.
-8. Insert the completion with `streak_after`, insert the `user_cards` row, recompute later streaks.
+8. Insert the completion and the `user_cards` row.
 9. Return `{ reward, streak, alreadyCompleted: false }`. `streak` is the current streak.
 
 ## Seeds
@@ -128,7 +125,7 @@ Password `pullday123`. Built relative to the account's `today`. Reset on every l
 | `missed@pullday.test` | `missed` | Completions for `today-41 .. today-2`. 40 cards. Current streak 0. |
 | `collector@pullday.test` | `collector` | 300 cards (`source = 'seed'`): the first 300 ids whose number is `1 mod 6`, as in the starter's `data/owned.ts`. No completions. |
 
-Seeded completions carry real `streak_after` values and a reward card each.
+Each seeded completion has a reward card.
 
 ## Images
 
