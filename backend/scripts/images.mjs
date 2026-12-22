@@ -110,18 +110,20 @@ async function processCard(card) {
     const reason = error.message.split('\n')[0];
     failed.push(`${card.id} (${new URL(card.image_url).host}): ${reason}`);
     await sql`
-      update cards set image_ok = false, thumb_url = null, large_url = null, placeholder = null
-      where id = ${card.id}`;
+      insert into card_images (card_id, image_ok) values (${card.id}, false)
+      on conflict (card_id) do update
+        set image_ok = false, thumb_url = null, large_url = null, placeholder = null`;
     return;
   }
 
   const thumbUrl = await upload(`thumb/${card.id}.webp`, versions.thumb);
   const largeUrl = await upload(`large/${card.id}.webp`, versions.large);
   await sql`
-    update cards
-    set thumb_url = ${thumbUrl}, large_url = ${largeUrl},
-        placeholder = ${versions.placeholder}, image_ok = true
-    where id = ${card.id}`;
+    insert into card_images (card_id, thumb_url, large_url, placeholder, image_ok)
+    values (${card.id}, ${thumbUrl}, ${largeUrl}, ${versions.placeholder}, true)
+    on conflict (card_id) do update
+      set thumb_url = excluded.thumb_url, large_url = excluded.large_url,
+          placeholder = excluded.placeholder, image_ok = true`;
   done++;
 }
 
@@ -145,8 +147,9 @@ const megabytes = (bytes) => (bytes / 1e6).toFixed(1);
 try {
   const queue = await sql`
     select id, image_url from cards
+    left join card_images on card_id = cards.id
     where thumb_url is null
-      ${args['retry-failed'] ? sql`` : sql`and image_ok`}
+      ${args['retry-failed'] ? sql`` : sql`and coalesce(image_ok, true)`}
       ${args.ids ? sql`and id in ${sql(args.ids.split(','))}` : sql``}
     order by id
     limit ${args.limit ? Number(args.limit) : null}`;

@@ -27,7 +27,8 @@ export async function resetAccount(sql: Sql, userId: string) {
 async function addFinishedDays(tx: TransactionSql, user: User, count: number, lastDay: string) {
   const rewards = await tx<{ id: string }[]>`
     select id from cards
-    where image_ok
+    left join card_images on card_id = cards.id
+    where coalesce(image_ok, true)
     order by md5(${user.id} || id)
     limit ${count}`;
   if (rewards.length < count) throw new Error('Load the cards before using a seed account.');

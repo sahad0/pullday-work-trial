@@ -8,12 +8,16 @@ const SEED_PASSWORD = 'pullday123';
 const url = process.env.DATABASE_URL || process.env.DATABASE_URL_SESSION;
 if (!url) throw new Error('Set DATABASE_URL or DATABASE_URL_SESSION');
 
+const cardsSchema = await readFile(new URL('../../data/schema.sql', import.meta.url), 'utf8');
 const schema = await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8');
 const cards = await readFile(new URL('../../data/data.sql', import.meta.url), 'utf8');
 
 const sql = postgres(url, { max: 1, onnotice: () => {} });
 
 try {
+  // data/schema.sql cannot run twice, so it only runs when there is no cards table.
+  const [{ exists }] = await sql`select to_regclass('public.cards') is not null as exists`;
+  if (!exists) await sql.unsafe(cardsSchema).simple();
   await sql.unsafe(schema).simple();
   console.log('tables ready');
 

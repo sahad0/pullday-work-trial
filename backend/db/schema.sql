@@ -1,45 +1,17 @@
--- The whole database. Safe to run again: npm run setup
+-- Our own tables. The cards table comes from data/schema.sql in the repo root, unchanged.
+-- Safe to run again: npm run setup
 
 create schema if not exists extensions;
-create extension if not exists pg_trgm with schema extensions;
 create extension if not exists pgcrypto with schema extensions;
 
-create table if not exists public.cards (
-  id             text primary key,
-  game           text not null check (game in ('pokemon', 'onepiece')),
-  set_name       text not null,
-  card_name      text not null,
-  card_number    text,
-  year           int,
-  variety        text,
-  grader         text not null,
-  cert_number    text not null unique,
-  grade          numeric(3,1) not null,
-  rarity         text not null check (rarity in ('common', 'rare', 'holo')),
-  price_cents    int not null check (price_cents > 0),
-  population     int not null check (population >= 0),
-  story          text not null,
-  image_url      text not null,
-  price_history  jsonb not null,
-
-  thumb_url      text,
-  large_url      text,
-  placeholder    text,
-  image_ok       boolean not null default true
+-- One row per card the image script has handled. No row means "not done yet", not "broken".
+create table if not exists public.card_images (
+  card_id      text primary key references public.cards (id),
+  thumb_url    text,
+  large_url    text,
+  placeholder  text,
+  image_ok     boolean not null default true
 );
-
-create index if not exists cards_game_set_idx on public.cards (game, set_name);
-create index if not exists cards_rarity_idx on public.cards (rarity);
-
--- One index per sort. The id breaks ties, the same way the paging query does.
-create index if not exists cards_name_sort_idx on public.cards (card_name, id);
-create index if not exists cards_price_sort_idx on public.cards (price_cents, id);
-create index if not exists cards_grade_sort_idx on public.cards (grade, id);
-create index if not exists cards_year_sort_idx on public.cards (coalesce(year, 0), id);
-
--- Trigram indexes let "ilike '%text%'" use an index.
-create index if not exists cards_name_search_idx on public.cards using gin (card_name extensions.gin_trgm_ops);
-create index if not exists cards_set_search_idx on public.cards using gin (set_name extensions.gin_trgm_ops);
 
 create table if not exists public.users (
   id                 uuid primary key default gen_random_uuid(),
@@ -106,6 +78,7 @@ create table if not exists public.user_cards (
 -- schema over its own REST API, so close that door twice: no policies, and no privileges.
 -- A new table needs the same lines.
 alter table public.cards enable row level security;
+alter table public.card_images enable row level security;
 alter table public.users enable row level security;
 alter table public.sessions enable row level security;
 alter table public.login_failures enable row level security;

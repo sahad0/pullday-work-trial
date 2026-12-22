@@ -20,7 +20,7 @@ The build reference for the Pullday server. `DECISIONS.md` says why; this file s
 - postgres.js is used with `prepare: false` and `max_pipeline: 1`.
 - Days are passed to and from the database as `YYYY-MM-DD` strings, never as JS `Date`.
 - bcrypt lives at `extensions.crypt` / `extensions.gen_salt`. One cost-10 hash takes about 60 ms.
-- `npm run setup` applies `db/schema.sql`, loads the cards and creates the seed logins, over the session pooler. It is safe to run twice. `npm run deploy` wraps the deploy command.
+- `npm run setup` creates `cards` from the given `data/schema.sql` (unchanged), applies `db/schema.sql` for our own tables, loads the cards and creates the seed logins, over the session pooler. It is safe to run twice. `npm run deploy` wraps the deploy command.
 - `functions/api/deno.json` and `package.json` pin the same versions of `hono` and `postgres`.
 
 ## Layout
@@ -28,7 +28,7 @@ The build reference for the Pullday server. `DECISIONS.md` says why; this file s
 ```
 backend/
   SPEC.md  README.md  package.json  .env.example  .env.local (ignored)
-  db/schema.sql                every table, in one file
+  db/schema.sql                our own tables, in one file (`cards` comes from `data/schema.sql`)
   supabase/config.toml
   supabase/functions/api/      the Hono app, one folder per feature (index.ts is the Deno entry)
   src/dev-server.ts            Node entry for local runs
@@ -43,7 +43,8 @@ backend/
 
 ## Tables
 
-- `cards`: as in `data/schema.sql`, plus `thumb_url text`, `large_url text`, `placeholder text`, `image_ok boolean not null default true`.
+- `cards`: exactly as given in `data/schema.sql`. Nothing is added to it.
+- `card_images`: `card_id text pk references cards`, `thumb_url text`, `large_url text`, `placeholder text`, `image_ok boolean not null default true`. A card with no row counts as working, with null URLs.
 - `users`: `id uuid pk`, `email text unique` (stored lower case), `password_hash text` (pgcrypto bcrypt), `timezone text`, `tz_changed_at timestamptz`, `debug_offset_days int default 0`, `day_high_water date`, `seed_kind text` (null for normal users), `created_at`.
 - `sessions`: `token_hash text pk` (sha256 of the token), `user_id`, `created_at`, `expires_at`, `revoked_at`.
 - `daily_issues`: `(user_id, day) pk`, `first_issued_at`. One row the first time a day's cards are sent to a user.
@@ -111,7 +112,7 @@ One transaction, with the user's row locked (`select ... for update`).
 4. A completion for `(user, day)` exists: return its reward and the current streak with `alreadyCompleted: true`.
 5. The answer card ids, in order, must equal `deck(user, day)` (`deck_day = day`) or `deck(user, day - 1)` (`deck_day = day - 1`, the midnight case). Else 422 `cards_mismatch`.
 6. `daily_issues` must have `(user, deck_day)`. Else 422 `not_issued`. Another completion of this user already has this `deck_day`: 422 `deck_already_used`.
-7. Reward: the first card the user does not own with `image_ok`, ordered by `md5(user_id || ':' || day || ':' || DECK_SECRET || ':reward:' || card.id)`. If the user owns every such card the reward is `null`.
+7. Reward: the first card the user does not own whose `card_images.image_ok` is not false, ordered by `md5(user_id || ':' || day || ':' || DECK_SECRET || ':reward:' || card.id)`. If the user owns every such card the reward is `null`.
 8. Insert the completion with `streak_after`, insert the `user_cards` row, recompute later streaks.
 9. Return `{ reward, streak, alreadyCompleted: false }`. `streak` is the current streak.
 
@@ -131,7 +132,7 @@ Seeded completions carry real `streak_after` values and a reward card each.
 
 ## Images
 
-`scripts/images` downloads each original once, writes `thumb` (360 px wide WebP) and `large` (1080 px wide WebP) to the `cards` bucket, computes a small placeholder hash, and updates the card row. A download that fails or is not an image sets `image_ok = false` and leaves the URLs null. The script can be re-run and skips cards already done.
+`scripts/images` downloads each original once, writes `thumb` (360 px wide WebP) and `large` (1080 px wide WebP) to the `cards` bucket, computes a small placeholder hash, and writes the card's `card_images` row. A download that fails or is not an image sets `image_ok = false` and leaves the URLs null. The script can be re-run and skips cards already done.
 
 ## Tests
 

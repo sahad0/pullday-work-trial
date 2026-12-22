@@ -61,6 +61,10 @@ export function toCard(row: CardRow) {
 }
 
 export async function findCard(sql: Db, id: string) {
-  const [row] = await sql<CardRow[]>`select * from cards where id = ${id}`;
+  const [row] = await sql<CardRow[]>`
+    select cards.*, thumb_url, large_url, placeholder, coalesce(image_ok, true) as image_ok
+    from cards
+    left join card_images on card_id = cards.id
+    where id = ${id}`;
   return row ? toCard(row) : null;
 }

@@ -18,14 +18,14 @@ supabase/functions/api/
   debug/        developer routes
   seeds/        test account states
   shared/       database, settings, errors, body reading, days, users, card shape
-db/schema.sql          the tables
+db/schema.sql          our tables (`cards` comes from ../data/schema.sql, unchanged)
 src/dev-server.ts      entry on Node
 scripts/               setup and smoke test
 ```
 
 ## Run it locally
 
-You need Node 22 or newer and a Postgres database with the `pg_trgm` and `pgcrypto` extensions available. A Supabase project has both.
+You need Node 22 or newer and a Postgres database with the `pgcrypto` extension available. A Supabase project has it.
 
 From `backend/`:
 
@@ -42,7 +42,7 @@ The original card images are 1 to 4 MB each. `npm run images` makes small versio
 
 - `thumb/<id>.webp`, up to 360 px wide
 - `large/<id>.webp`, up to 1080 px wide
-- a ThumbHash in `cards.placeholder`, to show while the image loads
+- a ThumbHash in `card_images.placeholder`, to show while the image loads
 
 It needs `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `DATABASE_URL_SESSION` in `.env.local`.
 

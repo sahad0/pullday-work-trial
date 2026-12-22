@@ -28,13 +28,13 @@ test('each reward is a new card with a working image, and the collection grows b
 async function giveAllWorkingCards(user, except = []) {
   await sql`
     insert into user_cards (user_id, card_id, acquired_day, source)
-    select ${user.userId}, id, '2026-01-01', 'seed' from cards
-    where image_ok and id <> all(${except})`;
+    select ${user.userId}, card_id, '2026-01-01', 'seed' from card_images
+    where image_ok and card_id <> all(${except})`;
 }
 
 test('the reward is the one working card the user does not own yet', async () => {
   const user = await newUser();
-  const [{ id }] = await sql`select id from cards where image_ok order by random() limit 1`;
+  const [{ id }] = await sql`select card_id as id from card_images where image_ok order by random() limit 1`;
   await giveAllWorkingCards(user, [id]);
 
   assert.equal((await user.finishToday()).reward.id, id);

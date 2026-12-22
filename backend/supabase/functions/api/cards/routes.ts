@@ -47,8 +47,10 @@ export function cardRoutes(sql: Sql) {
 
     // One extra row tells us whether there is a next page.
     const rows = await sql<(CardRow & { sort_value: string })[]>`
-      select *, (${column})::text as sort_value
+      select cards.*, thumb_url, large_url, placeholder, coalesce(image_ok, true) as image_ok,
+        (${column})::text as sort_value
       from cards
+      left join card_images on card_id = cards.id
       where (card_name ilike ${pattern} or set_name ilike ${pattern})
         and ${afterCursor}
       order by ${column} ${direction}, id ${direction}
@@ -72,8 +74,10 @@ export function cardRoutes(sql: Sql) {
   routes.get('/catalogue', async (c) => {
     const rows = await sql<CatalogueRow[]>`
       select id, game, set_name, card_name, card_number, year, variety, grader, cert_number, grade,
-        rarity, price_cents, population, image_url, thumb_url, large_url, placeholder, image_ok
+        rarity, price_cents, population, image_url, thumb_url, large_url, placeholder,
+        coalesce(image_ok, true) as image_ok
       from cards
+      left join card_images on card_id = cards.id
       order by id`;
     const items = rows.map(toCatalogueCard);
     // Changes when any card changes, so the app knows its saved copy is old.

@@ -50,7 +50,7 @@ Status: the backend is built, deployed and tested (103 automatic tests against t
 ## 8. Images
 
 - **Found:** the originals are 1 to 4 MB each and up to 2,600 px wide. 27 return "not found". 130 sit on a host that takes about 4 seconds. 44 more load fine but are random stock photos, not cards.
-- **Chosen:** a script makes two small versions of every image once: a grid size (about 37 KB) and a detail size (about 380 KB), plus a tiny blur placeholder. The original URL is kept untouched and the new fields are added beside it. The app still handles any image failing.
+- **Chosen:** a script makes two small versions of every image once: a grid size (about 37 KB) and a detail size (about 380 KB), plus a tiny blur placeholder. The given `cards` table and its data are not changed: our image fields live in our own `card_images` table and the server joins them in. The app still handles any image failing.
 - **Why:** real products serve sized images, and real images still fail. Downloading 3 MB per grid tile is the main cause of the starter's lag.
 - **Reward:** the server does not pick a card with a known missing image as a reward. Those cards stay in the catalogue and in challenges.
 - **The 44 stock photos are left as they are.** They are valid images in the data we were given, and the server does not judge what a picture shows.
