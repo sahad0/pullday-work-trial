@@ -8,10 +8,9 @@ Pullday is a daily-habit card app. Each day the user swipes 8 cards, gets one ne
 
 ## How we work
 
-- Decisions are made in the main session and written in `DECISIONS.md`.
+- Decisions are written in `DECISIONS.md`, with the reason.
 - The exact build reference is `backend/SPEC.md`. Code follows the spec; if the spec is wrong, the spec is changed first.
-- Tasks and code are done by sub-agents (Opus), one clear task each.
-- A feature is committed once, when it is finished and its checks pass. Nothing is pushed until asked.
+- A piece of work is committed when it is built, tested and reviewed. One clean commit per piece.
 
 ## Day 1: the backend
 
@@ -39,7 +38,7 @@ Pullday is a daily-habit card app. Each day the user swipes 8 cards, gets one ne
 
 ### Test list
 
-Automatic tests in `backend/test`, run with `npm test` against the deployed server. All pass (103 tests, which include extra cases beyond this list).
+Automatic tests in `backend/test`, run with `npm test` against the deployed server. All pass. The suite also has extra cases beyond this list.
 
 **Finish once**
 - [x] The same finish sent twice returns the same card and adds none.
@@ -67,7 +66,8 @@ Automatic tests in `backend/test`, run with `npm test` against the deployed serv
 
 **Timezone**
 - [x] Switching to a timezone where it is still yesterday does not bring yesterday back.
-- [x] A streak survives a timezone change inside 48 hours.
+- [x] Missing a day resets the streak, even if the timezone changed afterwards.
+- [x] A traveller whose calendar skips a day keeps the streak.
 - [x] An unknown timezone name is refused.
 - [x] `Asia/Calcutta`, the old name some phones report, is accepted.
 
@@ -93,24 +93,6 @@ Automatic tests in `backend/test`, run with `npm test` against the deployed serv
 - [x] `missed`: streak 0, best 40, 40 cards.
 - [x] `collector`: 300 cards, no streak, today not done.
 - [x] Each is back to this state after being used and signed in again.
-
-### Sub-agent log
-
-Every task handed to a sub-agent, and what came back. A result is trusted only after the check in the checklist passes.
-
-| # | Task | Status | Result |
-|---|---|---|---|
-| 1 | Research: can a re-swipe after a wipe be prevented | Done | No reliable phone storage survives a wipe. Decision 2 in `DECISIONS.md`. |
-| 2 | Open Supabase sign-in in the browser | Done | Signed in by hand. |
-| 3 | Create the Supabase project and save its details | Done | Project `pullday-test`, Mumbai, free plan. Details in `backend/.env.local` (not in git). |
-| 4 | Prove the hosting works (checklist step 3) | Done | All 9 checks passed on the free project. Response time 30 to 160 ms, about 0.6 s after idle. |
-| 5 | Build the backend from `backend/SPEC.md` (steps 4 to 12, 14) | Done | Deployed. Builder's own checks pass on every route. Then simplified to one `db/schema.sql` and one `npm run setup`. Independent tests still to run. |
-| 6 | Write and run the test list against the deployed server | Done | 103 tests written. Every line of the test list passed. 2 extra tests failed: the login limit could be bypassed by parallel requests, and a token without `Bearer` was accepted. |
-| 8 | Fix the 2 failures, plus login timing that revealed which emails have accounts | Done | All three fixed and deployed. 103 of 103 tests pass, two runs in a row. |
-| 9 | Write `backend/API.md` from the deployed code | Done | Every route, with fields, errors and a real example from the hosted server. |
-| 10 | Keep the given `cards` table exactly as given; move image fields to `card_images` | Done | Hosted `cards` matches `data/schema.sql` column for column. 103 of 103 tests pass. |
-| 11 | Independent review of the plan, decisions and backend (Fable) | Running | |
-| 7 | Image script: small versions of every card image (step 13) | Done | 1,966 cards have small versions. 27 are marked broken (not 71 as first counted: 44 of those load, as stock photos). 830 MB of the 1 GB storage used. |
 
 ## Days 2 to 5
 

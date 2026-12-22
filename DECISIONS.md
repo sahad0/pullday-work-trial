@@ -1,6 +1,6 @@
 # Decisions
 
-Status: the backend is built, deployed and tested (103 automatic tests against the hosted server). The app sections are added as the app is built.
+Status: the backend is built, deployed and covered by automatic tests that run against the hosted server. The app sections are added as the app is built.
 
 ## 1. Backend: Supabase
 
@@ -15,7 +15,6 @@ Status: the backend is built, deployed and tested (103 automatic tests against t
 - **Why:** the brief says "finishing all 8 counts; the score does not". The swipes are the daily ritual, so they do not need a server call each. The contract works the same way: one `complete` call.
 - **Known gap:** if the app's storage is cleared in the middle of a challenge, the user gets the same 8 cards and can swipe them again. They gain nothing: the reward, the streak and the collection are decided by the server once per day, and every card's rarity is visible in the catalogue.
 - **Platforms:** no phone storage reliably survives a wipe. On Android, "Clear storage" and uninstall delete everything. On iOS the Keychain usually survives an uninstall, but Apple does not promise it.
-- **Others do the same:** Duolingo and Kahoot keep offline progress on the phone and sync later.
 - **If the score matters later:** send each swipe to the server in the background and let the server keep the first answer per card. That is one table and one route added.
 
 ## 3. One finish per day
@@ -38,9 +37,12 @@ Status: the backend is built, deployed and tested (103 automatic tests against t
 
 ## 6. Timezone
 
-- **Chosen:** the day never goes backwards for a user. A streak survives a timezone change if under 48 real hours passed between two finished days. There is never more than one card per day.
-- **Why:** a traveller should not lose a streak over a calendar day they never had, and changing timezone should never earn anything.
-- **Cost:** a timezone change can make one day a few hours longer, the same as for a real traveller.
+- **The problem:** the same moment is a different day in different places. When a user travels, or changes the phone's timezone, their "today" can jump back or forward. Jumping back could let them play a day twice. Jumping forward can skip a calendar day they never had.
+- **Rule 1: the day never goes backwards.** The server remembers the latest day it has seen for the user. No day can be played twice and there is never more than one card per day.
+- **Rule 2: back-to-back days in either place keep the streak.** Each finished day is saved with the timezone it was finished in. If the calendar skipped one day, the streak still continues when the new finish falls on the next day in the timezone of the previous finish. Los Angeles Monday night, then Tokyo Wednesday morning, is Tuesday in Los Angeles, so the streak is kept.
+- **Why it cannot be abused:** a day missed at home is missed in both timezones. Changing the phone's timezone afterwards does not change where the previous day was finished.
+- **Tried and removed:** keeping the streak for any timezone change inside 48 hours. That also brought back a streak after a really missed day.
+- **Cost:** a timezone change can make one day a few hours longer or shorter, the same as for a real traveller.
 
 ## 7. The daily cards
 
@@ -81,4 +83,5 @@ Status: the backend is built, deployed and tested (103 automatic tests against t
 
 - The daily ping that stops the free project being paused is not set up yet.
 - A search that looks like a database attack is blocked by Supabase's firewall before it reaches our code, and the reply is a web page, not our error format. The app must handle that.
-- Ten wrong passwords lock an email for 15 minutes, including for its real owner.
+- The traveller rule uses the time the server received the finish. A traveller who finishes offline and sends it late may not get it.
+- Login has no limit on wrong passwords. The brief asks for plain email and password login; a real launch would add one.
