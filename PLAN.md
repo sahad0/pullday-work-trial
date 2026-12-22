@@ -107,6 +107,7 @@ Every task handed to a sub-agent, and what came back. A result is trusted only a
 | 5 | Build the backend from `backend/SPEC.md` (steps 4 to 12, 14) | Done | Deployed. Builder's own checks pass on every route. Then simplified to one `db/schema.sql` and one `npm run setup`. Independent tests still to run. |
 | 6 | Write and run the test list against the deployed server | Done | 103 tests written. Every line of the test list passed. 2 extra tests failed: the login limit could be bypassed by parallel requests, and a token without `Bearer` was accepted. |
 | 8 | Fix the 2 failures, plus login timing that revealed which emails have accounts | Done | All three fixed and deployed. 103 of 103 tests pass, two runs in a row. |
+| 9 | Write `backend/API.md` from the deployed code | Done | Every route, with fields, errors and a real example from the hosted server. |
 | 7 | Image script: small versions of every card image (step 13) | Done | 1,966 cards have small versions. 27 are marked broken (not 71 as first counted: 44 of those load, as stock photos). 830 MB of the 1 GB storage used. |
 
 ## Days 2 to 5
