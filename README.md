@@ -78,9 +78,11 @@ npm test                     # runs the tests against the hosted server
 
 ### Run it
 
+The app uses yarn. The backend uses npm.
+
 ```bash
-npm install
-npx expo start
+yarn install
+yarn start
 ```
 
 Open it in Expo Go, or build a development build:
