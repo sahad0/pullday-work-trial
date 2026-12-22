@@ -1,0 +1,138 @@
+# Backend spec
+
+The build reference for the Pullday server. `DECISIONS.md` says why; this file says exactly what.
+
+## Stack
+
+- Supabase: Postgres, one Edge Function named `api`, one public Storage bucket named `cards`.
+- The API is a Hono app in TypeScript. It must run in two places from the same source:
+  - Supabase Edge Function (Deno) for the hosted server.
+  - Node (`npm run dev`) for local runs, against any Postgres `DATABASE_URL`.
+- Database access: `postgres` (postgres.js), parameterised queries only. On the Edge Function it connects with the `SUPABASE_DB_URL` secret, with `prepare: false`.
+- `verify_jwt = false` for the function. The app has its own login.
+- Every table has row level security enabled and no policies, so Supabase's auto-generated REST API cannot read or write them. The API connects as the database owner.
+- Base URL: `https://<ref>.supabase.co/functions/v1/api`.
+
+## Platform facts (proven on the real project)
+
+- Deploy, from `backend/` with `SUPABASE_ACCESS_TOKEN` set: `npx supabase@3.7.0 functions deploy api --remote=<ref> --use-api --no-verify-jwt --yes`. No Docker.
+- The function reads `SUPABASE_DB_URL`. It is a direct connection and the database allows 60 in total, so each function worker keeps a pool of at most 2 with a short idle timeout. If a `DB_URL` secret is set it is used instead (the transaction pooler).
+- postgres.js is used with `prepare: false` and `max_pipeline: 1`.
+- Days are passed to and from the database as `YYYY-MM-DD` strings, never as JS `Date`.
+- bcrypt lives at `extensions.crypt` / `extensions.gen_salt`. One cost-10 hash takes about 60 ms.
+- `npm run setup` applies `db/schema.sql`, loads the cards and creates the seed logins, over the session pooler. It is safe to run twice. `npm run deploy` wraps the deploy command.
+- `functions/api/deno.json` and `package.json` pin the same versions of `hono` and `postgres`.
+
+## Layout
+
+```
+backend/
+  SPEC.md  README.md  package.json  .env.example  .env.local (ignored)
+  db/schema.sql                every table, in one file
+  supabase/config.toml
+  supabase/functions/api/      the Hono app, one folder per feature (index.ts is the Deno entry)
+  src/dev-server.ts            Node entry for local runs
+  scripts/setup.mjs            tables, cards and seed logins
+  scripts/images.mjs           small versions of the card images
+  test/                        integration tests, run against a base URL
+```
+
+## Settings (one module)
+
+`CARDS_PER_DAY = 8`, `RARITIES = ['common','rare','holo']`, `DIRECTIONS = { left:'common', right:'rare', up:'holo' }`, `OFFLINE_WINDOW_DAYS = 2`, `TRAVEL_GRACE_HOURS = 48`, `SESSION_DAYS = 30`. Secrets from env: `DECK_SECRET`, `DEBUG_TOOLS` (`1` enables `/debug/*`).
+
+## Tables
+
+- `cards`: as in `data/schema.sql`, plus `thumb_url text`, `large_url text`, `placeholder text`, `image_ok boolean not null default true`.
+- `users`: `id uuid pk`, `email text unique` (stored lower case), `password_hash text` (pgcrypto bcrypt), `timezone text`, `tz_changed_at timestamptz`, `debug_offset_days int default 0`, `day_high_water date`, `seed_kind text` (null for normal users), `created_at`.
+- `sessions`: `token_hash text pk` (sha256 of the token), `user_id`, `created_at`, `expires_at`, `revoked_at`.
+- `daily_issues`: `(user_id, day) pk`, `first_issued_at`. One row the first time a day's cards are sent to a user.
+- `completions`: `(user_id, day) pk`, `unique (user_id, request_id)`, `deck_day date`, `answers jsonb`, `completed_at_client timestamptz`, `received_at timestamptz default now()`, `timezone text`, `reward_card_id text null references cards`, `streak_after int`.
+- `user_cards`: `(user_id, card_id) pk`, `acquired_day date`, `source text check in ('daily','seed')`.
+- `login_failures`: `email`, `at`. Ten failures for one email in 15 minutes gives 429.
+
+## Time
+
+- `effective_now = now() + debug_offset_days * interval '1 day'`.
+- `local_day = (effective_now at time zone users.timezone)::date`.
+- `today = greatest(local_day, day_high_water)`. Every authenticated daily, me and complete call stores `today` back into `day_high_water`.
+- Timezones are checked against `pg_timezone_names`. An unknown name is a 400.
+- `PUT /me/timezone` and a login that sends a timezone store it. `tz_changed_at = now()` is set only when the timezone really changes, so a normal login does not restart the travel grace.
+
+## Deck
+
+`deck(user, day)` = the first `CARDS_PER_DAY` cards ordered by `md5(user_id || ':' || day || ':' || DECK_SECRET || ':' || card.id)`. Same input, same cards, always. Cards with broken images are included.
+
+## Streak
+
+- Each completion stores `streak_after`. With `prev` = the latest completion before this day:
+  - `prev.day = day - 1` gives `prev.streak_after + 1`.
+  - Travel grace: `prev.day = day - 2`, the timezone changed after `prev.received_at`, and less than `TRAVEL_GRACE_HOURS` passed since `prev.received_at`, gives `prev.streak_after + 1`.
+  - Otherwise `1`.
+- After inserting a completion, recompute `streak_after` for any later completions of that user.
+- Current streak: take the latest completion `L` with `L.day <= today`. It is `L.streak_after` if `L.day >= today - 1` (or the travel grace applies for `today`), else `0`.
+- `bestStreak` = the highest `streak_after`.
+
+## Routes
+
+All bodies and responses are JSON in the shapes of `api/contract.ts`. Errors are `{ "error": { "code": string, "message": string } }`. Every route except signup, login and health needs `Authorization: Bearer <token>`; a missing, expired or revoked token is a 401.
+
+| Route | Behaviour |
+|---|---|
+| `POST /auth/signup` | `{email, password, timezone}`. Password at least 6 characters. 409 `email_taken`. Returns `Session`. |
+| `POST /auth/login` | `{email, password, timezone?}`. 401 `invalid_credentials`. If `timezone` is sent it is stored. A seed account is reset to its starting state first (see Seeds). Returns `Session`. |
+| `POST /auth/logout` | Revokes the token. |
+| `GET /me` | `Me` plus `today`, `bestStreak`, `todayCompleted`, `debugOffsetDays`. `serverTime` is `effective_now`. |
+| `PUT /me/timezone` | `{timezone}`. Returns `Me`. |
+| `GET /cards` | `q` (matches card name or set name, case-insensitive, wildcards escaped, max 100 chars), `sort` (`name`, `price`, `grade`, `year`), `order` (`asc` default, `desc`), `cursor`, `limit` (default 50, max 100). The cursor encodes the sort value and the card id, so ties never skip or repeat a card. |
+| `GET /cards/:id` | One card. 404 `card_not_found`. |
+| `GET /catalogue` | Every card without `story` and `priceHistory`, plus a `version` string. |
+| `GET /collection` | `{ cardIds, items: [{cardId, acquiredDay}] }`. |
+| `GET /daily` | `DailyChallenge` for `today` plus `reward` (when completed), `next` (`{day, cards}` for tomorrow), `config` (`cardsPerDay`, `rarities`, `directions`) and `serverTime`. Writes `daily_issues` for both days. |
+| `POST /daily/complete` | See below. |
+| `POST /debug/time` | `{deltaDays}` (1 or -1). Adds to `debug_offset_days`, clears `day_high_water`. Returns `Me`. |
+| `POST /debug/reset-today` | Deletes today's completion and its reward card. Returns `Me`. |
+| `POST /debug/reset-account` | Seed account: back to its starting state. Other account: deletes completions and cards, offset 0. Returns `Me`. |
+| `GET /health` | `{ ok: true }`, and checks the database answers. |
+
+`/debug/*` returns 404 unless `DEBUG_TOOLS=1`.
+
+## Card shape
+
+Contract `Card`, with `grade` and `priceCents` as numbers, `priceHistory` as `[{date, priceCents}]`, plus `thumbUrl`, `largeUrl`, `placeholder` (each `string | null`) and `imageOk`.
+
+## `POST /daily/complete`
+
+One transaction, with the user's row locked (`select ... for update`).
+
+1. Validate: `requestId` (1 to 100 chars), `day` (`YYYY-MM-DD`), `completedAt` (ISO), `answers` (exactly `CARDS_PER_DAY`, each guess a known rarity). Else 400 `invalid_request`.
+2. A completion with this `requestId` exists: same `day` returns it with `alreadyCompleted: true`; a different `day` is 409 `request_id_reused`.
+3. `day > today` is 422 `day_in_future`. `day < today - OFFLINE_WINDOW_DAYS` is 422 `day_too_old`.
+4. A completion for `(user, day)` exists: return its reward and the current streak with `alreadyCompleted: true`.
+5. The answer card ids, in order, must equal `deck(user, day)` (`deck_day = day`) or `deck(user, day - 1)` (`deck_day = day - 1`, the midnight case). Else 422 `cards_mismatch`.
+6. `daily_issues` must have `(user, deck_day)`. Else 422 `not_issued`. Another completion of this user already has this `deck_day`: 422 `deck_already_used`.
+7. Reward: the first card the user does not own with `image_ok`, ordered by `md5(user_id || ':' || day || ':' || DECK_SECRET || ':reward:' || card.id)`. If the user owns every such card the reward is `null`.
+8. Insert the completion with `streak_after`, insert the `user_cards` row, recompute later streaks.
+9. Return `{ reward, streak, alreadyCompleted: false }`. `streak` is the current streak.
+
+## Seeds
+
+Password `pullday123`. Built relative to the account's `today`. Reset on every login with that email and by `/debug/reset-account`. A reset also sets `debug_offset_days = 0` and clears `day_high_water`.
+
+| Email | `seed_kind` | State |
+|---|---|---|
+| `new@pullday.test` | `new` | Nothing. |
+| `today@pullday.test` | `today` | Completions for `today-12 .. today-1`. 12 cards. |
+| `done@pullday.test` | `done` | Completions for `today-29 .. today`. 30 cards. |
+| `missed@pullday.test` | `missed` | Completions for `today-41 .. today-2`. 40 cards. Current streak 0. |
+| `collector@pullday.test` | `collector` | 300 cards (`source = 'seed'`): the first 300 ids whose number is `1 mod 6`, as in the starter's `data/owned.ts`. No completions. |
+
+Seeded completions carry real `streak_after` values and a reward card each.
+
+## Images
+
+`scripts/images` downloads each original once, writes `thumb` (360 px wide WebP) and `large` (1080 px wide WebP) to the `cards` bucket, computes a small placeholder hash, and updates the card row. A download that fails or is not an image sets `image_ok = false` and leaves the URLs null. The script can be re-run and skips cards already done.
+
+## Tests
+
+Integration tests against a base URL, using fresh signups and the debug routes. They cover every case listed in `PLAN.md`.

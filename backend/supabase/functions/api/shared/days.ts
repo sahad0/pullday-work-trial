@@ -1,0 +1,13 @@
+// Days are 'YYYY-MM-DD' strings, so they also compare correctly with < and >.
+export function addDays(day: string, count: number): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + count);
+  return date.toISOString().slice(0, 10);
+}
+
+export function isDay(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  // JavaScript reads 2026-02-30 as 2 March, so check that the day comes back unchanged.
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}

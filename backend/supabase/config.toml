@@ -1,0 +1,8 @@
+project_id = "pullday"
+
+[functions.api]
+enabled = true
+# The API has its own login, so the platform must not require a Supabase JWT.
+verify_jwt = false
+import_map = "./functions/api/deno.json"
+entrypoint = "./functions/api/index.ts"
