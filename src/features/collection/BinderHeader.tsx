@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
+import { SignOutButton } from '@/features/auth/SignOutButton';
 import { useMe } from '@/features/auth/useMe';
 import { MIN_TOUCH, spacing } from '@/theme';
 import { scale } from '@/utils/scale';
@@ -38,6 +39,7 @@ export function BinderHeader({ count, search, filters, notice }: Props) {
           <Logo />
           {me.data ? <BinderStreak streak={me.data.streak} /> : null}
         </View>
+        <SignOutButton />
       </View>
       <AppText
         variant="display"

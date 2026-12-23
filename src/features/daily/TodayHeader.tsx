@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Logo } from '@/components/Logo';
+import { SignOutButton } from '@/features/auth/SignOutButton';
 import { spacing } from '@/theme';
 import { formatMonthDay } from '@/utils/day';
 
@@ -12,7 +13,10 @@ import { TEXT_MARGIN } from './layout';
 export function TodayHeader({ day, children }: { day?: string; children?: ReactNode }) {
   return (
     <View style={{ paddingHorizontal: TEXT_MARGIN }}>
-      <Logo />
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Logo />
+        <SignOutButton />
+      </View>
       {/* Wraps, so the right side moves below the title when the font is very large. */}
       <View
         style={{

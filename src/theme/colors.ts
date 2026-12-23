@@ -18,6 +18,7 @@ export const light = {
   flame: '#FFAB33',
   flameCore: '#FEEA92',
   softShadow: 'rgba(42, 18, 99, 0.3)',
+  scrim: 'rgba(31, 17, 53, 0.55)',
   violet: '#A98AF0',
   success: '#0A7337',
   danger: '#B4162C',
