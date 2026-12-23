@@ -65,11 +65,11 @@ Changing `DECK_SECRET` changes everyone's daily cards.
 
 ## Test accounts
 
-The password for all of them is `pullday123`. Each one goes back to its starting state every time it signs in.
+The password for all of them is `pullday123`. Each one goes back to its starting state every time it signs in, except `onboarded` (has the user seen the introduction?). `POST /debug/reset-account` puts that back for one account, and `npm run setup` for all five.
 
 | Email | State |
 |---|---|
-| `new@pullday.test` | Nothing done yet |
+| `new@pullday.test` | Nothing done yet, sees the introduction |
 | `today@pullday.test` | Streak of 12, today not done, 12 cards |
 | `done@pullday.test` | Streak of 30, today done, 30 cards |
 | `missed@pullday.test` | Missed yesterday: streak 0, best 40, 40 cards |
@@ -87,6 +87,7 @@ All routes except health, signup and login need `Authorization: Bearer <token>`.
 | `POST /auth/logout` | Ends the session |
 | `GET /me` | The user, their streak and their day |
 | `PUT /me/timezone` | Changes the timezone |
+| `POST /me/onboarded` | Remembers that the introduction was finished or skipped |
 | `GET /cards` | Search, sort and page through the cards |
 | `GET /cards/:id` | One card |
 | `GET /catalogue` | Every card, without story and price history |

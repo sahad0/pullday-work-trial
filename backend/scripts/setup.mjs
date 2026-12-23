@@ -27,16 +27,18 @@ try {
   console.log(`${count} cards ready`);
 
   // Only the logins. The API builds each account's history when it signs in.
+  // Only "new" still has to see the introduction. Running this again puts that back.
   for (const kind of SEED_KINDS) {
     await sql`
-      insert into users (email, password_hash, timezone, seed_kind)
+      insert into users (email, password_hash, timezone, seed_kind, onboarded)
       values (
         ${`${kind}@pullday.test`},
         extensions.crypt(${SEED_PASSWORD}, extensions.gen_salt('bf', 10)),
         'Asia/Kolkata',
-        ${kind}
+        ${kind},
+        ${kind !== 'new'}
       )
-      on conflict (email) do nothing`;
+      on conflict (email) do update set onboarded = excluded.onboarded`;
   }
   console.log(`${SEED_KINDS.length} test accounts ready`);
 } finally {

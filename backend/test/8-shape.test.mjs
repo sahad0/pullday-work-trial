@@ -62,6 +62,7 @@ const ME = {
   bestStreak: isWhole,
   todayCompleted: isBoolean,
   debugOffsetDays: isWhole,
+  onboarded: isBoolean,
 };
 
 let user;

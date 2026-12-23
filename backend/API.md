@@ -45,6 +45,7 @@ An unknown route without a valid token gives 401, because the token is checked f
 | POST | `/auth/logout` | yes | End this session |
 | GET | `/me` | yes | The user, their day and their streak |
 | PUT | `/me/timezone` | yes | Change the timezone |
+| POST | `/me/onboarded` | yes | The introduction was finished or skipped |
 | GET | `/cards` | yes | Search, sort and page through the cards |
 | GET | `/cards/:id` | yes | One card |
 | GET | `/catalogue` | yes | Every card, in a shorter form |
@@ -144,6 +145,7 @@ Returns the user, their day and their streak. No parameters. This shape is calle
 | `today` | string | added | The user's current day |
 | `todayCompleted` | boolean | added | Is today finished? |
 | `debugOffsetDays` | number | added | Days moved with `/debug/time`. Normally 0 |
+| `onboarded` | boolean | added | Has the user finished or skipped the introduction? |
 
 ```bash
 curl $API/me -H 'Authorization: Bearer <token>'
@@ -159,7 +161,8 @@ curl $API/me -H 'Authorization: Bearer <token>'
   "today": "2026-12-22",
   "todayCompleted": false,
   "serverTime": "2026-12-22T11:33:59.937Z",
-  "debugOffsetDays": 0
+  "debugOffsetDays": 0,
+  "onboarded": true
 }
 ```
 
@@ -179,6 +182,19 @@ curl -X PUT $API/me/timezone -H 'Authorization: Bearer <token>' \
 ```
 ```jsonc
 { "timezone": "Europe/London", "today": "2026-12-22", "streak": 0 /* rest of Me */ }
+```
+
+### POST /me/onboarded
+
+Remembers that the user finished or skipped the introduction. Our addition. No body. It can only set `true`, and only for the signed-in user. Calling it again changes nothing.
+
+The response is **Me**. Errors: none of its own.
+
+```bash
+curl -X POST $API/me/onboarded -H 'Authorization: Bearer <token>'
+```
+```jsonc
+{ "onboarded": true /* rest of Me */ }
 ```
 
 ## cards
@@ -463,13 +479,13 @@ curl -X POST $API/debug/reset-today -H 'Authorization: Bearer <token>'
 
 ### POST /debug/reset-account
 
-Deletes the user's finished days, cards and download notes, and moves the clock back to normal. A test account then gets its starting state again. No body. Errors: `not_found`.
+Deletes the user's finished days, cards and download notes, and moves the clock back to normal. A test account then gets its starting state again. `onboarded` becomes `false`, except for the test accounts `today`, `done`, `missed` and `collector`, which start with `true`. No body. Errors: `not_found`.
 
 ```bash
 curl -X POST $API/debug/reset-account -H 'Authorization: Bearer <token>'
 ```
 ```jsonc
-{ "today": "2026-12-22", "streak": 0, "bestStreak": 0, "debugOffsetDays": 0 /* rest of Me */ }
+{ "today": "2026-12-22", "streak": 0, "bestStreak": 0, "debugOffsetDays": 0, "onboarded": false /* rest of Me */ }
 ```
 
 ## health

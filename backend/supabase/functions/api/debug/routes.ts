@@ -38,8 +38,14 @@ export function debugRoutes(sql: Sql) {
   });
 
   routes.post('/reset-account', async (c) => {
-    await resetAccount(sql, c.get('userId'));
-    return c.json(await getMe(sql, c.get('userId')));
+    const userId = c.get('userId');
+    // Not in resetAccount: that also runs when a test account signs in, and signing in keeps this flag.
+    // The test accounts of old players start with the introduction already seen.
+    await sql`
+      update users set onboarded = coalesce(seed_kind, 'new') <> 'new'
+      where id = ${userId}`;
+    await resetAccount(sql, userId);
+    return c.json(await getMe(sql, userId));
   });
 
   return routes;

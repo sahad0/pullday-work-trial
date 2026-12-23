@@ -7,6 +7,7 @@ export type User = {
   timezone: string;
   debug_offset_days: number;
   seed_kind: string | null;
+  onboarded: boolean;
   today: string;
   effective_now: Date;
 };
@@ -21,7 +22,7 @@ export async function loadUser(sql: Db, userId: string): Promise<User> {
       day_high_water
     )
     where id = ${userId}
-    returning id, email, timezone, debug_offset_days, seed_kind,
+    returning id, email, timezone, debug_offset_days, seed_kind, onboarded,
       day_high_water as today,
       now() + debug_offset_days * interval '1 day' as effective_now`;
   return user;

@@ -45,7 +45,7 @@ backend/
 
 - `cards`: exactly as given in `data/schema.sql`. Nothing is added to it.
 - `card_images`: `card_id text pk references cards`, `thumb_url text`, `large_url text`, `placeholder text`, `image_ok boolean not null default true`. A card with no row counts as working, with null URLs.
-- `users`: `id uuid pk`, `email text unique` (stored lower case), `password_hash text` (pgcrypto bcrypt), `timezone text`, `debug_offset_days int default 0`, `day_high_water date`, `seed_kind text` (null for normal users), `created_at`.
+- `users`: `id uuid pk`, `email text unique` (stored lower case), `password_hash text` (pgcrypto bcrypt), `timezone text`, `debug_offset_days int default 0`, `day_high_water date`, `seed_kind text` (null for normal users), `created_at`, `onboarded boolean not null default false` (finished or skipped the introduction).
 - `sessions`: `token_hash text pk` (sha256 of the token), `user_id`, `created_at`, `expires_at`, `revoked_at`.
 - `daily_issues`: `(user_id, day) pk`, `first_issued_at`. One row the first time a day's cards are sent to a user.
 - `completions`: `(user_id, day) pk`, `unique (user_id, request_id)`, `deck_day date`, `answers jsonb`, `completed_at_client timestamptz`, `received_at timestamptz default now()`, `timezone text`, `reward_card_id text null references cards`.
@@ -80,8 +80,9 @@ All bodies and responses are JSON in the shapes of `api/contract.ts`. Errors are
 | `POST /auth/signup` | `{email, password, timezone}`. Password at least 6 characters. 409 `email_taken`. Returns `Session`. |
 | `POST /auth/login` | `{email, password, timezone?}`. 401 `invalid_credentials`. If `timezone` is sent it is stored. A seed account is reset to its starting state first (see Seeds). Returns `Session`. |
 | `POST /auth/logout` | Revokes the token. |
-| `GET /me` | `Me` plus `today`, `bestStreak`, `todayCompleted`, `debugOffsetDays`. `serverTime` is `effective_now`. |
+| `GET /me` | `Me` plus `today`, `bestStreak`, `todayCompleted`, `debugOffsetDays`, `onboarded`. `serverTime` is `effective_now`. |
 | `PUT /me/timezone` | `{timezone}`. Returns `Me`. |
+| `POST /me/onboarded` | No body. Sets `onboarded = true` for the signed-in user. Safe to repeat. Returns `Me`. |
 | `GET /cards` | `q` (matches card name or set name, case-insensitive, wildcards escaped, max 100 chars), `sort` (`name`, `price`, `grade`, `year`, `title`, `rarity`, `acquired`), `order` (`asc` default, `desc`), `filter` (`all` default, `owned`, `missing`), `view` (`full` default; `tile` returns light rows with `owned`, plus `counts`), `cursor`, `limit` (default 50, max 100). The cursor encodes the sort value and the card id, so ties never skip or repeat a card. |
 | `GET /cards/:id` | One card. 404 `card_not_found`. |
 | `GET /catalogue` | Every card without `story` and `priceHistory`, plus a `version` string. |
@@ -90,7 +91,7 @@ All bodies and responses are JSON in the shapes of `api/contract.ts`. Errors are
 | `POST /daily/complete` | See below. |
 | `POST /debug/time` | `{deltaDays}` (1 or -1). Adds to `debug_offset_days`, clears `day_high_water`. Returns `Me`. |
 | `POST /debug/reset-today` | Deletes today's completion and its reward card. Returns `Me`. |
-| `POST /debug/reset-account` | Seed account: back to its starting state. Other account: deletes completions and cards, offset 0. Returns `Me`. |
+| `POST /debug/reset-account` | Seed account: back to its starting state. Other account: deletes completions and cards, offset 0. Also sets `onboarded` back: `false`, or `true` for the four old-player seed accounts. Returns `Me`. |
 | `GET /health` | `{ ok: true }`, and checks the database answers. |
 
 `/debug/*` returns 404 unless `DEBUG_TOOLS=1`.
@@ -116,6 +117,8 @@ One transaction, with the user's row locked (`select ... for update`).
 ## Seeds
 
 Password `pullday123`. Built relative to the account's `today`. Reset on every login with that email and by `/debug/reset-account`. A reset also sets `debug_offset_days = 0` and clears `day_high_water`.
+
+`onboarded` starts as `false` for `new` and `true` for the other four. Logging in does not change it, so a finished introduction is remembered. `/debug/reset-account` and `npm run setup` put it back.
 
 | Email | `seed_kind` | State |
 |---|---|---|

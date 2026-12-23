@@ -20,5 +20,12 @@ export function meRoutes(sql: Sql) {
     return c.json(await getMe(sql, userId));
   });
 
+  // The user finished or skipped the introduction. There is no way back, except the debug reset.
+  routes.post('/me/onboarded', async (c) => {
+    const userId = c.get('userId');
+    await sql`update users set onboarded = true where id = ${userId}`;
+    return c.json(await getMe(sql, userId));
+  });
+
   return routes;
 }

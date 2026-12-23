@@ -16,6 +16,7 @@ after(() => sql.end());
 const PRIVATE_ROUTES = [
   ['GET', '/me'],
   ['PUT', '/me/timezone'],
+  ['POST', '/me/onboarded'],
   ['GET', '/cards'],
   ['GET', '/cards/c_0001'],
   ['GET', '/catalogue'],

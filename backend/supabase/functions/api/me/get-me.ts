@@ -18,5 +18,6 @@ export async function getMe(sql: Sql, userId: string) {
     todayCompleted: lastCompletedDay === user.today,
     serverTime: user.effective_now.toISOString(),
     debugOffsetDays: user.debug_offset_days,
+    onboarded: user.onboarded,
   };
 }

@@ -22,7 +22,8 @@ const ACCOUNTS = {
 const signIn = (kind, timezone) => logIn(`${kind}@pullday.test`, 'pullday123', timezone);
 
 after(async () => {
-  for (const kind of Object.keys(ACCOUNTS)) await signIn(kind, HOME_TIMEZONE);
+  // Signing in keeps `onboarded`, so it is put back with the debug route.
+  for (const kind of Object.keys(ACCOUNTS)) await (await signIn(kind, HOME_TIMEZONE)).post('/debug/reset-account');
 });
 
 async function assertStartingState(kind, user) {
@@ -33,6 +34,7 @@ async function assertStartingState(kind, user) {
   assert.equal(me.lastCompletedDay, daysAgo === null ? null : addDays(me.today, -daysAgo));
   assert.equal(me.todayCompleted, daysAgo === 0);
   assert.equal(me.debugOffsetDays, 0);
+  assert.equal(me.onboarded, kind !== 'new', 'onboarded');
   const localDay = new Intl.DateTimeFormat('en-CA', { timeZone: me.timezone }).format(new Date(me.serverTime));
   assert.equal(me.today, localDay);
 
@@ -88,6 +90,14 @@ test('POST /debug/reset-account puts a test account back to its starting state',
   await user.post('/debug/reset-account');
 
   await assertStartingState('today', user);
+});
+
+test('new keeps `onboarded` after signing in again, until the account is reset', async () => {
+  const user = await signIn('new');
+  await user.post('/me/onboarded');
+  const again = await signIn('new');
+  assert.equal((await again.me()).onboarded, true);
+  assert.equal((await again.post('/debug/reset-account')).onboarded, false);
 });
 
 test('the binder pages through the 300 cards of the collector', async () => {

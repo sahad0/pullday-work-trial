@@ -24,6 +24,9 @@ create table if not exists public.users (
   created_at         timestamptz not null default now()
 );
 
+-- Has the user finished or skipped the introduction? Added later, so it is its own step.
+alter table public.users add column if not exists onboarded boolean not null default false;
+
 create table if not exists public.sessions (
   token_hash  text primary key,     -- sha256 of the token; the token itself is never stored
   user_id     uuid not null references public.users on delete cascade,
