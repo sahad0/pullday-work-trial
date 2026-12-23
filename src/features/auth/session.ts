@@ -27,10 +27,6 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function useSession(): SessionState {
-  return useSyncExternalStore(subscribe, () => state);
-}
-
 // For the root layout: it re-renders only when the status changes, not on every user update.
 export function useSessionStatus(): SessionState['status'] {
   return useSyncExternalStore(subscribe, () => state.status);
@@ -38,6 +34,10 @@ export function useSessionStatus(): SessionState['status'] {
 
 export function getToken(): string | null {
   return state.status === 'signedIn' ? state.token : null;
+}
+
+export function getUser(): Me | null {
+  return state.status === 'signedIn' ? state.user : null;
 }
 
 // Reads the phone only, so the app also opens signed in without internet.

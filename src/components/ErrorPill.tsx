@@ -24,6 +24,7 @@ export function ErrorPill({ message, testID }: Props) {
         paddingHorizontal: spacing.lg,
         paddingVertical: spacing.md,
         borderRadius: radius.xl,
+        borderCurve: 'continuous',
         backgroundColor: theme.dangerSoft,
       }}
     >

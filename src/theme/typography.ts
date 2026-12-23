@@ -33,8 +33,13 @@ function textStyle(
 }
 
 export const typography = {
+  numeral: textStyle(92, 99, 'extraBold', 1.1, 2),
+  hero: textStyle(54, 64, 'extraBold', 1.15, -1.5),
+  question: textStyle(50, 53, 'extraBold', 1.05, -1.6),
   display: textStyle(46, 56, 'extraBold', 1.15, -1.5),
+  headline: textStyle(43, 52, 'extraBold', 1.15, -1),
   title: textStyle(32, 40, 'extraBold', 1.25, -0.75),
+  subhead: textStyle(23.5, 31, 'extraBold', 1.25),
   heading: textStyle(20, 28, 'bold', 1.6),
   large: textStyle(18, 26, 'medium', 1.5),
   body: textStyle(16, 24, 'medium', 2),

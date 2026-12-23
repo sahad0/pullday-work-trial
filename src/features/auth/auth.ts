@@ -2,6 +2,7 @@ import { getCalendars } from 'expo-localization';
 
 import { api } from '@/api/client';
 import type { Me, Session } from '@/api/contract';
+import { resetSeedAccount } from '@/api/localServer';
 
 import { clearSession, getToken, loadSavedSession, saveSession, updateUser } from './session';
 
@@ -16,6 +17,7 @@ export async function signIn({ email, password }: Credentials) {
   const timezone = getCalendars()[0].timeZone ?? undefined;
   const { data: session } = await api.post<Session>('/auth/login', { email, password, timezone });
   const { data: user } = await api.get<Me>('/me', bearer(session.token));
+  resetSeedAccount(user.email); // Temporary, goes away with localServer.ts.
   await saveSession(session.token, user);
 }
 

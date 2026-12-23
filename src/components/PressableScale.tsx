@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { EASE_OUT } from '@/theme';
+
 type Props = Omit<PressableProps, 'style' | 'children' | 'onPressIn' | 'onPressOut'> & {
   style: (pressed: boolean) => StyleProp<ViewStyle>;
   children: ReactNode;
@@ -14,7 +16,7 @@ export function PressableScale({ style, children, ...rest }: Props) {
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: size.value }] }));
 
   const animateTo = (value: number) => {
-    if (!reducedMotion) size.value = withTiming(value, { duration: 100 });
+    if (!reducedMotion) size.value = withTiming(value, { duration: 100, easing: EASE_OUT });
   };
 
   return (

@@ -2,9 +2,10 @@ import * as Haptics from 'expo-haptics';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { MIN_TOUCH, radius, spacing, useTheme, type ColorName } from '@/theme';
+import { EASE_OUT, MIN_TOUCH, radius, spacing, useTheme, type ColorName } from '@/theme';
 
 import { AppText } from './AppText';
+import { Icon, type IconName } from './Icon';
 
 type Variant = 'primary' | 'accent' | 'secondary' | 'ghost';
 
@@ -19,10 +20,12 @@ const VARIANTS: Record<Variant, { background?: ColorName; edge?: ColorName; text
   ghost: { text: 'primary' },
 };
 
-type Props = {
+export type ButtonProps = {
   label: string;
   onPress: () => void;
   variant?: Variant;
+  icon?: IconName; // after the label
+  flat?: boolean; // the big main button of a tab screen: larger label, no edge
   loading?: boolean;
   disabled?: boolean;
   accessibilityLabel?: string;
@@ -33,20 +36,23 @@ export function Button({
   label,
   onPress,
   variant = 'primary',
+  icon,
+  flat = false,
   loading = false,
   disabled = false,
   accessibilityLabel = label,
   testID,
-}: Props) {
+}: ButtonProps) {
   const theme = useTheme();
   const reducedMotion = useReducedMotion();
   const offset = useSharedValue(0);
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ translateY: offset.value }] }));
   const { background, edge, text } = VARIANTS[variant];
+  const raised = edge && !flat;
   const blocked = disabled || loading;
 
   const moveTo = (value: number) => {
-    if (edge && !reducedMotion) offset.value = withTiming(value, { duration: 80 });
+    if (raised && !reducedMotion) offset.value = withTiming(value, { duration: 80, easing: EASE_OUT });
   };
 
   const handlePress = () => {
@@ -56,7 +62,7 @@ export function Button({
 
   const faceColor = (pressed: boolean) => {
     if (!edge) return pressed ? theme.lavender : undefined;
-    if (pressed && reducedMotion) return theme[edge];
+    if (pressed && (flat || reducedMotion)) return theme[edge];
     return background && theme[background];
   };
 
@@ -70,11 +76,11 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: blocked, busy: loading }}
-      style={{ paddingBottom: edge ? EDGE : 0, opacity: disabled ? 0.5 : 1 }}
+      style={{ paddingBottom: raised ? EDGE : 0, opacity: disabled ? 0.5 : 1 }}
     >
       {({ pressed }) => (
         <>
-          {edge ? (
+          {raised ? (
             <View
               style={{
                 position: 'absolute',
@@ -94,10 +100,11 @@ export function Button({
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: spacing.sm,
+                gap: flat ? spacing.md : spacing.sm,
                 paddingHorizontal: edge ? spacing.xl : spacing.lg,
                 paddingVertical: spacing.sm,
-                borderRadius: radius.full,
+                borderRadius: flat ? HEIGHT * 0.41 : radius.full,
+                borderCurve: 'continuous',
                 backgroundColor: faceColor(pressed),
               },
               animatedStyle,
@@ -105,7 +112,7 @@ export function Button({
           >
             {loading ? <ActivityIndicator color={theme[text]} /> : null}
             <AppText
-              variant={edge ? 'large' : 'body'}
+              variant={flat ? 'subhead' : edge ? 'large' : 'body'}
               weight={edge ? 'extraBold' : 'bold'}
               color={text}
               align="center"
@@ -113,6 +120,7 @@ export function Button({
             >
               {label}
             </AppText>
+            {icon ? <Icon name={icon} color={text} size={26} strokeWidth={2.8} /> : null}
           </Animated.View>
         </>
       )}

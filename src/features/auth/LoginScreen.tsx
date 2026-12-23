@@ -36,7 +36,8 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  const login = useMutation({ mutationFn: signIn });
+  // 'always': without internet it fails at once, instead of waiting for a connection.
+  const login = useMutation({ mutationFn: signIn, networkMode: 'always' });
 
   const emailError = submitted && !email.trim() ? 'Enter your email.' : undefined;
   const passwordError = submitted && !password ? 'Enter your password.' : undefined;

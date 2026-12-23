@@ -157,3 +157,26 @@ src/
 | 9 | API layer | Axios client, token, errors, query client; `/health` and `/me` work | [x] |
 | 10 | Login | Sign in, wrong password, no network, token kept after the app is killed, sign out | [x] |
 | 11 | Navigation shell | Tabs and login gate; no flash of the wrong screen on a cold start | [x] |
+
+## Phase 2: screens (Day 3)
+
+### Decisions
+
+- **One screen at a time.** Each screen is built by one agent, checked on the emulator against the design, reviewed, then committed.
+- **Local data first.** While the screens are built, data comes from `src/api/localServer.ts`, which reads `data/cards.json` and keeps its state in MMKV. It returns the same shapes as the real server. Screens never call it directly: they use hooks (`useDaily`, `useCollection`, `useCard`, ...), so the switch to the real server changes only the inside of those hooks. The hand-in build must use the real server; the local file is deleted then.
+- **Routes stay thin.** Every file in `src/app` is a route, as expo-router expects. It only re-exports the screen from its feature folder, so a feature's screen, components and hooks stay together.
+- **Swipe progress is saved on the phone** after every swipe (MMKV). This part is real, not a stand-in.
+
+### Checklist
+
+| # | Screen | Passes when | Done |
+|---|---|---|---|
+| 1 | Local data layer and hooks | Typecheck clean; hooks return the contract shapes | [ ] |
+| 2 | Today | First time, returning, resume, missed and completed states match the design; nothing clips at the largest font | [ ] |
+| 3 | Challenge | Card follows the finger, flick speed counts, can be caught and reversed, direction shown before release, buttons grade without swiping, a card is never graded twice, progress survives an app kill | [ ] |
+| 4 | Reveal | Reveal moment, card responds to touch, reduced motion respected, saved once | [ ] |
+| 5 | Binder | 1,993 cards in a FlashList, search, sort, All / Owned / Missing, placeholder for failed images, smooth when flung | [ ] |
+| 6 | Card details | Looks right and opens fast | [ ] |
+| 7 | Switch to the real server | Hooks call the hosted API; local file deleted; all five test accounts work | [ ] |
+| 8 | Developer menu | Move day, server URL, reset today, block JS for 2 s; reachable in the release build | [ ] |
+| 9 | Reminder notification | Scheduled, cancelled when today is done, permission refusal handled | [ ] |

@@ -1,84 +1,50 @@
-import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import type { Card, Rarity } from '@/api/contract';
-import SwipeCard from '@/features/daily/SwipeCard';
-import cardsData from '@/data/cards.json';
-import { CARDS_PER_DAY, pickDailyCards } from '@/utils/daily';
-import { formatDay, todayKey } from '@/utils/day';
+import { ApiError } from '@/api/errors';
+import { StateView } from '@/components/StateView';
+import { useMe } from '@/features/auth/useMe';
+import { useCollection } from '@/features/collection/useCollection';
 
-const cards = cardsData as Card[];
-
-type Answer = { cardId: string; guess: Rarity; correct: boolean };
-
-const LABELS: Record<Rarity, string> = { common: 'Common', rare: 'Rare', holo: 'Holo' };
+import { BUTTON_MARGIN } from './layout';
+import { TodayContent } from './TodayContent';
+import { TodayHeader } from './TodayHeader';
+import { TodayLayout } from './TodayLayout';
+import { TodayLoading } from './TodayLoading';
+import { useDaily } from './useDaily';
 
 export default function TodayScreen() {
-  const day = todayKey();
-  const deck = useMemo(() => pickDailyCards(day, cards), [day]);
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<Answer[]>([]);
-  const [last, setLast] = useState<Answer | null>(null);
+  const me = useMe();
+  const daily = useDaily();
+  const collection = useCollection();
+  const queries = [me, daily, collection];
 
-  const current = deck[index];
-  const done = index >= CARDS_PER_DAY;
-  const correctCount = answers.filter((a) => a.correct).length;
+  const reload = () => Promise.all(queries.map((query) => query.refetch()));
 
-  const handleSwipe = (guess: Rarity) => {
-    const card = deck[index];
-    if (!card) return;
-    const answer = { cardId: card.id, guess, correct: card.rarity === guess };
-    setAnswers((prev) => [...prev, answer]);
-    setLast(answer);
-  };
+  // Loaded data stays on screen even when a later refresh fails.
+  if (me.data && daily.data && collection.data) {
+    return <TodayContent me={me.data} daily={daily.data} collection={collection.data} onRefresh={reload} />;
+  }
 
-  const handleSwipeEnd = () => {
-    setIndex((i) => Math.min(i + 1, CARDS_PER_DAY));
-  };
-
-  return (
-    <View style={{ flex: 1, backgroundColor: '#f6f6f6' }}>
-      <View style={{ padding: 16 }}>
-        <Text style={{ fontSize: 12, color: '#888' }}>{formatDay(day)}</Text>
-        <Text style={{ fontSize: 22, fontWeight: '700', marginTop: 2 }}>Daily challenge</Text>
-        <Text testID="swipe-progress" style={{ fontSize: 13, color: '#666', marginTop: 4 }}>
-          {Math.min(answers.length, CARDS_PER_DAY)} / {CARDS_PER_DAY}
-        </Text>
-      </View>
-
-      {done ? (
-        <View testID="challenge-done" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-          <Text style={{ fontSize: 20, fontWeight: '700' }}>Done for today</Text>
-          <Text style={{ fontSize: 15, color: '#666', marginTop: 8 }}>
-            {correctCount} of {CARDS_PER_DAY} right
-          </Text>
-          <Pressable
-            testID="see-todays-card"
-            onPress={() => router.push('/reveal')}
-            style={{ marginTop: 24, backgroundColor: '#222', paddingHorizontal: 20, paddingVertical: 12, borderRadius: 8 }}
-          >
-            <Text style={{ color: '#fff', fontWeight: '600' }}>See today&apos;s card</Text>
-          </Pressable>
+  // Paused means the query is waiting for internet.
+  if (queries.some((query) => query.isError || query.isPaused)) {
+    const offline = queries.some(
+      ({ isPaused, error }) => isPaused || (error instanceof ApiError && error.code === 'network'),
+    );
+    return (
+      <TodayLayout
+        button={{ label: 'Retry', onPress: reload, loading: queries.some((query) => query.isFetching) }}
+        onRefresh={reload}
+      >
+        <TodayHeader />
+        <View style={{ flex: 1, paddingHorizontal: BUTTON_MARGIN }}>
+          <StateView
+            title={offline ? "Today's pull isn't loaded yet." : "Today's pull didn't load."}
+            message={offline ? "Connect to the internet to get today's cards." : 'Something went wrong. Try again.'}
+          />
         </View>
-      ) : (
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          {current ? (
-            <SwipeCard key={current.id} card={current} onSwipe={handleSwipe} onSwipeEnd={handleSwipeEnd} />
-          ) : null}
-          <Text style={{ fontSize: 12, color: '#999', marginTop: 16 }}>
-            Left: common · Right: rare · Up: holo
-          </Text>
-        </View>
-      )}
+      </TodayLayout>
+    );
+  }
 
-      {last && !done ? (
-        <View style={{ padding: 16, alignItems: 'center' }}>
-          <Text style={{ fontSize: 15, fontWeight: '600', color: last.correct ? 'green' : '#c00' }}>
-            {last.correct ? 'Right' : 'Wrong'} · you said {LABELS[last.guess]}
-          </Text>
-        </View>
-      ) : null}
-    </View>
-  );
+  return <TodayLoading />;
 }

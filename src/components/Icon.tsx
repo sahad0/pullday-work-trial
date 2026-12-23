@@ -5,13 +5,20 @@ import { scale } from '@/utils/scale';
 
 // Simple line icons on a 24 x 24 grid.
 const PATHS = {
-  sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
-  grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  sun: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 1.8v1M12 21.2v1M1.8 12h1M21.2 12h1M4.8 4.8l.7.7M18.5 18.5l.7.7M4.8 19.2l.7-.7M18.5 5.5l.7-.7',
+  grid: 'M5.5 4h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5v-3a1.5 1.5 0 0 1 1.5-1.5zM15.5 4h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5v-3a1.5 1.5 0 0 1 1.5-1.5zM5.5 14h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5v-3a1.5 1.5 0 0 1 1.5-1.5zM15.5 14h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5v-3a1.5 1.5 0 0 1 1.5-1.5z',
   mail: 'M3 6h18v12H3zM3 7l9 7 9-7',
   lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
   eyeOff: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M4 3l16 18',
   alert: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7.5v5.5M12 16.4v.1',
+  next: 'M3 12h18M15 6l6 6-6 6',
+  arrowLeft: 'M20 12H4M11 5l-7 7 7 7',
+  arrowUp: 'M12 20V4M5 11l7-7 7 7',
+  arrowRight: 'M4 12h16M13 5l7 7-7 7',
+  arrowDown: 'M12 4v16M5 13l7 7 7-7',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  close: 'M6.5 6.5l11 11M17.5 6.5l-11 11',
 };
 
 export type IconName = keyof typeof PATHS;
@@ -20,9 +27,10 @@ type Props = {
   name: IconName;
   color?: ColorName;
   size?: number;
+  strokeWidth?: number;
 };
 
-export function Icon({ name, color = 'textPrimary', size = 24 }: Props) {
+export function Icon({ name, color = 'textPrimary', size = 24, strokeWidth = 2 }: Props) {
   const theme = useTheme();
 
   return (
@@ -30,7 +38,7 @@ export function Icon({ name, color = 'textPrimary', size = 24 }: Props) {
       <Path
         d={PATHS[name]}
         stroke={theme[color]}
-        strokeWidth={2}
+        strokeWidth={strokeWidth}
         strokeLinecap="round"
         strokeLinejoin="round"
         fill="none"

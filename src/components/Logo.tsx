@@ -1,7 +1,7 @@
 import { View } from 'react-native';
-import Svg, { Rect } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 
-import { spacing, useTheme } from '@/theme';
+import { spacing, useTheme, type ColorName } from '@/theme';
 import { scale } from '@/utils/scale';
 
 import { AppText } from './AppText';
@@ -13,15 +13,34 @@ export function Logo() {
     <View
       accessible
       accessibilityLabel="Pullday"
-      style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}
     >
-      <Svg width={scale(26)} height={scale(26)} viewBox="0 0 26 26">
-        <Rect x={3} y={5} width={13} height={18} rx={3} fill={theme.primarySoft} rotation={-10} origin="9, 14" />
-        <Rect x={9} y={3} width={14} height={20} rx={3} fill={theme.primary} rotation={6} origin="16, 13" />
-      </Svg>
-      <AppText variant="heading" weight="extraBold">
-        pullday<AppText variant="heading" weight="extraBold" color="primary">.</AppText>
+      <LogoMark width={scale(29)} color="primary" fill={theme.surface} />
+      <AppText variant="subhead">
+        pullday<AppText variant="subhead" color="primary">.</AppText>
       </AppText>
     </View>
+  );
+}
+
+type LogoMarkProps = { width: number; color: ColorName; fill?: string };
+
+// Two stacked cards. `fill` is the inside of the card at the back.
+export function LogoMark({ width, color, fill = 'none' }: LogoMarkProps) {
+  const theme = useTheme();
+
+  return (
+    <Svg width={width} height={width} viewBox="0 -2 29 29">
+      <Path
+        d="M14 2C12 .9 10.5 1 8 1 6 1 5 2 4.6 3.6L1 19c-.3 1.5 0 2.2 1 2.8l5 3.2c1 .7 1.6.9 3 .8l6.5-.5"
+        fill={fill}
+        stroke={theme[color]}
+        strokeWidth={1.4}
+      />
+      <Path
+        d="M10 4.2C9.7 2.7 10.5 1.9 12 1.9l11-.3c1.6 0 2.7.8 3 2.3l2.7 16.6c.3 2.5-.9 4-3.2 4.1l-9 .6z"
+        fill={theme[color]}
+      />
+    </Svg>
   );
 }

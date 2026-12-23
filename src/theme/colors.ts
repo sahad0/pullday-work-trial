@@ -11,8 +11,12 @@ export const light = {
   accent: '#FFD24E',
   accentEdge: '#D9A012',
   accentSoft: '#FFEBB3',
+  sheet: '#FEE08E',
+  sheetDeep: '#FEDD7A',
+  glow: '#FEF0C8',
   onAccent: '#1F1135',
-  deep: '#381A7E',
+  flame: '#FFAB33',
+  flameCore: '#FEEA92',
   violet: '#A98AF0',
   success: '#0A7337',
   danger: '#B4162C',
@@ -22,6 +26,12 @@ export const light = {
   peach: '#FED4C2',
   mint: '#D7EEDF',
   lavender: '#E8DBFA',
+  stageStreak: '#3E1D89',
+  stageStreakEnd: '#311575',
+  stageInk: '#120A26',
+  stageInkLight: '#4A3688',
+  primaryTint: '#6B38E3',
+  accentTint: '#F7BE35',
 };
 
 export type Palette = typeof light;

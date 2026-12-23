@@ -2,6 +2,7 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, View } from 'react-native';
 
 import { MIN_TOUCH, radius, spacing, useTheme } from '@/theme';
+import { scale } from '@/utils/scale';
 
 import { AppText } from './AppText';
 import { Icon, type IconName } from './Icon';
@@ -18,11 +19,20 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
       style={{
         flexDirection: 'row',
         paddingBottom: insets.bottom,
-        borderTopWidth: 1,
-        borderColor: theme.border,
+        paddingHorizontal: scale(20),
         backgroundColor: theme.background,
       }}
     >
+      <View
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: scale(20),
+          right: scale(20),
+          height: 1,
+          backgroundColor: theme.border,
+        }}
+      />
       {state.routes.map((route, index) => {
         const { options } = descriptors[route.key];
         const focused = state.index === index;
@@ -41,23 +51,26 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
             accessibilityRole="tab"
             accessibilityLabel={options.title}
             accessibilityState={{ selected: focused }}
-            style={{
+            style={({ pressed }) => ({
               flex: 1,
               minHeight: MIN_TOUCH,
               alignItems: 'center',
               justifyContent: 'center',
-              gap: spacing.xs,
-              paddingTop: spacing.sm,
-            }}
+              paddingTop: spacing.xs,
+              paddingBottom: spacing.sm,
+              borderRadius: radius.lg,
+              backgroundColor: pressed ? theme.lavender : undefined,
+            })}
           >
-            <Icon name={ICONS[route.name]} color={color} />
-            <AppText variant="caption" weight="bold" color={color}>
+            <Icon name={ICONS[route.name]} color={color} size={29} strokeWidth={1.7} />
+            <AppText variant="label" color={color}>
               {options.title}
             </AppText>
             <View
               style={{
-                width: '45%',
-                height: 3,
+                width: scale(75),
+                height: 4,
+                marginTop: scale(6),
                 borderRadius: radius.full,
                 backgroundColor: focused ? theme.primary : undefined,
               }}

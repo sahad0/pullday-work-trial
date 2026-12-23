@@ -1,6 +1,14 @@
-import { QueryClient } from '@tanstack/react-query';
+import NetInfo from '@react-native-community/netinfo';
+import { focusManager, onlineManager, QueryClient } from '@tanstack/react-query';
+import { AppState } from 'react-native';
 
 import { ApiError } from './errors';
+
+// Refetch old data when the internet comes back, and when the app is opened again.
+onlineManager.setEventListener((setOnline) =>
+  NetInfo.addEventListener((state) => setOnline(state.isConnected ?? true)),
+);
+AppState.addEventListener('change', (state) => focusManager.setFocused(state === 'active'));
 
 const MAX_RETRIES = 2;
 

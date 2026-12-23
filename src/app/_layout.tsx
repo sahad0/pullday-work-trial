@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import { ThemeProvider } from 'expo-router/react-navigation';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -11,6 +12,7 @@ import { queryClient } from '@/api/queryClient';
 import { restoreSession } from '@/features/auth/auth';
 import { useSessionStatus } from '@/features/auth/session';
 import { fontFiles } from '@/theme';
+import { navigationTheme } from '@/theme/navigation';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -36,16 +38,23 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           {/* Default for the screens that are not inside Screen yet. */}
           <StatusBar style="dark" />
-          <Stack>
-            <Stack.Protected guard={status === 'signedOut'}>
-              <Stack.Screen name="login" options={{ headerShown: false }} />
-            </Stack.Protected>
-            <Stack.Protected guard={status === 'signedIn'}>
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen name="reveal" options={{ title: "Today's card", presentation: 'modal' }} />
-              <Stack.Screen name="card/[id]" options={{ title: 'Card' }} />
-            </Stack.Protected>
-          </Stack>
+          <ThemeProvider value={navigationTheme}>
+            <Stack>
+              <Stack.Protected guard={status === 'signedOut'}>
+                <Stack.Screen name="login" options={{ headerShown: false }} />
+              </Stack.Protected>
+              <Stack.Protected guard={status === 'signedIn'}>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                {/* No back swipe on iOS: it would fight with swiping the cards. */}
+                <Stack.Screen
+                  name="challenge"
+                  options={{ animation: 'fade', headerShown: false, gestureEnabled: false }}
+                />
+                <Stack.Screen name="reveal" options={{ animation: 'fade', headerShown: false }} />
+                <Stack.Screen name="card/[id]" options={{ headerShown: false }} />
+              </Stack.Protected>
+            </Stack>
+          </ThemeProvider>
         </QueryClientProvider>
       </KeyboardProvider>
     </GestureHandlerRootView>

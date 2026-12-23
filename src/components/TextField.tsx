@@ -39,6 +39,7 @@ export function TextField({ label, error, icon, secure = false, ...rest }: Props
           borderWidth: 2,
           borderColor,
           borderRadius: radius.xl,
+          borderCurve: 'continuous',
           backgroundColor: theme.field,
         }}
       >
