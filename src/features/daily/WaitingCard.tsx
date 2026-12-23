@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import type { Rarity } from '@/api/contract';
 import { CardBack } from '@/components/CardBack';
 import { PopIn } from '@/components/PopIn';
-import { RARITY_EFFECTS } from '@/features/reveal/rarityEffects';
+import { RARITY_EFFECTS } from '@/components/rarityEffects';
 
 import { HeroArt } from './HeroArt';
 

@@ -18,7 +18,7 @@ const SPECIAL_LAYERS: Record<SpecialLayer, ComponentType<LayerProps>> = { foil: 
 type Props = LayerProps & {
   rarity: Rarity;
   sheen: SharedValue<number>;
-  outline: SharedValue<number>;
+  outline?: SharedValue<number>; // only for a card that is new
 };
 
 // The light on the front of the card. It is cut off at the edge of the card.
@@ -33,7 +33,7 @@ export function CardEffects({ rarity, width, lean, sheen, outline }: Props) {
     >
       {Special ? <Special width={width} lean={lean} /> : null}
       <Sheen width={width} lean={lean} passes={sheen} />
-      <Outline width={width} color={accent} progress={outline} />
+      {outline ? <Outline width={width} color={accent} progress={outline} /> : null}
     </View>
   );
 }

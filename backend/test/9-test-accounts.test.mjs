@@ -89,3 +89,18 @@ test('POST /debug/reset-account puts a test account back to its starting state',
 
   await assertStartingState('today', user);
 });
+
+test('the binder pages through the 300 cards of the collector', async () => {
+  const user = await signIn('collector');
+  const found = [];
+  let cursor = '';
+  do {
+    const page = await user.get(`/cards?view=tile&filter=owned&sort=acquired&order=desc&limit=60&cursor=${cursor}`);
+    assert.deepEqual(page.counts, { matching: 300, owned: 300, total: ALL_CARDS.length });
+    assert.ok(page.items.every((card) => card.owned));
+    found.push(...page.items.map((card) => card.id));
+    cursor = page.nextCursor;
+  } while (cursor);
+  assert.equal(found.length, 300);
+  assert.deepEqual(found.sort(), OWNED_300);
+});

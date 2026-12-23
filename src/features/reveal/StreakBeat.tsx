@@ -5,9 +5,9 @@ import Animated from 'react-native-reanimated';
 import { AppText } from '@/components/AppText';
 import { BurningFlame } from '@/components/BurningFlame';
 import { spacing } from '@/theme';
+import { playHaptics } from '@/utils/playHaptics';
 import { scale } from '@/utils/scale';
 
-import { playHaptics } from './playHaptics';
 import { RollingNumber } from './RollingNumber';
 import type { Reward } from './useReward';
 import { useStreakAnimation } from './useStreakAnimation';

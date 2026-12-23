@@ -6,11 +6,10 @@ import type { ServerCard } from '@/api/types';
 import { AppText } from '@/components/AppText';
 import { FitText } from '@/components/FitText';
 import { Flame } from '@/components/Flame';
+import { RARITY_EFFECTS } from '@/components/rarityEffects';
 import { radius, spacing, typography, useTheme } from '@/theme';
 import { formatCardName } from '@/utils/format';
 import { scale } from '@/utils/scale';
-
-import { RARITY_EFFECTS } from './rarityEffects';
 
 // The words around the card: the streak, the two headlines and the name.
 

@@ -1,8 +1,8 @@
 import type { Rarity } from '@/api/contract';
-import type { CardBackVariant } from '@/components/CardBack';
 import { RARITIES, type ColorName } from '@/theme';
+import type { HapticStep } from '@/utils/playHaptics';
 
-import type { HapticStep } from './playHaptics';
+import type { CardBackVariant } from './CardBack';
 
 export type SpecialLayer = 'foil';
 

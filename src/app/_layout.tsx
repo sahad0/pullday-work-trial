@@ -51,7 +51,20 @@ export default function RootLayout() {
                   options={{ animation: 'fade', headerShown: false, gestureEnabled: false }}
                 />
                 <Stack.Screen name="reveal" options={{ animation: 'fade', headerShown: false }} />
-                <Stack.Screen name="card/[id]" options={{ headerShown: false }} />
+                {/* See-through, so the card flies above the real binder. The page fades itself in and out. */}
+                <Stack.Screen
+                  name="card/[id]"
+                  options={{ presentation: 'transparentModal', animation: 'none', headerShown: false }}
+                />
+                <Stack.Screen
+                  name="sort"
+                  options={{
+                    presentation: 'formSheet',
+                    sheetAllowedDetents: 'fitToContents',
+                    sheetCornerRadius: 24,
+                    headerShown: false,
+                  }}
+                />
               </Stack.Protected>
             </Stack>
           </ThemeProvider>

@@ -4,13 +4,13 @@ import Animated from 'react-native-reanimated';
 
 import { Button } from '@/components/Button';
 import { FadeUp } from '@/components/FadeUp';
+import { RARITY_EFFECTS } from '@/components/rarityEffects';
 import { spacing } from '@/theme';
 import { formatCardName, formatGrade } from '@/utils/format';
+import { playHaptics } from '@/utils/playHaptics';
 import { scale } from '@/utils/scale';
 
 import { Backdrop } from './Backdrop';
-import { playHaptics } from './playHaptics';
-import { RARITY_EFFECTS } from './rarityEffects';
 import { RevealCard } from './RevealCard';
 import { cardDrop, CardName, RevealHeadline, StreakLine } from './RevealWords';
 import { CornerSparkles, RestingSparkles } from './Sparkles';

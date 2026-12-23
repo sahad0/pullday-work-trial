@@ -87,7 +87,7 @@ Status: the backend is built, deployed and covered by automatic tests that run a
 - `Card`: adds `thumbUrl`, `largeUrl`, `placeholder` and `imageOk`.
 - `POST /auth/login`: accepts the device timezone.
 - `POST /daily/complete`: `reward` is `null` when the user already owns every card.
-- `GET /cards`: adds `order` (`asc` or `desc`).
+- `GET /cards`: adds `order` (`asc` or `desc`), `filter` (`all`, `owned`, `missing`), three more sorts, and `view=tile` for the binder: light rows with `owned`, plus counts.
 - `GET /collection`: adds the day each card was acquired.
 - New: `POST /auth/logout`, `GET /catalogue`, `GET /health`, and the three `/debug` routes.
 

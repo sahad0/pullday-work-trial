@@ -5,12 +5,12 @@ import Animated, { type SharedValue } from 'react-native-reanimated';
 
 import type { ServerCard } from '@/api/types';
 import { CARD_RATIO } from '@/components/BlankCard';
+import { CardEffects } from '@/components/CardEffects';
 import { CardImage } from '@/components/CardImage';
 import { CardBack } from '@/components/CardBack';
+import { RARITY_EFFECTS } from '@/components/rarityEffects';
 import { formatCardName, formatGrade } from '@/utils/format';
 
-import { CardEffects } from './CardEffects';
-import { RARITY_EFFECTS } from './rarityEffects';
 import type { Beat } from './useBeat';
 import { useCardTilt } from './useYoursAnimation';
 

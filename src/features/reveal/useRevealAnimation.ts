@@ -9,8 +9,8 @@ import {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import type { Rarity } from '@/api/contract';
+import { RARITY_EFFECTS } from '@/components/rarityEffects';
 
-import { RARITY_EFFECTS } from './rarityEffects';
 import { EASE_LIGHT, EASE_SPIN, LINEAR, REVEAL, spring, tween, whenDone } from './timing';
 import type { Beat } from './useBeat';
 

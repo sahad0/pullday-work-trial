@@ -17,6 +17,8 @@ const PATHS = {
   arrowUp: 'M12 20V4M5 11l7-7 7 7',
   arrowRight: 'M4 12h16M13 5l7 7-7 7',
   arrowDown: 'M12 4v16M5 13l7 7 7-7',
+  search: 'M11 3.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15M16.5 16.5l4.5 4.5',
+  sort: 'M3 6h18M3 12h18M3 18h18M8 4v4M16 10v4M8 16v4',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   close: 'M6.5 6.5l11 11M17.5 6.5l-11 11',
 };

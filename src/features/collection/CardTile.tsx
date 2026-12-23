@@ -1,33 +1,72 @@
-import { Image, Pressable, Text, View } from 'react-native';
+import { memo, useRef } from 'react';
+import { Pressable, StyleSheet, View, type HostInstance } from 'react-native';
 
-import type { Card } from '@/api/contract';
+import { CardImage } from '@/components/CardImage';
+import { FitText } from '@/components/FitText';
+import { RarityBadge } from '@/components/RarityBadge';
+import { cardColors, spacing, useTheme } from '@/theme';
 
-type Props = {
-  card: Card;
-  owned: boolean;
-  width: number;
-  onPress: () => void;
-};
+import { openCard } from './openCard';
+import { tileSizes } from './tile';
+import type { BinderCard } from './useBinder';
 
-export default function CardTile({ card, owned, width, onPress }: Props) {
-  const imageWidth = width - 8;
+type Props = { card: BinderCard; width: number; textHeight: number };
+
+// Every prop keeps its value between renders, so memo skips the tiles that did not change.
+export const CardTile = memo(function CardTile({ card, width, textHeight }: Props) {
+  const theme = useTheme();
+  const tile = useRef<HostInstance>(null);
+  const { imageWidth, imageTop, artHeight, pageSide, pageRadius } = tileSizes(width);
+  const { name, owned, rarity } = card;
 
   return (
-    <Pressable testID={`tile-${card.id}`} onPress={onPress} style={{ width, padding: 4 }}>
-      <Image
-        source={{ uri: card.imageUrl }}
+    <Pressable
+      ref={tile}
+      testID={`tile-${card.id}`}
+      onPress={() => openCard(card.id, tile.current, width)}
+      accessibilityRole="button"
+      accessibilityLabel={`${name}, ${rarity}, ${owned ? 'owned' : 'missing'}`}
+      style={({ pressed }) => ({
+        width,
+        gap: spacing.xs,
+        paddingBottom: spacing.lg,
+        transform: [{ scale: pressed ? 0.96 : 1 }],
+      })}
+    >
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
         style={{
-          width: imageWidth,
-          height: imageWidth * 1.66,
-          borderRadius: 4,
-          backgroundColor: '#e5e5e5',
-          opacity: owned ? 1 : 0.35,
+          height: artHeight,
+          marginHorizontal: pageSide,
+          paddingTop: imageTop,
+          alignItems: 'center',
+          borderRadius: pageRadius,
+          backgroundColor: theme[cardColors(rarity, owned).page],
         }}
-      />
-      <View style={{ height: 36, marginTop: 4 }}>
-        <Text style={{ fontSize: 12, fontWeight: '600' }}>{card.cardName}</Text>
-        <Text style={{ fontSize: 10, color: '#777' }}>{card.setName}</Text>
+      >
+        <View>
+          <CardImage card={card} width={imageWidth} decorative />
+          {owned ? null : (
+            // A grey layer over the picture. A real greyscale filter is too slow for a long list.
+            <View
+              style={[
+                StyleSheet.absoluteFill,
+                { borderRadius: imageWidth * 0.04, backgroundColor: theme.missingVeil, opacity: 0.72 },
+              ]}
+            />
+          )}
+        </View>
+        {/* From the bottom, so with a large font it grows over the picture and the tile keeps its height. */}
+        <View style={{ position: 'absolute', bottom: pageSide }}>
+          <RarityBadge rarity={rarity} owned={owned} />
+        </View>
+      </View>
+      <View style={{ height: textHeight, paddingHorizontal: pageSide * 2 }}>
+        <FitText variant="label" width={width - pageSide * 4} numberOfLines={2}>
+          {name}
+        </FitText>
       </View>
     </Pressable>
   );
-}
+});

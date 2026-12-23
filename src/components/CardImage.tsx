@@ -13,10 +13,11 @@ type Props = {
   width: number;
   size?: 'thumb' | 'large';
   decorative?: boolean; // the parent already says the name to a screen reader
+  onDisplay?: () => void; // the photo is on the screen
 };
 
 // The space never changes when a photo is slow or broken: something is always behind it.
-export function CardImage({ card, width, size = 'thumb', decorative = false }: Props) {
+export function CardImage({ card, width, size = 'thumb', decorative = false, onDisplay }: Props) {
   const theme = useTheme();
   const large = size === 'large';
   const url = large ? card.largeUrl : card.thumbUrl;
@@ -46,6 +47,7 @@ export function CardImage({ card, width, size = 'thumb', decorative = false }: P
           contentFit="cover"
           cachePolicy="memory-disk"
           transition={large ? 150 : 0}
+          onDisplay={onDisplay}
           onError={() => setFailedUrl(url ?? null)}
           style={[StyleSheet.absoluteFill, shape]}
         />

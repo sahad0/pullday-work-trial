@@ -1,85 +1,120 @@
-import { router, useFocusEffect } from 'expo-router';
+import { FlashList, type ListRenderItem } from '@shopify/flash-list';
+import { Tabs } from 'expo-router/js-tabs';
 import { useCallback, useState } from 'react';
-import {
-  AppState,
-  AppStateStatus,
-  Dimensions,
-  FlatList,
-  ScaledSize,
-  Text,
-  View,
-} from 'react-native';
+import { RefreshControl, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { Card } from '@/api/contract';
-import CardTile from '@/features/collection/CardTile';
-import cardsData from '@/data/cards.json';
-import { OWNED_300 } from '@/data/owned';
+import { ErrorPill } from '@/components/ErrorPill';
+import { StateView } from '@/components/StateView';
+import { spacing, useTheme } from '@/theme';
 
-const cards = cardsData as Card[];
-const COLUMNS = 3;
+import type { Filter } from './binder';
+import { BinderFooter } from './BinderFooter';
+import { BinderHeader } from './BinderHeader';
+import { CardTile } from './CardTile';
+import { EmptyBinder } from './EmptyBinder';
+import { FilterChips } from './FilterChips';
+import { OwnedCount } from './OwnedCount';
+import { SearchField } from './SearchField';
+import { SkeletonGrid } from './SkeletonGrid';
+import { COLUMNS, GRID_SIDE, tileTextHeight } from './tile';
+import { useBinder, type BinderCard } from './useBinder';
+import { useDebounced } from './useDebounced';
+import { useSort } from './useSort';
+
+const keyExtractor = (card: BinderCard) => card.id;
 
 export default function CollectionScreen() {
-  const [ownedIds, setOwnedIds] = useState<string[]>(OWNED_300);
-  const [window, setWindow] = useState<ScaledSize>(Dimensions.get('window'));
-  const [lastActive, setLastActive] = useState(Date.now());
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const { width, fontScale } = useWindowDimensions();
+  const tileWidth = (width - GRID_SIDE * 2) / COLUMNS;
+  const textHeight = tileTextHeight(fontScale);
+
+  const { sort } = useSort();
+  const [filter, setFilter] = useState<Filter>('all');
+  const [text, setText] = useState('');
+  const query = useDebounced(text).trim();
   const [refreshing, setRefreshing] = useState(false);
 
-  const onAppState = (state: AppStateStatus) => {
-    if (state === 'active') setLastActive(Date.now());
-  };
+  const binder = useBinder({ q: query, filter, sort });
+  const { data, isPlaceholderData, isPaused, isFetching, hasNextPage, isFetchNextPageError } = binder;
+  // While a new search loads, the old cards stay. Offline it cannot load, so they would be wrong.
+  const cards = data && !(isPlaceholderData && isPaused) ? data.cards : [];
 
-  const onDimensions = ({ window }: { window: ScaledSize }) => {
-    setWindow(window);
-  };
-
-  useFocusEffect(
-    useCallback(() => {
-      AppState.addEventListener('change', onAppState);
-      Dimensions.addEventListener('change', onDimensions);
-    }, []),
+  const renderItem = useCallback<ListRenderItem<BinderCard>>(
+    ({ item }) => <CardTile card={item} width={tileWidth} textHeight={textHeight} />,
+    [tileWidth, textHeight],
   );
 
-  const toggleDemoOwned = () => {
-    setOwnedIds((ids) => (ids.length ? [] : OWNED_300));
+  const loadMore = () => {
+    // Not during another request, and not after a failure: then the footer has a Retry button.
+    if (hasNextPage && !isFetching && !isPaused && !isFetchNextPageError) binder.fetchNextPage();
   };
 
-  const onRefresh = () => {
+  const pullToRefresh = async () => {
     setRefreshing(true);
-    setTimeout(() => {
-      setLastActive(Date.now());
-      setRefreshing(false);
-    }, 600);
+    await binder.refetch();
+    setRefreshing(false);
   };
 
-  const tileWidth = window.width / COLUMNS;
-  const updated = new Date(lastActive).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  let emptyContent = <SkeletonGrid tileWidth={tileWidth} />;
+  if (data && !isPlaceholderData) {
+    emptyContent = <EmptyBinder query={query} filter={filter} onClearSearch={() => setText('')} />;
+  } else if (binder.isError || isPaused) {
+    emptyContent = (
+      <StateView
+        title="Your binder didn't load."
+        message="Check your internet and try again."
+        action={{ label: 'Retry', onPress: () => binder.refetch(), loading: isFetching }}
+      />
+    );
+  }
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#fff' }}>
-      <View style={{ paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderColor: '#eee' }}>
-        <Text testID="collection-owned-count" onLongPress={toggleDemoOwned} style={{ fontSize: 16, fontWeight: '600' }}>
-          {ownedIds.length} / {cards.length} owned
-        </Text>
-        <Text style={{ fontSize: 11, color: '#999', marginTop: 2 }}>Updated {updated}</Text>
-      </View>
-      <FlatList
+    <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: theme.background }}>
+      <Tabs.Screen options={{ headerShown: false }} />
+      <FlashList
         testID="collection-grid"
         data={cards}
+        renderItem={renderItem}
+        keyExtractor={keyExtractor}
         numColumns={COLUMNS}
-        keyExtractor={(item) => item.id}
-        refreshing={refreshing}
-        onRefresh={onRefresh}
-        renderItem={({ item }) => (
-          <CardTile
-            card={item}
-            owned={ownedIds.includes(item.id)}
-            width={tileWidth}
-            onPress={() => router.push(`/card/${item.id}`)}
+        drawDistance={600} // Tiles ready above and below the screen, for a fast scroll.
+        onEndReached={loadMore}
+        onEndReachedThreshold={2} // Two screens before the end.
+        // An element, not a component: a new component on each render would close the keyboard.
+        ListHeaderComponent={
+          <BinderHeader
+            count={<OwnedCount owned={data?.counts.owned} total={data?.counts.total} />}
+            search={<SearchField value={text} onChangeText={setText} />}
+            filters={<FilterChips selected={filter} onSelect={setFilter} />}
+            notice={
+              binder.isRefetchError || (refreshing && isPaused) ? (
+                <ErrorPill message="Could not refresh. These are your saved cards. Pull down to try again." />
+              ) : null
+            }
           />
-        )}
-        ListEmptyComponent={
-          <Text style={{ padding: 24, textAlign: 'center', color: '#999' }}>No cards yet</Text>
         }
+        ListEmptyComponent={emptyContent}
+        ListFooterComponent={
+          cards.length > 0 && hasNextPage ? (
+            <BinderFooter
+              offline={isPaused}
+              loading={isFetching}
+              failed={isFetchNextPageError}
+              onLoadMore={() => binder.fetchNextPage()}
+            />
+          ) : null
+        }
+        // On by default. After a new sort or search it would scroll to follow the old first card.
+        maintainVisibleContentPosition={{ disabled: true }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing && !isPaused} onRefresh={pullToRefresh} colors={[theme.primary]} />
+        }
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentContainerStyle={{ paddingHorizontal: GRID_SIDE, paddingBottom: spacing.lg }}
       />
     </View>
   );

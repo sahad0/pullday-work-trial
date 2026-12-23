@@ -17,6 +17,7 @@ export const light = {
   onAccent: '#1F1135',
   flame: '#FFAB33',
   flameCore: '#FEEA92',
+  softShadow: 'rgba(42, 18, 99, 0.3)',
   violet: '#A98AF0',
   success: '#0A7337',
   danger: '#B4162C',
@@ -30,6 +31,10 @@ export const light = {
   stageStreakEnd: '#311575',
   stageInk: '#120A26',
   stageInkLight: '#4A3688',
+  missingVeil: '#BDBBBC',
+  missingPage: '#ECE8EE',
+  missingPoster: '#DAD4DE',
+  mintEdge: '#B5D6C2',
   primaryTint: '#6B38E3',
   accentTint: '#F7BE35',
 };

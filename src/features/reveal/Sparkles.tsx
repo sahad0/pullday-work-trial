@@ -3,11 +3,11 @@ import { View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useReducedMotion, type SharedValue } from 'react-native-reanimated';
 
 import type { Rarity } from '@/api/contract';
+import { RARITY_EFFECTS } from '@/components/rarityEffects';
 import { Sparkle } from '@/components/Shapes';
 import { useLoop } from '@/components/useLoop';
 import type { ColorName } from '@/theme';
 
-import { RARITY_EFFECTS } from './rarityEffects';
 import { LOOP } from './timing';
 
 // All places are measured from the middle of the card, on a screen 412 wide, times `unit`.

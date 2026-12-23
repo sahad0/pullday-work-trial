@@ -241,10 +241,12 @@ Searches, sorts and pages through all 1,993 cards.
 | Query field | Type | Required | Rules |
 |---|---|---|---|
 | `q` | string | no | Found in the card name or set name. Upper or lower case. Up to 100 characters |
-| `sort` | string | no | `name` (default), `price`, `grade` or `year` |
+| `sort` | string | no | `name` (default), `price`, `grade` or `year`. Our additions: `title` (the name without the print prefix `FA/` or `2Y/`), `rarity` (common, rare, holo) and `acquired` (the day this user got the card; cards they do not own count as the oldest) |
 | `order` | string | no | Our addition. `asc` (default) or `desc` |
+| `filter` | string | no | Our addition. `all` (default), `owned` or `missing`, for the signed-in user |
+| `view` | string | no | Our addition. `full` (default) or `tile`. See below |
 | `limit` | number | no | 1 or more. Default 50. Above 100 is treated as 100 |
-| `cursor` | string | no | `nextCursor` from the page before. Keep `q`, `sort` and `order` the same |
+| `cursor` | string | no | `nextCursor` from the page before. Keep `q`, `sort`, `order` and `filter` the same |
 
 | Response field | Type | Source | Meaning |
 |---|---|---|---|
@@ -265,6 +267,29 @@ curl "$API/cards?q=pikachu&sort=price&order=desc&limit=2" -H 'Authorization: Bea
     // 1 more card
   ],
   "nextCursor": "eyJzb3J0VmFsdWUiOiI3MzgwMSIsImlkIjoiY18xNzUwIn0"
+}
+```
+
+**`view=tile`** is for the binder's grid. An item then has only `id`, `cardName`, `rarity`, `thumbUrl` and `owned`, and the response also has `counts`:
+
+| Response field | Type | Source | Meaning |
+|---|---|---|---|
+| `items[].owned` | boolean | added | Does the signed-in user own this card? |
+| `counts.matching` | number | added | Cards that match `q` and `filter`, on all pages together |
+| `counts.owned` | number | added | Every card the user owns, whatever the search |
+| `counts.total` | number | added | Every card there is |
+
+```bash
+curl "$API/cards?view=tile&filter=owned&sort=acquired&order=desc&limit=60" -H 'Authorization: Bearer <token>'
+```
+```jsonc
+{
+  "items": [
+    { "id": "c_0228", "cardName": "FA/PIKACHU V", "rarity": "holo", "thumbUrl": "https://.../thumb/c_0228.webp", "owned": true }
+    // up to 59 more tiles
+  ],
+  "nextCursor": null,
+  "counts": { "matching": 1, "owned": 1, "total": 1993 }
 }
 ```
 

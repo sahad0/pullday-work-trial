@@ -82,7 +82,7 @@ All bodies and responses are JSON in the shapes of `api/contract.ts`. Errors are
 | `POST /auth/logout` | Revokes the token. |
 | `GET /me` | `Me` plus `today`, `bestStreak`, `todayCompleted`, `debugOffsetDays`. `serverTime` is `effective_now`. |
 | `PUT /me/timezone` | `{timezone}`. Returns `Me`. |
-| `GET /cards` | `q` (matches card name or set name, case-insensitive, wildcards escaped, max 100 chars), `sort` (`name`, `price`, `grade`, `year`), `order` (`asc` default, `desc`), `cursor`, `limit` (default 50, max 100). The cursor encodes the sort value and the card id, so ties never skip or repeat a card. |
+| `GET /cards` | `q` (matches card name or set name, case-insensitive, wildcards escaped, max 100 chars), `sort` (`name`, `price`, `grade`, `year`, `title`, `rarity`, `acquired`), `order` (`asc` default, `desc`), `filter` (`all` default, `owned`, `missing`), `view` (`full` default; `tile` returns light rows with `owned`, plus `counts`), `cursor`, `limit` (default 50, max 100). The cursor encodes the sort value and the card id, so ties never skip or repeat a card. |
 | `GET /cards/:id` | One card. 404 `card_not_found`. |
 | `GET /catalogue` | Every card without `story` and `priceHistory`, plus a `version` string. |
 | `GET /collection` | `{ cardIds, items: [{cardId, acquiredDay}] }`. |

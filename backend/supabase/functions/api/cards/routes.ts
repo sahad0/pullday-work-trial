@@ -1,7 +1,10 @@
 import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import { Hono } from 'hono';
-import { findCard, toCard, toCatalogueCard, type CardRow, type CatalogueRow } from '../shared/card.ts';
+import type { AuthEnv } from '../auth/sessions.ts';
+import {
+  findCard, toCard, toCatalogueCard, toTile, type CardRow, type CatalogueRow, type TileRow,
+} from '../shared/card.ts';
 import type { Sql } from '../shared/db.ts';
 import { apiError, invalidRequest } from '../shared/errors.ts';
 
@@ -9,27 +12,42 @@ const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 100;
 const MAX_SEARCH_LENGTH = 100;
 
+const SORTS = ['name', 'price', 'grade', 'year', 'title', 'rarity', 'acquired'] as const;
+const ORDERS = ['asc', 'desc'] as const;
+const FILTERS = ['all', 'owned', 'missing'] as const;
+const VIEWS = ['full', 'tile'] as const;
+
 export function cardRoutes(sql: Sql) {
-  const routes = new Hono();
+  const routes = new Hono<AuthEnv>();
 
   const sortColumns = {
     name: sql`card_name`,
     price: sql`price_cents`,
     grade: sql`grade`,
     year: sql`coalesce(year, 0)`,
+    // The name without how the card is printed, so "FA/BLACKSMITH" is under B.
+    title: sql`regexp_replace(card_name, '^(FA|2Y)/', '')`,
+    rarity: sql`array_position(array['common', 'rare', 'holo'], rarity)`,
+    // A card the user does not own counts as older than every owned card.
+    acquired: sql`coalesce(acquired_day, '0001-01-01'::date)`,
+  };
+
+  const filters = {
+    all: sql`true`,
+    owned: sql`acquired_day is not null`,
+    missing: sql`acquired_day is null`,
   };
 
   routes.get('/cards', async (c) => {
-    const { q = '', sort = 'name', order = 'asc', cursor } = c.req.query();
+    const userId = c.get('userId');
+    const { q = '', cursor } = c.req.query();
+    const sort = readChoice('sort', SORTS, c.req.query('sort'));
+    const order = readChoice('order', ORDERS, c.req.query('order'));
+    const filter = readChoice('filter', FILTERS, c.req.query('filter'));
+    const view = readChoice('view', VIEWS, c.req.query('view'));
     const limit = readLimit(c.req.query('limit'));
     if (q.length > MAX_SEARCH_LENGTH) {
       throw invalidRequest(`q can be at most ${MAX_SEARCH_LENGTH} characters.`);
-    }
-    if (sort !== 'name' && sort !== 'price' && sort !== 'grade' && sort !== 'year') {
-      throw invalidRequest('sort must be name, price, grade or year.');
-    }
-    if (order !== 'asc' && order !== 'desc') {
-      throw invalidRequest('order must be asc or desc.');
     }
 
     const pattern = `%${escapeWildcards(q.trim())}%`;
@@ -45,14 +63,21 @@ export function cardRoutes(sql: Sql) {
           : sql`(${column}, id) < (${sortValue}, ${id})`;
     }
 
-    // One extra row tells us whether there is a next page.
-    const rows = await sql<(CardRow & { sort_value: string })[]>`
-      select cards.*, thumb_url, large_url, placeholder, coalesce(image_ok, true) as image_ok,
-        (${column})::text as sort_value
+    const matching = sql`
       from cards
-      left join card_images on card_id = cards.id
+      left join card_images on card_images.card_id = cards.id
+      left join user_cards on user_cards.card_id = cards.id and user_id = ${userId}
       where (card_name ilike ${pattern} or set_name ilike ${pattern})
-        and ${afterCursor}
+        and ${filters[filter]}`;
+    const columns =
+      view === 'tile'
+        ? sql`cards.id, card_name, rarity, thumb_url, acquired_day is not null as owned`
+        : sql`cards.*, thumb_url, large_url, placeholder, coalesce(image_ok, true) as image_ok`;
+
+    // One extra row tells us whether there is a next page.
+    const rows = await sql<(CardRow & TileRow & { sort_value: string })[]>`
+      select ${columns}, (${column})::text as sort_value
+      ${matching} and ${afterCursor}
       order by ${column} ${direction}, id ${direction}
       limit ${limit + 1}`;
     const page = rows.slice(0, limit);
@@ -62,7 +87,14 @@ export function cardRoutes(sql: Sql) {
       const last = page[page.length - 1];
       nextCursor = encodeCursor(last.sort_value, last.id);
     }
-    return c.json({ items: page.map(toCard), nextCursor });
+    if (view === 'full') return c.json({ items: page.map(toCard), nextCursor });
+
+    const [counts] = await sql<{ matching: number; owned: number; total: number }[]>`
+      select
+        (select count(*)::int ${matching}) as matching,
+        (select count(*)::int from user_cards where user_id = ${userId}) as owned,
+        (select count(*)::int from cards) as total`;
+    return c.json({ items: page.map(toTile), nextCursor, counts });
   });
 
   routes.get('/cards/:id', async (c) => {
@@ -86,6 +118,13 @@ export function cardRoutes(sql: Sql) {
   });
 
   return routes;
+}
+
+// The first choice is the default.
+function readChoice<T extends string>(name: string, choices: readonly T[], value: string = choices[0]): T {
+  const choice = choices.find((known) => known === value);
+  if (!choice) throw invalidRequest(`${name} must be one of: ${choices.join(', ')}.`);
+  return choice;
 }
 
 function readLimit(value: string | undefined) {

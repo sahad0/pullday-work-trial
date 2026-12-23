@@ -36,6 +36,15 @@ export interface ServerCompleteResponse extends Omit<CompleteResponse, 'reward'>
   reward: ServerCard | null; // null when the user already owns every card
 }
 
-// ---- Card details ----
+// ---- Binder and card details ----
 
 export type CatalogueCard = Omit<ServerCard, 'story' | 'priceHistory'>;
+
+// One row of GET /cards?view=tile
+export type ServerTile = Pick<ServerCard, 'id' | 'cardName' | 'rarity' | 'thumbUrl'> & { owned: boolean };
+
+export interface ServerTilePage {
+  items: ServerTile[];
+  nextCursor: string | null; // null on the last page
+  counts: { matching: number; owned: number; total: number };
+}
