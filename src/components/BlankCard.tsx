@@ -6,6 +6,7 @@ import { Sparkle } from './Shapes';
 
 // Width divided by height of a graded card in its plastic case.
 export const CARD_RATIO = 0.6;
+export const PHOTO_CORNER = 0.04; // the round corner of a photo, as a part of its width
 
 // A blank card. Shown when a picture is missing, still loading, or not known yet.
 export function BlankCard({ width }: { width: number }) {
@@ -27,7 +28,7 @@ export function BlankCard({ width }: { width: number }) {
           flex: 1,
           alignItems: 'center',
           justifyContent: 'center',
-          borderRadius: width * 0.04,
+          borderRadius: width * PHOTO_CORNER,
           borderCurve: 'continuous',
           backgroundColor: theme.lavender,
         }}

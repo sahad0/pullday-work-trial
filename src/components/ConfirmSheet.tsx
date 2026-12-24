@@ -1,10 +1,10 @@
-import { Modal, Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 
-import { radius, spacing, useTheme } from '@/theme';
+import { spacing } from '@/theme';
 
 import { AppText } from './AppText';
 import { Button } from './Button';
+import { Sheet } from './Sheet';
 
 type Props = {
   visible: boolean;
@@ -12,6 +12,7 @@ type Props = {
   message: string;
   confirmLabel: string;
   confirmTestID?: string;
+  cancelLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -23,50 +24,21 @@ export function ConfirmSheet({
   message,
   confirmLabel,
   confirmTestID,
+  cancelLabel = 'Cancel',
   onConfirm,
   onCancel,
 }: Props) {
-  const theme = useTheme();
-  const insets = useSafeAreaInsets();
-
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      navigationBarTranslucent
-      onRequestClose={onCancel}
-    >
-      <Pressable
-        accessible={false}
-        onPress={onCancel}
-        style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: theme.scrim }}
-      >
-        {/* Takes the touch, so a tap on the panel does not close it. */}
-        <Pressable
-          accessible={false}
-          accessibilityViewIsModal
-          style={{
-            gap: spacing.lg,
-            padding: spacing.xl,
-            paddingBottom: insets.bottom + spacing.lg,
-            borderTopLeftRadius: radius.xl,
-            borderTopRightRadius: radius.xl,
-            borderCurve: 'continuous',
-            backgroundColor: theme.background,
-          }}
-        >
-          <View style={{ gap: spacing.xs }}>
-            <AppText variant="title" accessibilityRole="header">
-              {title}
-            </AppText>
-            <AppText color="textSecondary">{message}</AppText>
-          </View>
-          <Button testID={confirmTestID} label={confirmLabel} onPress={onConfirm} />
-          <Button label="Cancel" variant="secondary" onPress={onCancel} />
-        </Pressable>
-      </Pressable>
-    </Modal>
+    <Sheet visible={visible} onClose={onCancel}>
+      <View>
+        {/* The padding: without it Android cuts the tail of a "g". */}
+        <AppText variant="title" accessibilityRole="header" style={{ paddingBottom: spacing.xs }}>
+          {title}
+        </AppText>
+        <AppText color="textSecondary">{message}</AppText>
+      </View>
+      <Button testID={confirmTestID} label={confirmLabel} onPress={onConfirm} />
+      <Button testID="confirm-cancel" label={cancelLabel} variant="secondary" onPress={onCancel} />
+    </Sheet>
   );
 }

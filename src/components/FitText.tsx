@@ -31,20 +31,27 @@ function countLines(parts: string[], room: number): number {
   return lines;
 }
 
+// The size, not larger than `size`, at which no word is wider than `width`. Android would cut that word in
+// two. With `maxLines` it also gets smaller until the text fits in that many lines.
+export function fitText(text: string, width: number, size: number, maxLines?: number) {
+  const parts = text.split(BREAKS);
+  const longest = Math.max(...parts.flatMap((part) => part.split(' ')).map(wordWidth));
+  let fitted = Math.min(size, width / longest);
+  while (maxLines && countLines(parts, width / fitted) > maxLines) fitted *= 0.95;
+  return { text: parts.join(INVISIBLE_BREAK), size: fitted, lines: countLines(parts, width / fitted) };
+}
+
 type Props = AppTextProps & { children: string; width: number; maxLines?: number };
 
-// Text that gets smaller when its longest word is wider than `width`. Android would cut that word in two.
-// With `maxLines` it also gets smaller until it fits in that many lines, so nothing is cut off.
+// Text that gets smaller until it fits.
 export function FitText({ children, width, maxLines, variant = 'body', maxFontSizeMultiplier, style, ...rest }: Props) {
   const { fontScale } = useWindowDimensions();
   const { fontSize, lineHeight } = typography[variant];
   const maxScale = maxFontSizeMultiplier ?? typography[variant].maxScale;
 
-  const parts = children.split(BREAKS);
-  const longest = Math.max(...parts.flatMap((part) => part.split(' ')).map(wordWidth));
   const fullSize = fontSize * Math.min(fontScale, maxScale);
-  let shrink = Math.min(1, width / (longest * fullSize));
-  while (maxLines && countLines(parts, width / (fullSize * shrink)) > maxLines) shrink *= 0.95;
+  const { text, size } = fitText(children, width, fullSize, maxLines);
+  const shrink = size / fullSize;
 
   return (
     <AppText
@@ -53,7 +60,7 @@ export function FitText({ children, width, maxLines, variant = 'body', maxFontSi
       {...rest}
       style={[{ fontSize: fontSize * shrink, lineHeight: lineHeight * shrink }, style]}
     >
-      {parts.join(INVISIBLE_BREAK)}
+      {text}
     </AppText>
   );
 }

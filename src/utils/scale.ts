@@ -1,5 +1,8 @@
 import { Dimensions } from 'react-native';
 
+// The large art and the giant words are drawn on a screen this wide.
+export const DESIGN_WIDTH = 412;
+
 const BASE_WIDTH = 390;
 const STRENGTH = 0.5; // 0 = never scale, 1 = scale fully with the screen width
 const MIN = 0.85;

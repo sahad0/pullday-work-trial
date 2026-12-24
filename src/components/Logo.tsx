@@ -1,12 +1,13 @@
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { spacing, useTheme, type ColorName } from '@/theme';
+import { spacing, typography, useTheme, type ColorName } from '@/theme';
 import { scale } from '@/utils/scale';
 
 import { AppText } from './AppText';
 
-export function Logo() {
+// `maxScale` is how far the font size of the phone can enlarge it, for a row with little room.
+export function Logo({ maxScale }: { maxScale?: number }) {
   const theme = useTheme();
 
   return (
@@ -16,7 +17,7 @@ export function Logo() {
       style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}
     >
       <LogoMark width={scale(29)} color="primary" fill={theme.surface} />
-      <AppText variant="subhead">
+      <AppText variant="subhead" maxFontSizeMultiplier={maxScale ?? typography.subhead.maxScale}>
         pullday<AppText variant="subhead" color="primary">.</AppText>
       </AppText>
     </View>
