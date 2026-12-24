@@ -9,9 +9,9 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { queryClient } from '@/api/queryClient';
-import { restoreSession } from '@/features/auth/auth';
-import { useSessionStatus } from '@/features/auth/session';
-import { fontFiles } from '@/theme';
+import { hasLanded, loadSavedSession, useSessionStatus } from '@/features/auth/session';
+import { DailyReminder } from '@/features/reminder/DailyReminder';
+import { fontFiles, radius } from '@/theme';
 import { navigationTheme } from '@/theme/navigation';
 
 SplashScreen.preventAutoHideAsync();
@@ -23,7 +23,7 @@ export default function RootLayout() {
   const ready = (fontsLoaded || fontError !== null) && status !== 'loading';
 
   useEffect(() => {
-    restoreSession();
+    loadSavedSession();
   }, []);
 
   useEffect(() => {
@@ -40,11 +40,17 @@ export default function RootLayout() {
           <StatusBar style="dark" />
           <ThemeProvider value={navigationTheme}>
             <Stack>
-              <Stack.Protected guard={status === 'signedOut'}>
-                <Stack.Screen name="login" options={{ headerShown: false }} />
+              {/* Signing in and the introduction are one screen, so nothing is replaced between them.
+                  redirectTo: without it Expo Router picks its own fallback. */}
+              <Stack.Protected guard={status !== 'signedIn'} redirectTo="(tabs)">
+                <Stack.Screen name="login" options={{ animation: 'fade', headerShown: false }} />
               </Stack.Protected>
-              <Stack.Protected guard={status === 'signedIn'}>
-                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Protected guard={status === 'signedIn'} redirectTo="login">
+                {/* After the flight from signing in, both screens show the same picture. */}
+                <Stack.Screen
+                  name="(tabs)"
+                  options={{ animation: hasLanded() ? 'none' : 'fade', headerShown: false }}
+                />
                 {/* No back swipe on iOS: it would fight with swiping the cards. */}
                 <Stack.Screen
                   name="challenge"
@@ -61,12 +67,18 @@ export default function RootLayout() {
                   options={{
                     presentation: 'formSheet',
                     sheetAllowedDetents: 'fitToContents',
-                    sheetCornerRadius: 24,
+                    sheetCornerRadius: radius.xl,
                     headerShown: false,
                   }}
                 />
               </Stack.Protected>
+              {/* Outside the guards, so the link pullday-test://dev-menu also opens it when signed out. */}
+              <Stack.Screen
+                name="dev-menu"
+                options={{ presentation: 'modal', headerShown: false, gestureEnabled: false }}
+              />
             </Stack>
+            <DailyReminder />
           </ThemeProvider>
         </QueryClientProvider>
       </KeyboardProvider>

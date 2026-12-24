@@ -1,5 +1,6 @@
-import { keepPreviousData, useInfiniteQuery, type InfiniteData } from '@tanstack/react-query';
+import { keepPreviousData, onlineManager, useInfiniteQuery, type InfiniteData } from '@tanstack/react-query';
 
+import { FRESH_FOR, KEPT_FOR } from '@/api/cacheTimes';
 import { api } from '@/api/client';
 import { queryClient } from '@/api/queryClient';
 import { queryKeys } from '@/api/queryKeys';
@@ -8,7 +9,7 @@ import { formatCardName } from '@/utils/format';
 
 import type { Filter, SortOption } from './binder';
 
-const PAGE_SIZE = 60; // 20 rows. The server allows up to 100.
+const PAGE_SIZE = 100; // 50 rows, and the most the server allows.
 
 export type BinderCard = ServerTile & { name: string }; // the name to show
 type BinderPage = Omit<ServerTilePage, 'items'> & { items: BinderCard[] };
@@ -29,19 +30,22 @@ export function useBinder({ q, filter, sort }: BinderQuery) {
     getNextPageParam: (page) => page.nextCursor,
     select: joinPages,
     placeholderData: keepPreviousData,
-    // A refresh loads every page again, so it only happens after a new card or a pull down.
-    staleTime: Infinity,
+    staleTime: FRESH_FOR.binder,
+    gcTime: q ? KEPT_FOR.search : KEPT_FOR.binder,
   });
 }
 
-// A card from the list that is on the screen now, so its own page can show it at once. Only that list:
-// the lists of older searches are not refreshed.
-export function findBinderCard(id: string): BinderCard | undefined {
-  return queryClient
-    .getQueriesData<InfiniteData<BinderPage>>({ queryKey: queryKeys.binder, type: 'active' })
-    .flatMap(([, list]) => list?.pages ?? [])
-    .flatMap((page) => page.items)
-    .find((card) => card.id === id);
+// Loads the open list again. The other lists are only marked as old, and load again when they are opened.
+export function refreshBinder() {
+  // A refresh asks for every loaded page again, up to 20 requests. So first only page one is kept, and the
+  // others come back on scroll. Not offline: then the pages could not come back.
+  if (onlineManager.isOnline()) {
+    queryClient.setQueriesData<InfiniteData<BinderPage>>(
+      { queryKey: queryKeys.binder },
+      (list) => list && { pages: list.pages.slice(0, 1), pageParams: list.pageParams.slice(0, 1) },
+    );
+  }
+  return queryClient.invalidateQueries({ queryKey: queryKeys.binder, refetchType: 'active' });
 }
 
 function joinPages({ pages }: InfiniteData<BinderPage>) {

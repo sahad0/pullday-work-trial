@@ -1,35 +1,33 @@
-import type { ComponentProps } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 
 import { CardEffects } from '@/components/CardEffects';
-import { useTheme } from '@/theme';
+import { CardFrame, frameSizes, frameWidthFor } from '@/components/CardFrame';
+import { cardColors, EMPTY_CARD } from '@/theme';
 import { formatCardName } from '@/utils/format';
 
 import { CardPhoto } from './CardPhoto';
-import type { KnownCard } from './useCard';
+import type { CardViewProps } from './CardScreen';
+import type { CardFlight, Place } from './useCardFlight';
 import type { CardTouch } from './useCardTouch';
 
-type AnimatedStyle = ComponentProps<typeof Animated.View>['style'];
-
-type Props = {
-  card?: KnownCard;
-  largeUrl?: string | null;
-  owned?: boolean; // undefined: not known
-  shines: boolean;
-  width: number;
+type Props = Pick<CardViewProps, 'card' | 'owned' | 'largeUrl' | 'shines'> & {
+  place: Place; // of the photo
+  flight: CardFlight;
   touch: CardTouch;
-  flightStyle: AnimatedStyle;
-  lightStyle: AnimatedStyle;
-  veilStyle: AnimatedStyle;
-  onDisplay: () => void;
 };
 
-// The large card. Each view around the picture has one movement: the flight, then the tilt.
-export function CardHero({ card, largeUrl, owned, shines, width, touch, flightStyle, lightStyle, veilStyle, onDisplay }: Props) {
-  const theme = useTheme();
+// The large card: the photo on a thick card in the colour of its rarity. Each view around it has one
+// movement: the flight, then the tilt.
+export function CardHero({ card, owned, largeUrl, shines, place, flight, touch }: Props) {
   const { gesture, tiltStyle, lean, sheen } = touch;
+  const width = frameWidthFor(place.width);
+  const { margin } = frameSizes(width);
+  const placeStyle = [
+    { position: 'absolute' as const, left: place.x - margin, top: place.y - margin, zIndex: 1 },
+    flight.flightStyle,
+  ];
 
   let label = 'Loading the card';
   if (card) {
@@ -38,26 +36,31 @@ export function CardHero({ card, largeUrl, owned, shines, width, touch, flightSt
   }
 
   return (
-    <Animated.View style={flightStyle}>
+    <Animated.View style={placeStyle}>
       <GestureDetector gesture={gesture}>
         {/* This view does not tilt and takes the touches. Only the card inside it tilts. */}
         <View collapsable={false} accessible accessibilityRole="image" accessibilityLabel={label}>
-          <Animated.View
-            style={[{ borderRadius: width * 0.04, boxShadow: `0px 14px 32px ${theme.softShadow}` }, tiltStyle]}
-          >
-            <CardPhoto
-              card={card}
-              largeUrl={largeUrl}
-              missing={owned === false}
-              width={width}
-              veilStyle={veilStyle}
-              onDisplay={onDisplay}
-            />
-            {card && shines ? (
-              <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, lightStyle]}>
-                <CardEffects rarity={card.rarity} width={width} lean={lean} sheen={sheen} />
-              </Animated.View>
-            ) : null}
+          <Animated.View style={tiltStyle}>
+            <CardFrame width={width} colors={card ? cardColors(card.rarity, owned !== false) : EMPTY_CARD} shadow>
+              {card ? (
+                <CardPhoto
+                  card={card}
+                  // Not during the flight, so nothing heavy loads while the card moves.
+                  largeUrl={flight.landed ? largeUrl : null}
+                  missing={owned === false}
+                  width={place.width}
+                  onDisplay={flight.open}
+                />
+              ) : null}
+              {card && shines ? (
+                <Animated.View
+                  pointerEvents="none"
+                  style={[StyleSheet.absoluteFill, { margin }, flight.lightStyle]}
+                >
+                  <CardEffects rarity={card.rarity} width={place.width} lean={lean} sheen={sheen} />
+                </Animated.View>
+              ) : null}
+            </CardFrame>
           </Animated.View>
         </View>
       </GestureDetector>

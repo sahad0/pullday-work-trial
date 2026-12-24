@@ -1,18 +1,18 @@
-import { Image } from 'expo-image';
 import { useEffect } from 'react';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 
-import { CARD_RATIO } from '@/components/BlankCard';
+import type { CardBackVariant } from '@/components/CardBack';
+import { ThickCard } from '@/components/ThickCard';
 
-type Props = { source: number; width: number; x: number; y: number; angle: number; delay: number };
+type Props = { back: CardBackVariant; width: number; x: number; y: number; angle: number; delay: number; still?: boolean };
 
-// A card that slides from the middle to its place and tilts on the way.
-export function TiltedCard({ source, width, x, y, angle, delay }: Props) {
-  const shown = useSharedValue(0);
+// A card that slides from the middle to its place and tilts on the way. With `still` it is already there.
+export function TiltedCard({ back, width, x, y, angle, delay, still = false }: Props) {
+  const shown = useSharedValue(still ? 1 : 0);
 
   useEffect(() => {
-    shown.value = withDelay(delay, withSpring(1, { duration: 450, dampingRatio: 0.6 }));
-  }, [shown, delay]);
+    if (!still) shown.value = withDelay(delay, withSpring(1, { duration: 450, dampingRatio: 0.6 }));
+  }, [shown, delay, still]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: Math.min(1, shown.value * 2),
@@ -25,12 +25,7 @@ export function TiltedCard({ source, width, x, y, angle, delay }: Props) {
 
   return (
     <Animated.View style={[{ position: 'absolute', top: 0 }, animatedStyle]}>
-      <Image
-        source={source}
-        accessible={false}
-        contentFit="cover"
-        style={{ width, aspectRatio: CARD_RATIO, borderRadius: width * 0.04 }}
-      />
+      <ThickCard width={width} back={back} />
     </Animated.View>
   );
 }

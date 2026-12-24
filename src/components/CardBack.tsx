@@ -1,28 +1,43 @@
 import type { ComponentType, ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { useTheme, type ColorName } from '@/theme';
+import { RARITIES, useTheme, type ColorName } from '@/theme';
 
 import { AppText } from './AppText';
 import { CARD_RATIO } from './BlankCard';
 import { LogoMark } from './Logo';
 import { Sparkle } from './Shapes';
 
-export type CardBackVariant = 'logo' | 'sparkle' | 'gold';
+export type CardBackVariant = 'logo' | 'sparkle' | 'gold' | 'common' | 'rare' | 'holo';
 
 // The shapes are parts of the card's width. Some are larger than the card, and its edge crops them.
 type ArtProps = { width: number };
 
-const VARIANTS: Record<CardBackVariant, { color: ColorName; Art: ComponentType<ArtProps> }> = {
-  logo: { color: 'primary', Art: LogoArt },
-  sparkle: { color: 'primary', Art: SparkleArt },
-  gold: { color: 'accent', Art: GoldArt },
+const { common, rare, holo } = RARITIES;
+
+export const LINE = 0.012; // the thin line around a pale card, as a part of its width
+export const CORNER = 0.1; // the round corner of a drawn card, the same way
+
+// The violet and the gold cards belong to the brand, on sign-in, the introduction and Today. They never take
+// the colours of a rarity, also when those change.
+const VARIANTS: Record<CardBackVariant, { color: ColorName; edge: ColorName; line?: ColorName; Art: ComponentType<ArtProps> }> = {
+  logo: { color: 'primary', edge: 'primaryEdge', Art: LogoArt },
+  sparkle: { color: 'primary', edge: 'primaryEdge', Art: SparkleArt },
+  gold: { color: 'accent', edge: 'accentEdge', Art: GoldArt },
+  common: { color: common.face, edge: common.edge, line: common.line, Art: CommonArt },
+  rare: { color: rare.face, edge: rare.edge, Art: RareArt },
+  holo: { color: holo.face, edge: holo.edge, Art: HoloArt },
 };
+
+// A won card that is not revealed yet. The same for every rarity, so only the turn shows what the card is.
+export const WAITING_BACK = 'logo';
+
+export const backEdge = (variant: CardBackVariant) => VARIANTS[variant].edge;
 
 // A card face down: as big as a real one, so the two can be the sides of one card.
 export function CardBack({ width, variant = 'logo' }: ArtProps & { variant?: CardBackVariant }) {
   const theme = useTheme();
-  const { color, Art } = VARIANTS[variant];
+  const { color, line, Art } = VARIANTS[variant];
 
   return (
     <View
@@ -30,12 +45,13 @@ export function CardBack({ width, variant = 'logo' }: ArtProps & { variant?: Car
         width,
         aspectRatio: CARD_RATIO,
         overflow: 'hidden',
-        borderRadius: width * 0.1,
+        borderRadius: width * CORNER,
         borderCurve: 'continuous',
         backgroundColor: theme[color],
       }}
     >
       <Art width={width} />
+      {line ? <View style={[StyleSheet.absoluteFill, { borderWidth: width * LINE, borderRadius: width * CORNER, borderColor: theme[line] }]} /> : null}
     </View>
   );
 }
@@ -55,28 +71,48 @@ function LogoArt({ width }: ArtProps) {
 }
 
 function SparkleArt({ width }: ArtProps) {
+  return <StarArt width={width} circle="primaryTint" logo="textOnPrimary" star="accent" />;
+}
+
+function CommonArt({ width }: ArtProps) {
+  return <StarArt width={width} circle={common.shine} logo={common.mark} star={common.mark} />;
+}
+
+function RareArt({ width }: ArtProps) {
+  return <StarArt width={width} circle={rare.shine} logo={rare.mark} star={rare.mark} />;
+}
+
+function StarArt({ width, circle, logo, star }: ArtProps & { circle: ColorName; logo: ColorName; star: ColorName }) {
   return (
     <>
-      <Circle size={width * 1.15} left={width * -0.42} top={width * -0.5} color="primaryTint" />
+      <Circle size={width * 1.15} left={width * -0.42} top={width * -0.5} color={circle} />
       <At left={width * 0.1} top={width * 0.1}>
-        <LogoMark width={width * 0.2} color="textOnPrimary" />
+        <LogoMark width={width * 0.2} color={logo} />
       </At>
       <At left={width * 0.34} top={width * 0.8}>
-        <Sparkle width={width * 0.96} color="accent" />
+        <Sparkle width={width * 0.96} color={star} />
       </At>
     </>
   );
 }
 
 function GoldArt({ width }: ArtProps) {
+  return <WordArt width={width} circle="accentTint" mark="primary" />;
+}
+
+function HoloArt({ width }: ArtProps) {
+  return <WordArt width={width} circle={holo.shine} mark={holo.mark} />;
+}
+
+function WordArt({ width, circle, mark }: ArtProps & { circle: ColorName; mark: ColorName }) {
   return (
     <>
-      <Circle size={width * 1.2} left={width * 0.45} top={width * -0.55} color="accentTint" />
+      <Circle size={width * 1.2} left={width * 0.45} top={width * -0.55} color={circle} />
       <At left={width * 0.1} top={width * 0.08}>
         {/* Part of the picture, so it does not grow with the font size of the phone. */}
         <AppText
           variant="subhead"
-          color="primary"
+          color={mark}
           allowFontScaling={false}
           style={{ fontSize: width * 0.12, lineHeight: width * 0.17 }}
         >
@@ -84,7 +120,7 @@ function GoldArt({ width }: ArtProps) {
         </AppText>
       </At>
       <At left={width * -0.02} top={width * 0.5} transform={[{ rotate: '12deg' }]}>
-        <Sparkle width={width * 1.3} color="primary" />
+        <Sparkle width={width * 1.3} color={mark} />
       </At>
     </>
   );

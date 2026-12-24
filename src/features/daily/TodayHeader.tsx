@@ -1,21 +1,27 @@
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Logo } from '@/components/Logo';
-import { SignOutButton } from '@/features/auth/SignOutButton';
+import { devMenuHold } from '@/features/dev-menu/devMenuHold';
+import { SettingsButton } from '@/features/settings/SettingsButton';
 import { spacing } from '@/theme';
 import { formatMonthDay } from '@/utils/day';
 
-import { TEXT_MARGIN } from './layout';
+import { Arrive } from './Arrive';
+import { LOGO_ROW, TEXT_MARGIN } from './layout';
+
+type Props = { day?: string; children?: ReactNode };
 
 // `children` replaces the date on the right.
-export function TodayHeader({ day, children }: { day?: string; children?: ReactNode }) {
+export function TodayHeader({ day, children }: Props) {
   return (
     <View style={{ paddingHorizontal: TEXT_MARGIN }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Logo />
-        <SignOutButton />
+      <View style={{ height: LOGO_ROW, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Pressable {...devMenuHold}>
+          <Logo />
+        </Pressable>
+        <SettingsButton />
       </View>
       {/* Wraps, so the right side moves below the title when the font is very large. */}
       <View
@@ -31,9 +37,12 @@ export function TodayHeader({ day, children }: { day?: string; children?: ReactN
           Today
         </AppText>
         {children ?? (
-          <AppText testID="today-date" variant="large" weight="bold" color="textSecondary">
-            {day ? formatMonthDay(day).toUpperCase() : ' '}
-          </AppText>
+          // The key: an empty place first, and the date arrives later.
+          <Arrive key={day} order={0}>
+            <AppText testID="today-date" variant="large" weight="bold" color="textSecondary">
+              {day ? formatMonthDay(day).toUpperCase() : ' '}
+            </AppText>
+          </Arrive>
         )}
       </View>
     </View>

@@ -1,10 +1,15 @@
 import { getCalendars } from 'expo-localization';
 
 import { api } from '@/api/client';
-import type { Me, Session } from '@/api/contract';
-import { resetSeedAccount } from '@/api/localServer';
+import { queryClient } from '@/api/queryClient';
+import type { Session } from '@/api/contract';
+import type { ServerMe } from '@/api/types';
+import { collectionQuery } from '@/features/collection/useCollection';
+import { dailyQuery } from '@/features/daily/useDaily';
+import { storage } from '@/utils/storage';
+import { getToday } from '@/utils/today';
 
-import { clearSession, getToken, loadSavedSession, saveSession, updateUser } from './session';
+import { clearSession, getToken, getUser, saveSession } from './session';
 
 type Credentials = { email: string; password: string };
 
@@ -16,28 +21,20 @@ export async function signIn({ email, password }: Credentials) {
   // Without a timezone the server keeps the one it already has.
   const timezone = getCalendars()[0].timeZone ?? undefined;
   const { data: session } = await api.post<Session>('/auth/login', { email, password, timezone });
-  const { data: user } = await api.get<Me>('/me', bearer(session.token));
-  resetSeedAccount(user.email); // Temporary, goes away with localServer.ts.
+  const { data: user } = await api.get<ServerMe>('/me', bearer(session.token));
   await saveSession(session.token, user);
-}
-
-export async function restoreSession() {
-  await loadSavedSession();
-  const token = getToken();
-  if (!token) return;
-
-  try {
-    const { data: user } = await api.get<Me>('/me');
-    if (getToken() === token) updateUser(user);
-  } catch {
-    // Offline: keep the saved user. A refused token was already cleared by the API client.
-  }
+  // Today asks for these too. Asked now, they are often there before it opens. staleTime 0: also when an
+  // expired login left saved ones on the phone, because those can be old.
+  queryClient.prefetchQuery({ ...dailyQuery(getToday()), staleTime: 0 });
+  queryClient.prefetchQuery({ ...collectionQuery, staleTime: 0 });
 }
 
 export function signOut() {
   const token = getToken();
-  if (!token) return;
+  const user = getUser();
+  if (!token || !user) return;
   clearSession();
+  storage.removeUserFiles(user.userId);
   // Not awaited, so signing out also works offline.
   api.post('/auth/logout', undefined, bearer(token)).catch(() => {});
 }

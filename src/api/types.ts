@@ -13,12 +13,14 @@ export interface ServerMe extends Me {
   today: string;
   todayCompleted: boolean;
   debugOffsetDays: number;
+  onboarded: boolean; // finished or skipped the introduction
 }
 
 export interface ServerDaily extends DailyChallenge {
   cards: ServerCard[];
   reward: ServerCard | null;
-  next: { day: string; cards: ServerCard[] };
+  // Tomorrow. Missing when the phone made this day itself, from the "next" of the day before.
+  next?: { day: string; cards: ServerCard[] };
   config: {
     cardsPerDay: number;
     rarities: Rarity[];
@@ -32,13 +34,13 @@ export interface ServerCollection {
   items: { cardId: string; acquiredDay: string }[]; // newest first
 }
 
+export type WonCard = ServerCollection['items'][number];
+
 export interface ServerCompleteResponse extends Omit<CompleteResponse, 'reward'> {
   reward: ServerCard | null; // null when the user already owns every card
 }
 
 // ---- Binder and card details ----
-
-export type CatalogueCard = Omit<ServerCard, 'story' | 'priceHistory'>;
 
 // One row of GET /cards?view=tile
 export type ServerTile = Pick<ServerCard, 'id' | 'cardName' | 'rarity' | 'thumbUrl'> & { owned: boolean };

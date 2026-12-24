@@ -1,10 +1,10 @@
-import { router } from 'expo-router';
+import type { ReactNode } from 'react';
 
 import { StateView } from '@/components/StateView';
 
 import type { Filter } from './binder';
 
-type Props = { query: string; filter: Filter; onClearSearch: () => void };
+type Props = { query: string; filter: Filter; onClearSearch: () => void; noCards: ReactNode };
 
 const PLACES: Record<Filter, string> = {
   all: '',
@@ -12,7 +12,7 @@ const PLACES: Record<Filter, string> = {
   missing: ' in the cards you are missing',
 };
 
-export function EmptyBinder({ query, filter, onClearSearch }: Props) {
+export function EmptyBinder({ query, filter, onClearSearch, noCards }: Props) {
   if (query.trim()) {
     return (
       <StateView
@@ -25,10 +25,5 @@ export function EmptyBinder({ query, filter, onClearSearch }: Props) {
   if (filter === 'missing') {
     return <StateView title="Binder complete." message="You own every card." />;
   }
-  return (
-    <StateView
-      title={'Your binder\nstarts here.'}
-      action={{ label: 'Start daily pull', icon: 'next', onPress: () => router.navigate('/challenge') }}
-    />
-  );
+  return noCards;
 }

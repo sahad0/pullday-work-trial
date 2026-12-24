@@ -1,45 +1,56 @@
-import { onlineManager } from '@tanstack/react-query';
-import { useEffect } from 'react';
-import { View } from 'react-native';
+import { useMutation } from '@tanstack/react-query';
+import { useIsFocused } from 'expo-router';
+import { useEffect, type ReactNode } from 'react';
+import { ScrollView } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ApiError } from '@/api/errors';
 import { StateView } from '@/components/StateView';
+import { MARK } from '@/features/onboarding/frames';
+import { usePage } from '@/features/onboarding/Page';
+import { MIN_TOUCH, spacing } from '@/theme';
 
 import { BUTTON_MARGIN } from './layout';
-import { useCompleteDaily } from './useDaily';
+import { useIsPending } from './pending';
+import { sendPending } from './sendPending';
 
-type Props = { userId: string; day: string; onFinished: () => void };
+type Props = { userId: string; day: string; onFinished: () => void; children: ReactNode };
 
-// Shown after the 8th answer. The answers stay saved on the phone until the server has them.
-export function FinishDay({ userId, day, onFinished }: Props) {
-  const { mutate, isError, error } = useCompleteDaily(userId, day);
-  const finish = () => mutate(undefined, { onSuccess: onFinished });
+// Shown after the 8th answer, with the picture in `children`. The finished day stays saved on the phone until the server answers.
+export function FinishDay({ userId, day, onFinished, children }: Props) {
+  const isPending = useIsPending(userId, day);
+  const isFocused = useIsFocused();
+  const page = usePage();
+  const insets = useSafeAreaInsets();
+  // 'always': without internet it fails at once and says so, instead of waiting for a connection.
+  const { mutate: send, isError, error } = useMutation({ mutationFn: sendPending, networkMode: 'always' });
 
-  // Sends when it opens, and again when the internet comes back.
+  useEffect(() => send(), []);
+
+  // Looks at the saved list and not at this request, because useServerSync can be the one that sends it.
+  // Only while the challenge is in front: onFinished would replace a screen that was opened above it.
   useEffect(() => {
-    finish();
-    return onlineManager.subscribe((online) => {
-      if (online) finish();
-    });
-  }, []);
+    if (!isPending && isFocused) onFinished();
+  }, [isPending, isFocused]);
 
   const offline = error instanceof ApiError && error.code === 'network';
 
+  if (!isError) return children;
+
+  // It starts below the marks (see ChallengeTop), and scrolls when a large font makes it too high for the screen.
+  const top = page.top + MARK.y * page.scale + MIN_TOUCH / 2 - insets.top;
+
   return (
-    <View style={{ flex: 1, paddingHorizontal: BUTTON_MARGIN }}>
-      {isError ? (
-        <StateView
-          title="Your 8 answers are safe."
-          message={
-            offline
-              ? 'Connect to the internet to get your new card. You will not have to sort again.'
-              : 'We could not finish your day yet. Try again. You will not have to sort again.'
-          }
-          action={{ label: 'Retry', onPress: finish }}
-        />
-      ) : (
-        <StateView title="All 8 sorted!" message="Getting your new card." />
-      )}
-    </View>
+    <ScrollView style={{ marginTop: top }} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: BUTTON_MARGIN, paddingVertical: spacing.lg }}>
+      <StateView
+        title="Your 8 answers are safe."
+        message={
+          offline
+            ? 'They are sent when you are back online, and you get your new card. You will not have to sort again.'
+            : 'We could not finish your day yet. Try again. You will not have to sort again.'
+        }
+        action={{ label: 'Retry', onPress: () => send() }}
+      />
+    </ScrollView>
   );
 }

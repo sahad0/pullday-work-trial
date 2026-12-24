@@ -15,13 +15,14 @@ import { EASE_OUT } from '@/theme';
 const OPEN_MS = 350;
 const CLOSE_MS = 260;
 const FADE_MS = 200;
-const SHAPE_START = 0.9; // the size of the giant shape before it grows
 const LONGEST_WAIT_MS = 100; // for the small picture, before the card flies without it
 
-type Place = { x: number; y: number; width: number }; // of a card on the screen
+export type Place = { x: number; y: number; width: number }; // of the photo on the screen
+export type TilePlace = Place & { tilt: number };
+export type CardFlight = ReturnType<typeof useCardFlight>;
 
 type Options = {
-  from?: Place; // the tile that was tapped
+  from?: TilePlace; // the tile that was tapped
   to: Place; // where this page shows the card
   rotation: number; // of the card in its place, in degrees
   leave: () => void;
@@ -89,6 +90,7 @@ export function useCardFlight({ from, to, rotation, leave }: Options) {
 
   // The distance between the middles, because a scale works from the middle.
   const start = from ?? to;
+  const tilt = from?.tilt ?? 0;
   const startScale = start.width / to.width;
   const moveX = start.x + start.width / 2 - (to.x + to.width / 2);
   const moveY = start.y + start.width / CARD_RATIO / 2 - (to.y + to.width / CARD_RATIO / 2);
@@ -101,7 +103,7 @@ export function useCardFlight({ from, to, rotation, leave }: Options) {
         { translateX: moveX * left },
         { translateY: moveY * left },
         { scale: 1 - (1 - startScale) * left },
-        { rotate: `${rotation * progress.value}deg` },
+        { rotate: `${tilt * left + rotation * progress.value}deg` },
       ],
     };
   });
@@ -110,29 +112,21 @@ export function useCardFlight({ from, to, rotation, leave }: Options) {
   const backgroundStyle = useAnimatedStyle(() => ({
     opacity: interpolate(progress.value, [0, 0.5], [0, 1], 'clamp'),
   }));
-  // The giant shape grows the last bit while the card lands.
-  const shapeStyle = useAnimatedStyle(() => ({
-    opacity: progress.value,
-    transform: [{ scale: interpolate(progress.value, [0, 1], [SHAPE_START, 1]) }],
-  }));
   // The light on the card.
   const lightStyle = useAnimatedStyle(() => ({ opacity: progress.value }));
-  // The grey layer over a missing card: as strong as on the tile, then lighter.
-  const veilStyle = useAnimatedStyle(() => ({ opacity: interpolate(progress.value, [0, 1], [0.72, 0.35]) }));
   // The words come last and go first, so the card does not fly over them.
   const wordsStyle = useAnimatedStyle(() => ({ opacity: interpolate(progress.value, [0.5, 1], [0, 1], 'clamp') }));
 
   return {
+    progress,
     landed,
     inFlight,
     open,
     close,
     pageStyle,
     backgroundStyle,
-    shapeStyle,
     flightStyle,
     lightStyle,
-    veilStyle,
     wordsStyle,
   };
 }

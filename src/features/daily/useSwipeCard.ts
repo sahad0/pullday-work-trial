@@ -4,9 +4,8 @@ import { usePanGesture } from 'react-native-gesture-handler';
 import {
   cancelAnimation,
   Easing,
-  interpolate,
   ReduceMotion,
-  useAnimatedStyle,
+  useDerivedValue,
   useReducedMotion,
   useSharedValue,
   withDelay,
@@ -17,20 +16,17 @@ import {
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import type { Rarity } from '@/api/contract';
-import { EASE_OUT } from '@/theme';
 
 import { along, gradeOnRelease } from './swipeRules';
 
 const FLY_OUT_MS = { min: 150, max: 350 };
 const FADE_OUT_MS = 150; // Instead of flying, with reduced motion on.
-const NEXT_CARD_DELAY_MS = 500; // The result is alone on the screen for this long.
-const NEXT_CARD_MS = 250;
 const NUDGE = 45;
 const NUDGE_DELAY_MS = 700;
 const NUDGE_STEP_MS = 350;
 const DOWN_RESISTANCE = 0.35;
-const REST_ANGLE = 1.7;
-const DEGREES_PER_DP = 0.06;
+const DEGREES_PER_DP = 0.13;
+const MAX_ANGLE = 24;
 
 type Options = {
   cardIndex: number;
@@ -50,7 +46,9 @@ export function useSwipeCard({ cardIndex, nudge, onGraded }: Options) {
   const startY = useSharedValue(0);
   const touchX = useSharedValue(0);
   const touchY = useSharedValue(0);
-  const shown = useSharedValue(1);
+  const shown = useSharedValue(1); // Only below 1 while a card fades out with reduced motion.
+  const flying = useSharedValue(false); // from the throw until the next card is on top
+  const handShown = useSharedValue(0); // 1 while the hand shows a new user the three ways
 
   // A throw becomes final only when the card has left the screen. Until then a touch cancels the
   // animation, `finished` is false, and nothing is graded.
@@ -61,9 +59,15 @@ export function useSwipeCard({ cardIndex, nudge, onGraded }: Options) {
       'worklet';
       if (finished) scheduleOnRN(onGraded, thrownIndex, guess);
     };
+    flying.value = true;
+    handShown.value = withTiming(0, { duration: FADE_OUT_MS });
 
     if (reducedMotion) {
-      shown.value = withTiming(0, { duration: FADE_OUT_MS, reduceMotion: ReduceMotion.Never }, land);
+      shown.value = withTiming(0, { duration: FADE_OUT_MS, reduceMotion: ReduceMotion.Never }, (finished) => {
+        // Back to the middle while nothing is seen. Else the next touch starts from where this card was dropped.
+        if (finished) x.value = y.value = 0;
+        land(finished);
+      });
       return;
     }
 
@@ -76,29 +80,29 @@ export function useSwipeCard({ cardIndex, nudge, onGraded }: Options) {
     const toX = guess === 'holo' ? x.value + velocityX * drift : along(guess, 1, 0) * exit;
     const toY = guess === 'holo' ? -exit : y.value + velocityY * drift;
 
+    // Only the axis that leaves the screen can say that the card has landed. The other one may have nowhere
+    // to go, and Reanimated then calls it finished at once.
     shown.value = 1;
-    x.value = withTiming(toX, { duration, easing: Easing.linear }, land);
-    y.value = withTiming(toY, { duration, easing: Easing.linear });
+    x.value = withTiming(toX, { duration, easing: Easing.linear }, guess === 'holo' ? undefined : land);
+    y.value = withTiming(toY, { duration, easing: Easing.linear }, guess === 'holo' ? land : undefined);
   };
 
   const returnToMiddle = (velocityX: number, velocityY: number) => {
     'worklet';
+    flying.value = false;
     x.value = withSpring(0, { duration: 400, dampingRatio: 0.8, velocity: velocityX });
     y.value = withSpring(0, { duration: 400, dampingRatio: 0.8, velocity: velocityY });
   };
 
+  // The card behind is in the middle by now, so it only has to become the one the finger moves.
   const showNextCard = (nextIndex: number) => {
     'worklet';
     if (index.value === nextIndex) return;
     index.value = nextIndex;
+    flying.value = false;
     x.value = 0;
     y.value = 0;
-    shown.value = 0;
-    shown.value = withDelay(
-      NEXT_CARD_DELAY_MS,
-      withTiming(1, { duration: NEXT_CARD_MS, easing: EASE_OUT, reduceMotion: ReduceMotion.Never }),
-      ReduceMotion.Never,
-    );
+    shown.value = 1;
   };
 
   useEffect(() => {
@@ -110,6 +114,10 @@ export function useSwipeCard({ cardIndex, nudge, onGraded }: Options) {
     const lean = (to: number) => withTiming(to, { duration: NUDGE_STEP_MS, easing: Easing.inOut(Easing.quad) });
     x.value = withDelay(NUDGE_DELAY_MS, withSequence(lean(-NUDGE), lean(NUDGE), lean(0)));
     y.value = withDelay(NUDGE_DELAY_MS + 3 * NUDGE_STEP_MS, withSequence(lean(-NUDGE), lean(0)));
+    handShown.value = withSequence(
+      withDelay(NUDGE_DELAY_MS / 2, withTiming(1, { duration: NUDGE_STEP_MS })),
+      withDelay(5 * NUDGE_STEP_MS, withTiming(0, { duration: NUDGE_STEP_MS })),
+    );
   }, []);
 
   const gesture = usePanGesture({
@@ -119,6 +127,7 @@ export function useSwipeCard({ cardIndex, nudge, onGraded }: Options) {
       cancelAnimation(x);
       cancelAnimation(y);
       shown.value = 1;
+      handShown.value = withTiming(0, { duration: FADE_OUT_MS });
       startX.value = x.value;
       startY.value = y.value > 0 ? y.value / DOWN_RESISTANCE : y.value;
       touchX.value = absoluteX;
@@ -147,23 +156,19 @@ export function useSwipeCard({ cardIndex, nudge, onGraded }: Options) {
     },
   });
 
-  const moveStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: x.value },
-      { translateY: y.value },
-      { rotate: `${REST_ANGLE + (reducedMotion ? 0 : x.value * DEGREES_PER_DP)}deg` },
-    ],
-  }));
+  const angle = useDerivedValue(() =>
+    reducedMotion ? 0 : Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, x.value * DEGREES_PER_DP)),
+  );
 
-  const appearStyle = useAnimatedStyle(() => ({
-    opacity: shown.value,
-    transform: [{ scale: reducedMotion ? 1 : interpolate(shown.value, [0, 1], [0.92, 1]) }],
-  }));
+  // The buttons throw the card the same way a finger does. While a card is still flying a press does nothing:
+  // it must not change that grade, and the next card is not on top yet.
+  const pressGrade = (guess: Rarity) => {
+    'worklet';
+    if (!flying.value) throwCard(guess, 0, 0);
+  };
+  const grade = (guess: Rarity) => scheduleOnUI(pressGrade, guess);
 
-  // The buttons throw the card the same way a finger does.
-  const grade = (guess: Rarity) => scheduleOnUI(throwCard, guess, 0, 0);
-
-  return { gesture, grade, x, y, moveStyle, appearStyle };
+  return { gesture, grade, index, x, y, angle, shown, handShown };
 }
 
 export type SwipeCardState = ReturnType<typeof useSwipeCard>;

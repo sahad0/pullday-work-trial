@@ -1,29 +1,30 @@
 import * as Haptics from 'expo-haptics';
+import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { EASE_OUT, MIN_TOUCH, radius, spacing, useTheme, type ColorName } from '@/theme';
+import { EASE_OUT, radius, spacing, useTheme, type ButtonColors } from '@/theme';
 
 import { AppText } from './AppText';
 import { Icon, type IconName } from './Icon';
 
-type Variant = 'primary' | 'accent' | 'secondary' | 'ghost';
+type Variant = 'primary' | 'secondary';
 
-const HEIGHT = 58;
-const EDGE = 4;
+export const BUTTON_HEIGHT = 58;
+export const BUTTON_EDGE = 4; // the darker layer below the button
 
-// The edge is the darker layer below the button. No edge means a flat text button.
-const VARIANTS: Record<Variant, { background?: ColorName; edge?: ColorName; text: ColorName }> = {
+// The edge is the darker layer below the button.
+const VARIANTS: Record<Variant, ButtonColors> = {
   primary: { background: 'primary', edge: 'primaryEdge', text: 'textOnPrimary' },
-  accent: { background: 'accent', edge: 'accentEdge', text: 'onAccent' },
   secondary: { background: 'surfaceMuted', edge: 'border', text: 'textPrimary' },
-  ghost: { text: 'primary' },
 };
 
 export type ButtonProps = {
   label: string;
   onPress: () => void;
   variant?: Variant;
+  colors?: ButtonColors; // instead of the colours of the variant
+  shine?: ReactNode; // light on the button, below the label. Cut off at its edge
   icon?: IconName; // after the label
   flat?: boolean; // the big main button of a tab screen: larger label, no edge
   loading?: boolean;
@@ -36,6 +37,8 @@ export function Button({
   label,
   onPress,
   variant = 'primary',
+  colors = VARIANTS[variant],
+  shine,
   icon,
   flat = false,
   loading = false,
@@ -47,8 +50,8 @@ export function Button({
   const reducedMotion = useReducedMotion();
   const offset = useSharedValue(0);
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ translateY: offset.value }] }));
-  const { background, edge, text } = VARIANTS[variant];
-  const raised = edge && !flat;
+  const { background, edge, text } = colors;
+  const raised = !flat;
   const blocked = disabled || loading;
 
   const moveTo = (value: number) => {
@@ -61,22 +64,21 @@ export function Button({
   };
 
   const faceColor = (pressed: boolean) => {
-    if (!edge) return pressed ? theme.lavender : undefined;
     if (pressed && (flat || reducedMotion)) return theme[edge];
-    return background && theme[background];
+    return theme[background];
   };
 
   return (
     <Pressable
       testID={testID}
       onPress={handlePress}
-      onPressIn={() => moveTo(EDGE)}
+      onPressIn={() => moveTo(BUTTON_EDGE)}
       onPressOut={() => moveTo(0)}
       disabled={blocked}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: blocked, busy: loading }}
-      style={{ paddingBottom: raised ? EDGE : 0, opacity: disabled ? 0.5 : 1 }}
+      style={{ paddingBottom: raised ? BUTTON_EDGE : 0, opacity: disabled ? 0.5 : 1 }}
     >
       {({ pressed }) => (
         <>
@@ -84,7 +86,7 @@ export function Button({
             <View
               style={{
                 position: 'absolute',
-                top: EDGE,
+                top: BUTTON_EDGE,
                 bottom: 0,
                 left: 0,
                 right: 0,
@@ -96,24 +98,26 @@ export function Button({
           <Animated.View
             style={[
               {
-                minHeight: edge ? HEIGHT : MIN_TOUCH,
+                minHeight: BUTTON_HEIGHT,
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: flat ? spacing.md : spacing.sm,
-                paddingHorizontal: edge ? spacing.xl : spacing.lg,
+                paddingHorizontal: spacing.xl,
                 paddingVertical: spacing.sm,
-                borderRadius: flat ? HEIGHT * 0.41 : radius.full,
+                borderRadius: flat ? BUTTON_HEIGHT * 0.41 : radius.full,
                 borderCurve: 'continuous',
                 backgroundColor: faceColor(pressed),
+                overflow: shine ? 'hidden' : 'visible',
               },
               animatedStyle,
             ]}
           >
+            {shine}
             {loading ? <ActivityIndicator color={theme[text]} /> : null}
             <AppText
-              variant={flat ? 'subhead' : edge ? 'large' : 'body'}
-              weight={edge ? 'extraBold' : 'bold'}
+              variant={flat ? 'subhead' : 'large'}
+              weight="extraBold"
               color={text}
               align="center"
               style={{ flexShrink: 1 }}

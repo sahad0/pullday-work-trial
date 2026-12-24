@@ -5,7 +5,6 @@ import { Flame } from '@/components/Flame';
 import { spacing } from '@/theme';
 import { scale } from '@/utils/scale';
 
-
 // The small streak in a header, used when the big one is not on the screen.
 export function StreakBadge({ streak }: { streak: number }) {
   return (
@@ -14,7 +13,7 @@ export function StreakBadge({ streak }: { streak: number }) {
       accessibilityLabel={`${streak} day streak`}
       style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}
     >
-      <Flame size={scale(38)} />
+      <Flame lit={false} size={scale(38)} />
       <View>
         <AppText variant="title" color="primary" style={{ marginBottom: -spacing.sm }}>
           {streak}

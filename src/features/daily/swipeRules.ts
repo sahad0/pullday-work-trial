@@ -32,6 +32,13 @@ export function strengthOf(rarity: Rarity, x: number, y: number): number {
   return Math.min(1, along(rarity, x, y) / COMMIT_DISTANCE);
 }
 
+// The strength of the way the card is going, whichever that is.
+export function strongest(x: number, y: number): number {
+  'worklet';
+  const way = directionOf(x, y);
+  return way ? strengthOf(way, x, y) : 0;
+}
+
 export function gradeOnRelease(x: number, y: number, velocityX: number, velocityY: number): Rarity | null {
   'worklet';
   // Dragged far enough, unless the finger was flicking the card back.

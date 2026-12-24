@@ -13,6 +13,10 @@ export const SORTS = [
   { key: 'rarity', label: 'Rarity', params: { sort: 'rarity', order: 'desc' } },
 ] as const;
 
+// The starter showed this text above the grid. Now it is the label of the element with its test ID.
+export const ownedCountLabel = (counts?: Counts) => counts && `${counts.owned} / ${counts.total} owned`;
+
+export type Counts = { owned: number; total: number };
 export type Filter = (typeof FILTERS)[number]['key'];
 export type SortOption = (typeof SORTS)[number];
 export type Sort = SortOption['key'];

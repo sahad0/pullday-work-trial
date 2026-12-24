@@ -3,8 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
 import type { Rarity } from '@/api/contract';
-import { useTheme, type ColorName } from '@/theme';
+import { useTheme } from '@/theme';
 
+import { PHOTO_CORNER } from './BlankCard';
 import { RARITY_EFFECTS, type SpecialLayer } from './rarityEffects';
 
 type LayerProps = {
@@ -18,22 +19,20 @@ const SPECIAL_LAYERS: Record<SpecialLayer, ComponentType<LayerProps>> = { foil: 
 type Props = LayerProps & {
   rarity: Rarity;
   sheen: SharedValue<number>;
-  outline?: SharedValue<number>; // only for a card that is new
 };
 
 // The light on the front of the card. It is cut off at the edge of the card.
-export function CardEffects({ rarity, width, lean, sheen, outline }: Props) {
-  const { accent, special } = RARITY_EFFECTS[rarity];
+export function CardEffects({ rarity, width, lean, sheen }: Props) {
+  const { special } = RARITY_EFFECTS[rarity];
   const Special = special && SPECIAL_LAYERS[special];
 
   return (
     <View
       pointerEvents="none"
-      style={[StyleSheet.absoluteFill, { overflow: 'hidden', borderRadius: width * 0.04 }]}
+      style={[StyleSheet.absoluteFill, { overflow: 'hidden', borderRadius: width * PHOTO_CORNER }]}
     >
       {Special ? <Special width={width} lean={lean} /> : null}
       <Sheen width={width} lean={lean} passes={sheen} />
-      {outline ? <Outline width={width} color={accent} progress={outline} /> : null}
     </View>
   );
 }
@@ -81,22 +80,6 @@ function Foil({ width, lean }: LayerProps) {
   return (
     <Animated.View
       style={[SLANTED, { left: '-25%', width: '150%', backgroundImage: `linear-gradient(90deg, ${bands})` }, style]}
-    />
-  );
-}
-
-// The edge of the card, that lights up and goes out once while `progress` goes from 0 to 1.
-function Outline({ width, color, progress }: { width: number; color: ColorName; progress: SharedValue<number> }) {
-  const theme = useTheme();
-  const style = useAnimatedStyle(() => ({ opacity: Math.sin(progress.value * Math.PI) }));
-
-  return (
-    <Animated.View
-      style={[
-        StyleSheet.absoluteFill,
-        { borderWidth: width * 0.014, borderRadius: width * 0.04, borderColor: theme[color] },
-        style,
-      ]}
     />
   );
 }

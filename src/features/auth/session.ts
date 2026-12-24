@@ -1,16 +1,25 @@
 // This file must not import the API client: the client imports this file for the token.
 import { useSyncExternalStore } from 'react';
 
-import type { Me } from '@/api/contract';
 import { queryClient } from '@/api/queryClient';
-import { storage, tokenStorage } from '@/utils/storage';
+import type { ServerMe } from '@/api/types';
+import { storage, tokenStorage, userKey } from '@/utils/storage';
+
+// The signed-in user is the last answer of /me. It is saved, so Today opens at once and offline.
+type SavedMe = { user: ServerMe; savedAt: number };
+
+// Only after signing in with the introduction already done: the sign-in picture flies to Today, and then
+// it has landed there. Opening the app while signed in has no arrival.
+type Arrival = 'flying' | 'landed';
 
 type SessionState =
   | { status: 'loading' }
   | { status: 'signedOut' }
-  | { status: 'signedIn'; token: string; user: Me };
+  | ({ status: 'signedIn'; token: string; arrival?: Arrival } & SavedMe);
 
-const USER_KEY = 'user';
+const ME_KEY = 'me';
+// Saved on the phone too, so the introduction also stays away offline, before the server knows.
+const onboardedKey = (userId: string) => userKey(userId, 'onboarded');
 
 let state: SessionState = { status: 'loading' };
 const listeners = new Set<() => void>();
@@ -27,45 +36,85 @@ function subscribe(listener: () => void) {
   };
 }
 
+// Only a clear "false" of the server shows the introduction.
+export const isOnboarded = (user: ServerMe) =>
+  user.onboarded !== false || storage.getString(onboardedKey(user.userId)) !== undefined;
+
+// Finished or skipped. sendOnboarded tells the server, as soon as Today is open.
+export function completeOnboarding() {
+  if (state.status !== 'signedIn') return;
+  storage.setString(onboardedKey(state.user.userId), 'yes');
+  setState({ ...state }); // The root layout sees the change and opens Today.
+}
+
+// The flight is over: the root layout opens Today.
+export function completeFlight() {
+  if (state.status === 'signedIn') setState({ ...state, arrival: 'landed' });
+}
+
+export const hasLanded = () => state.status === 'signedIn' && state.arrival === 'landed';
+
+// What the root layout may show. 'onboarding' is signed in, with the introduction not finished yet.
+// 'flying' is signed in, while the sign-in picture still turns into Today.
+function getStatus(): SessionState['status'] | 'onboarding' | 'flying' {
+  if (state.status === 'signedIn' && !isOnboarded(state.user)) return 'onboarding';
+  if (state.status === 'signedIn' && state.arrival === 'flying') return 'flying';
+  return state.status;
+}
+
 // For the root layout: it re-renders only when the status changes, not on every user update.
-export function useSessionStatus(): SessionState['status'] {
-  return useSyncExternalStore(subscribe, () => state.status);
+export function useSessionStatus() {
+  return useSyncExternalStore(subscribe, getStatus);
 }
 
 export function getToken(): string | null {
   return state.status === 'signedIn' ? state.token : null;
 }
 
-export function getUser(): Me | null {
-  return state.status === 'signedIn' ? state.user : null;
+export function getUser(): ServerMe | undefined {
+  return state.status === 'signedIn' ? state.user : undefined;
+}
+
+// Follows the saved user, and never asks the server.
+export const useUser = () => useSyncExternalStore(subscribe, getUser);
+
+export function getUserSavedAt(): number | undefined {
+  if (state.status !== 'signedIn') return undefined;
+  // In the future when the phone's clock was set back. Then it counts as old, or /me would not be asked.
+  return state.savedAt > Date.now() ? 0 : state.savedAt;
 }
 
 // Reads the phone only, so the app also opens signed in without internet.
 export async function loadSavedSession() {
   try {
     const token = await tokenStorage.get();
-    const user = storage.getJson<Me>(USER_KEY);
-    setState(token && user ? { status: 'signedIn', token, user } : { status: 'signedOut' });
+    const saved = storage.getJson<SavedMe>(ME_KEY);
+    setState(token && saved ? { status: 'signedIn', token, ...saved } : { status: 'signedOut' });
   } catch {
     setState({ status: 'signedOut' });
   }
 }
 
-export async function saveSession(token: string, user: Me) {
+export async function saveSession(token: string, user: ServerMe) {
   await tokenStorage.set(token);
-  storage.setJson(USER_KEY, user);
-  setState({ status: 'signedIn', token, user });
+  const saved: SavedMe = { user, savedAt: Date.now() };
+  storage.setJson(ME_KEY, saved);
+  setState({ status: 'signedIn', token, ...saved, arrival: isOnboarded(user) ? 'flying' : undefined });
 }
 
-export function updateUser(user: Me) {
-  if (state.status !== 'signedIn') return;
-  storage.setJson(USER_KEY, user);
-  setState({ ...state, user });
+export function updateUser(user: ServerMe) {
+  // A late answer must not change the next user.
+  if (state.status !== 'signedIn' || state.user.userId !== user.userId) return;
+  const saved: SavedMe = { user, savedAt: Date.now() };
+  storage.setJson(ME_KEY, saved);
+  setState({ ...state, ...saved });
 }
 
+// Also when the login expired. The files of the user stay on the phone, under the user's id: a card that was
+// not revealed yet and a half-done day are still there after signing in again. signOut removes them.
 export function clearSession() {
   setState({ status: 'signedOut' });
-  storage.remove(USER_KEY);
+  storage.remove(ME_KEY);
   queryClient.clear();
   // Without the saved user, a leftover token is ignored on the next launch.
   tokenStorage.remove().catch(() => {});

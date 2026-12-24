@@ -1,53 +1,34 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 
-import { completeDaily, getDaily } from '@/api/localServer';
+import { FRESH_FOR } from '@/api/cacheTimes';
+import { api } from '@/api/client';
 import { queryKeys } from '@/api/queryKeys';
-import type { ServerCollection, ServerCompleteResponse, ServerDaily, ServerMe } from '@/api/types';
-import { prepareReveal } from '@/features/reveal/useBeat';
+import type { ServerDaily, ServerMe } from '@/api/types';
+import { getToday, useToday } from '@/utils/today';
 
-import { buildCompleteRequest, clearAnswers } from './progress';
+import { readPending } from './pending';
+import { loadDaily, saveDaily } from './savedDaily';
 
-export function useDaily() {
-  return useQuery({ queryKey: queryKeys.daily, queryFn: getDaily, networkMode: 'always' });
-}
-
-// Sends the saved answers of one day. Safe to call again: the saved request id stays the same.
-export function useCompleteDaily(userId: string, day: string) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: () => {
-      // Before the answer comes back, so a kill at that moment does not skip the reveal.
-      prepareReveal(userId, day);
-      return completeDaily(buildCompleteRequest(userId, day));
+export const dailyQuery = (today: string) =>
+  queryOptions({
+    queryKey: queryKeys.daily(today),
+    queryFn: async ({ signal }) => {
+      const { data } = await api.get<ServerDaily>('/daily', { signal });
+      saveDaily(data);
+      return data;
     },
-    networkMode: 'always',
-    onSuccess: (response) => {
-      showFinishedDay(queryClient, day, response);
-      clearAnswers(userId, day);
-    },
+    initialData: () => loadDaily(today),
+    // The cards of a day never change. But a day made on the phone (it has no `next`), or an answer for
+    // an earlier day, is only used until the server answers.
+    staleTime: ({ state: { data } }) => (data?.next && data.day >= today ? FRESH_FOR.untilChanged : 0),
   });
-}
 
-// The answer of the server goes on the screen at once. The same data is also loaded again, but if that
-// fails, the finished day, the streak and the new card are already right.
-function showFinishedDay(queryClient: QueryClient, day: string, { reward, streak }: ServerCompleteResponse) {
-  queryClient.setQueryData<ServerDaily>(
-    queryKeys.daily,
-    (daily) => daily && (daily.day === day ? { ...daily, completed: true, reward } : daily),
-  );
-  queryClient.setQueryData<ServerMe>(
-    queryKeys.me,
-    (me) => me && { ...me, streak, lastCompletedDay: day, todayCompleted: true },
-  );
-  queryClient.setQueryData<ServerCollection>(queryKeys.collection, (collection) => {
-    if (!collection || !reward || collection.cardIds.includes(reward.id)) return collection;
-    return {
-      cardIds: [reward.id, ...collection.cardIds],
-      items: [{ cardId: reward.id, acquiredDay: day }, ...collection.items],
-    };
-  });
-  [queryKeys.daily, queryKeys.me, queryKeys.collection].forEach((queryKey) =>
-    queryClient.invalidateQueries({ queryKey }),
-  );
+export const useDaily = () => useQuery(dailyQuery(useToday()));
+
+// Will Today show the two cards? /me is enough to know, so the flight does not wait for /daily.
+// See TodayContent for the same choice with all data.
+export function expectsHeroCards(me: ServerMe): boolean {
+  const { userId, streak, lastCompletedDay } = me;
+  if (readPending(userId).length > 0) return false;
+  return lastCompletedDay === null || (streak > 0 && lastCompletedDay < getToday());
 }
