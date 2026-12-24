@@ -9,7 +9,6 @@ import {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
 
 import { useLoop } from '@/components/useLoop';
 import { along, COMMIT_DISTANCE, gradeOnRelease } from '@/features/daily/swipeRules';
@@ -38,7 +37,7 @@ type Options = {
   at: SharedValue<number>;
   active: boolean; // the swipe step is on the screen
   pageScale: number; // the finger moves in screen dp, the card in page units
-  onSwiped: () => void;
+  onSwiped: () => void; // A worklet, so the throw does not wait for React.
 };
 
 // The big card of step 2. A hand shows the three ways, until a finger takes the card.
@@ -70,21 +69,30 @@ export function useSwipe({ at, active, pageScale, onSwiped }: Options) {
     held.value = withTiming(0, { duration: 400 });
   };
 
+  // From the throw until React changes the step, a finger must not move the card anymore.
+  const isThrown = () => {
+    'worklet';
+    return at.value > FRAME.swipe;
+  };
+
   const gesture = usePanGesture({
     enabled: active,
     onActivate: () => {
+      if (isThrown()) return;
       held.value = withTiming(1, { duration: 120 });
     },
     onUpdate: (event) => {
+      if (isThrown()) return;
       dragX.value = event.translationX / pageScale;
       dragY.value = event.translationY / pageScale;
     },
     onDeactivate: ({ canceled, velocityX, velocityY }) => {
+      if (isThrown()) return;
       const way = canceled ? null : gradeOnRelease(dragX.value, dragY.value, velocityX, velocityY);
       if (!way) return letGo();
       throwX.value = along(way, 1, 0);
       throwY.value = -along(way, 0, -1);
-      scheduleOnRN(onSwiped);
+      onSwiped();
     },
   });
 

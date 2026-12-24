@@ -45,10 +45,8 @@ export function useFilm() {
     moving.current = false;
   };
 
-  const goTo = (next: number, duration: number, easing: EasingFunction | EasingFunctionFactory = SOFT) => {
-    const frame = STEP_FRAMES[next];
-    setStep(next);
-    moving.current = true;
+  const playTo = (frame: number, duration: number, easing: EasingFunction | EasingFunctionFactory) => {
+    'worklet';
     // Not finished means that a newer move took over.
     if (!reducedMotion) {
       at.value = withTiming(frame, { duration, easing }, (finished) => {
@@ -65,6 +63,15 @@ export function useFilm() {
         if (shown) scheduleOnRN(stopMoving);
       });
     });
+  };
+
+  const startStep = (next: number) => {
+    setStep(next);
+    moving.current = true;
+  };
+  const goTo = (next: number, duration: number) => {
+    startStep(next);
+    playTo(STEP_FRAMES[next], duration, SOFT);
   };
 
   useEffect(() => {
@@ -115,7 +122,12 @@ export function useFilm() {
     else goTo(step + 1, STEP_MS);
   };
   // Never ignored, because the card has left its place. It is already moving, so this starts fast.
-  const nextAfterSwipe = () => goTo(LAST_STEP, STEP_MS, EASE_OUT);
+  // It runs on the UI thread, so the card also flies when React is busy.
+  const nextAfterSwipe = () => {
+    'worklet';
+    scheduleOnRN(startStep, LAST_STEP);
+    playTo(FRAME.win, STEP_MS, EASE_OUT);
+  };
 
   return { step, at, veil, todayCopy, flyToToday, entering: status === 'flying', next, nextAfterSwipe, skip: completeOnboarding };
 }

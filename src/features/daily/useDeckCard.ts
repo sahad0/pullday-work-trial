@@ -26,7 +26,8 @@ export function useDeckCard(position: number, { index, x, y, angle, shown }: Swi
   );
 
   return useAnimatedStyle(() => {
-    if (position <= index.value) {
+    if (position < index.value) return { opacity: 0 }; // Graded. React takes it away later.
+    if (position === index.value) {
       return {
         opacity: shown.value,
         transform: [{ translateX: x.value }, { translateY: y.value }, { rotate: `${angle.value}deg` }, { scale: 1 }],

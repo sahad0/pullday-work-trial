@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -37,9 +37,11 @@ export function WordFilters({ selected, counts, shown, onSelect }: Props) {
   const index = FILTERS.findIndex(({ key }) => key === selected);
   const place = useSharedValue(index);
   const hop = useSharedValue(0);
+  const lastIndex = useRef(index); // `place` itself can still have its old value after two quick taps.
 
   useEffect(() => {
-    if (place.value === index) return;
+    if (lastIndex.current === index) return;
+    lastIndex.current = index;
     place.value = withSpring(index, SPRING);
     hop.value = withSequence(withTiming(1, { duration: 140, easing: EASE_OUT }), withSpring(0, SPRING));
   }, [index, place, hop]);

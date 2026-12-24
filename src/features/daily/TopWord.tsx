@@ -22,7 +22,7 @@ type Props = { isLast: boolean; result: Result | null; swipe: SwipeCardState };
 
 // The question, or the answer to the last card. While the card moves, the way it goes takes its place.
 export function TopWord({ isLast, result, swipe }: Props) {
-  const { x, y } = swipe;
+  const { wayX: x, wayY: y } = swipe;
   const restStyle = useAnimatedStyle(() => ({ opacity: interpolate(strongest(x.value, y.value), [0.05, 0.3], [1, 0], 'clamp') }));
 
   let word = isLast ? <Big size={92}>last one</Big> : <Big size={112} dot={NO_RARITY}>guess</Big>;
@@ -55,7 +55,7 @@ export function TopWord({ isLast, result, swipe }: Props) {
   );
 }
 
-function WayWord({ rarity, swipe: { x, y } }: { rarity: Rarity; swipe: SwipeCardState }) {
+function WayWord({ rarity, swipe: { wayX: x, wayY: y } }: { rarity: Rarity; swipe: SwipeCardState }) {
   const style = useAnimatedStyle(() => ({ opacity: interpolate(strengthOf(rarity, x.value, y.value), [0.3, 0.6], [0, 1], 'clamp') }));
   return (
     <Animated.View importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, style]}>

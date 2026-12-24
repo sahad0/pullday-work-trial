@@ -72,9 +72,9 @@ function OpenChallenge() {
 
 function Challenge({ userId, daily: { day, cards, completed } }: { userId: string; daily: ServerDaily }) {
   const { answered, result, isFirstTime, recordGrade } = useChallenge(userId, day, cards);
-  const swipe = useSwipeCard({ cardIndex: answered, nudge: isFirstTime, onGraded: recordGrade });
-
   const total = cards.length;
+  const swipe = useSwipeCard({ cardIndex: answered, total, nudge: isFirstTime, onGraded: recordGrade });
+
   // The server would refuse these cards, so they are closed. useToday also looks when the app is opened again.
   // Not after the last card: that finished day is already saved with its own day, and only has to be sent.
   const isClosed = isTooOld(day, useToday()) && answered < total;

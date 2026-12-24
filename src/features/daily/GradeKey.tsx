@@ -21,7 +21,7 @@ type Props = { grade: Grade; x: number; disabled: boolean; result: Result | null
 // last result is shown, like a swipe does. Only while a card is flying away a press does nothing.
 export function GradeKey({ grade: { rarity, arrow }, x: left, disabled, result, swipe }: Props) {
   const theme = useTheme();
-  const { x, y, grade } = swipe;
+  const { wayX: x, wayY: y, grade } = swipe;
   const { face, edge, line, text, label } = RARITIES[rarity];
   const isAnswer = result?.card.rarity === rarity;
   const isWrong = result?.guess === rarity && !isAnswer;

@@ -17,6 +17,7 @@ import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import type { Rarity } from '@/api/contract';
 
+import { PILE_SIZE } from './layout';
 import { along, gradeOnRelease } from './swipeRules';
 
 const FLY_OUT_MS = { min: 150, max: 350 };
@@ -30,16 +31,20 @@ const MAX_ANGLE = 24;
 
 type Options = {
   cardIndex: number;
+  total: number;
   nudge: boolean; // show a new user the three ways, once
   onGraded: (cardIndex: number, guess: Rarity) => void;
 };
 
 // Everything that moves the top card. It runs on the UI thread, so it stays smooth while React works.
-export function useSwipeCard({ cardIndex, nudge, onGraded }: Options) {
+export function useSwipeCard({ cardIndex, total, nudge, onGraded }: Options) {
   const { width, height } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
 
+  // The card on top. It can be ahead of `cardIndex`, because it does not wait for React.
   const index = useSharedValue(cardIndex);
+  const lastInPile = Math.min(cardIndex + PILE_SIZE, total) - 1;
+  const lastReady = useSharedValue(lastInPile); // the last card that React has drawn
   const x = useSharedValue(0);
   const y = useSharedValue(0);
   const startX = useSharedValue(0);
@@ -48,7 +53,18 @@ export function useSwipeCard({ cardIndex, nudge, onGraded }: Options) {
   const touchY = useSharedValue(0);
   const shown = useSharedValue(1); // Only below 1 while a card fades out with reduced motion.
   const flying = useSharedValue(false); // from the throw until the next card is on top
+  const landed = useSharedValue({ x: 0, y: 0 }); // where the last card left, until its answer is there
   const handShown = useSharedValue(0); // 1 while the hand shows a new user the three ways
+
+  // The card behind is in the middle by now, so it only has to become the one the finger moves.
+  const showCard = (nextIndex: number) => {
+    'worklet';
+    index.value = nextIndex;
+    flying.value = false;
+    x.value = 0;
+    y.value = 0;
+    shown.value = 1;
+  };
 
   // A throw becomes final only when the card has left the screen. Until then a touch cancels the
   // animation, `finished` is false, and nothing is graded.
@@ -57,22 +73,32 @@ export function useSwipeCard({ cardIndex, nudge, onGraded }: Options) {
     const thrownIndex = index.value;
     const land = (finished?: boolean) => {
       'worklet';
-      if (finished) scheduleOnRN(onGraded, thrownIndex, guess);
+      if (!finished) return;
+      scheduleOnRN(onGraded, thrownIndex, guess);
+      // At once, also when React is busy. Without a next card this one stays outside, and counts as flying.
+      if (thrownIndex < lastReady.value) {
+        landed.value = { x: x.value, y: y.value };
+        showCard(thrownIndex + 1);
+      }
     };
+    const exit = guess === 'holo' ? height * 0.8 : width;
     flying.value = true;
+    landed.value = { x: 0, y: 0 };
     handShown.value = withTiming(0, { duration: FADE_OUT_MS });
 
     if (reducedMotion) {
       shown.value = withTiming(0, { duration: FADE_OUT_MS, reduceMotion: ReduceMotion.Never }, (finished) => {
-        // Back to the middle while nothing is seen. Else the next touch starts from where this card was dropped.
-        if (finished) x.value = y.value = 0;
+        // Outside the screen, like a thrown card. Else a touch could bring it back while it waits for React.
+        if (finished) {
+          x.value = along(guess, 1, 0) * exit;
+          y.value = along(guess, 0, 1) * exit;
+        }
         land(finished);
       });
       return;
     }
 
     // The card keeps the speed of the flick, so there is no jump when the finger lets go.
-    const exit = guess === 'holo' ? height * 0.8 : width;
     const left = exit - along(guess, x.value, y.value);
     const speed = Math.max(along(guess, velocityX, velocityY), 1);
     const duration = Math.min(FLY_OUT_MS.max, Math.max(FLY_OUT_MS.min, (left / speed) * 1000));
@@ -94,19 +120,16 @@ export function useSwipeCard({ cardIndex, nudge, onGraded }: Options) {
     y.value = withSpring(0, { duration: 400, dampingRatio: 0.8, velocity: velocityY });
   };
 
-  // The card behind is in the middle by now, so it only has to become the one the finger moves.
-  const showNextCard = (nextIndex: number) => {
+  // React has drawn more cards. Mostly the next one is on top already, and may even be in the hand.
+  const showNextCard = (nextIndex: number, last: number) => {
     'worklet';
-    if (index.value === nextIndex) return;
-    index.value = nextIndex;
-    flying.value = false;
-    x.value = 0;
-    y.value = 0;
-    shown.value = 1;
+    lastReady.value = last;
+    landed.value = { x: 0, y: 0 };
+    if (index.value < nextIndex) showCard(nextIndex);
   };
 
   useEffect(() => {
-    scheduleOnUI(showNextCard, cardIndex);
+    scheduleOnUI(showNextCard, cardIndex, lastInPile);
   }, [cardIndex]);
 
   useEffect(() => {
@@ -136,6 +159,7 @@ export function useSwipeCard({ cardIndex, nudge, onGraded }: Options) {
     // translationX counts from the first movement, not from the touch. Without that first bit the
     // card stays behind the finger.
     onActivate: ({ absoluteX, absoluteY }) => {
+      landed.value = { x: 0, y: 0 };
       startX.value += absoluteX - touchX.value;
       startY.value += absoluteY - touchY.value;
     },
@@ -160,15 +184,22 @@ export function useSwipeCard({ cardIndex, nudge, onGraded }: Options) {
     reducedMotion ? 0 : Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, x.value * DEGREES_PER_DP)),
   );
 
+  // For the words and the buttons: they keep showing the way of the last card until its answer is there.
+  // Else the question would flash in between.
+  const wayX = useDerivedValue(() => x.value + landed.value.x);
+  const wayY = useDerivedValue(() => y.value + landed.value.y);
+
   // The buttons throw the card the same way a finger does. While a card is still flying a press does nothing:
   // it must not change that grade, and the next card is not on top yet.
-  const pressGrade = (guess: Rarity) => {
+  // A press is for the card React was showing. If a swipe has moved the pile on since, the press is dropped:
+  // it would grade a card the user never pressed for.
+  const pressGrade = (guess: Rarity, pressedIndex: number) => {
     'worklet';
-    if (!flying.value) throwCard(guess, 0, 0);
+    if (!flying.value && index.value === pressedIndex) throwCard(guess, 0, 0);
   };
-  const grade = (guess: Rarity) => scheduleOnUI(pressGrade, guess);
+  const grade = (guess: Rarity) => scheduleOnUI(pressGrade, guess, cardIndex);
 
-  return { gesture, grade, index, x, y, angle, shown, handShown };
+  return { gesture, grade, index, x, y, wayX, wayY, angle, shown, handShown };
 }
 
 export type SwipeCardState = ReturnType<typeof useSwipeCard>;

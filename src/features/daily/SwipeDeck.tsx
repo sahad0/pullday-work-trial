@@ -10,7 +10,7 @@ import { usePage } from '@/features/onboarding/Page';
 import { RARITIES } from '@/theme';
 import { formatCardName } from '@/utils/format';
 
-import { CARD_PLACE } from './layout';
+import { CARD_PLACE, PILE_SIZE } from './layout';
 import { GRADES } from './rarity';
 import { useDeckCard } from './useDeckCard';
 import type { SwipeCardState } from './useSwipeCard';
@@ -25,7 +25,8 @@ export function SwipeDeck({ cards, top, swipe }: Props) {
   const width = CARD_PLACE.size * page.scale;
   const height = frameSizes(width).height;
   const card = cards[top];
-  const pile = [top + 2, top + 1, top].filter((position) => position < cards.length); // The last one is drawn on top.
+  // The last one is drawn on top.
+  const pile = cards.map((_, position) => position).slice(top, top + PILE_SIZE).reverse();
   const place = { left: page.left + CARD_PLACE.x * page.scale - width / 2, top: page.top + CARD_PLACE.y * page.scale - height / 2 };
 
   return (

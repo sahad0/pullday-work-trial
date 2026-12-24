@@ -44,7 +44,7 @@ export default function DevMenuScreen() {
           <DaySections action={action} signedIn={user !== undefined} />
           <RevealSection preview={preview} signedIn={user !== undefined} />
           <ServerSection server={server} disabled={action.isPending} />
-          <Section title="Performance" note="Closes the menu, then blocks. Animations should keep moving, buttons should wait.">
+          <Section title="Performance" note="Closes the menu. The block starts one second after the press and lasts two seconds. Animations should keep moving, buttons should wait.">
             <Button testID="dev-block-js" variant="secondary" label="Block JS for 2 seconds" onPress={blockJs} />
           </Section>
         </ScrollView>

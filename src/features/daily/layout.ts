@@ -15,5 +15,8 @@ export const LOGO_ROW = MIN_TOUCH;
 // The card of the challenge: its middle and its width, on the page of the drawing (see onboarding/Page).
 export const CARD_PLACE = { x: 206, y: 484, size: 250 };
 
+// How many cards of the challenge are drawn: the one on top, the one behind it, and one unseen.
+export const PILE_SIZE = 3;
+
 // The width of the new card on Today while it waits, on a screen DESIGN_WIDTH wide.
 export const WAITING_CARD = 138;
