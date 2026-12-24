@@ -162,7 +162,7 @@ src/
 ### Decisions
 
 - **One screen at a time.** Each screen is built by one agent, checked on the emulator against the design, reviewed, then committed.
-- **Local data first, now replaced.** The screens were built on a local stand-in behind hooks (`useDaily`, `useCollection`, `useCard`, ...). The stand-in is deleted: the hooks call the hosted server. The caching rules are in `DECISIONS.md`, section 12.
+- **Local data first, now replaced.** The screens were built on a local stand-in behind hooks (`useDaily`, `useCollection`, `useCard`, ...). The stand-in is deleted: the hooks call the hosted server. The caching times are in `src/api/cacheTimes.ts`.
 - **Routes stay thin.** Every file in `src/app` is a route, as expo-router expects. It only re-exports the screen from its feature folder, so a feature's screen, components and hooks stay together.
 - **Swipe progress is saved on the phone** after every swipe (MMKV). This part is real, not a stand-in.
 
@@ -188,7 +188,7 @@ From the independent review of the server and offline code, 24 Dec 2026. This ta
 | Id | What it is | Status | How it was checked, or why later |
 |---|---|---|---|
 | M1 | A day finished offline after flying east was refused and lost | Fixed, 24 Dec 2026 | Seen on the emulator: New York to India in airplane mode, finish, reconnect. The first fix was changed later the same day, see F1 |
-| M2 | Setting the phone's clock back while offline can rescue a missed day. The documents said it could not | Text fixed, 24 Dec 2026. The gap is left as is | It is the cost of offline play: `DECISIONS.md`, section 5 |
+| M2 | Setting the phone's clock back while offline can rescue a missed day. The documents said it could not | Text fixed, 24 Dec 2026. The gap is left as is | It is the cost of offline play: `DECISIONS.md`, section 10 |
 | M3 | The temporary A/B switch is still in the app, and the developer menu was missing | Fixed, 24 Dec 2026 | The owner picked the looks and the switch was removed. The developer menu exists, as its own piece of work with its own checks |
 | S1 | An expired login deleted the card not revealed yet and the half-done swipes | Fixed, 24 Dec 2026 | Seen on the emulator: killed during the reveal, login refused, signed in again. The card was still waiting. Half-done swipes: tested in code |
 | S2 | Today could offer a finished day again after signing back in | Fixed, 24 Dec 2026 | Tested in code. On the emulator, a normal finish asks for no extra `/daily`. Every finish still asks for `/collection` again |
@@ -248,7 +248,7 @@ From the independent reviews of 24 Dec 2026, one per category, after the looks w
 | B-S5 | The search shows the old count for a moment after typing | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
 | B-S6 | The list sorts by price and grade, and search matches set names, but no screen shows them | Fixed, 24 Dec 2026. Seen on the emulator | The Card page shows them as three small facts under the name |
 | B-S7 | A photo that failed offline stays failed when the internet returns | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
-| B-S8 | "Remove animations" only takes effect after the app is restarted | Accepted, written in `DECISIONS.md` section 11 | The animation library reads the setting once at start |
+| B-S8 | "Remove animations" only takes effect after the app is restarted | Accepted, written in `DECISIONS.md` section 10 | The animation library reads the setting once at start |
 | B-small | Cut names on tiles, weak contrast on the small filters and search hint, filters read as buttons, two repeated numbers, an untrue sentence about font scaling | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
 | R-S1 | Closing the sheet while a wheel still moves loses the chosen time | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
 | R-S2 | Tapping a row or using the screen reader makes the wheel jump before it slides | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
