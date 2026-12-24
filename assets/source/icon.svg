@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!--
+    The one drawing behind the launcher icon and the splash screen. render.mjs makes the PNGs from it.
+    The page is an Android adaptive icon: 108 wide. A launcher shows the middle 72 at most, and only the
+    circle of radius 33 around 54,54 is safe from every mask. The word TEST and both cards stay inside it.
+    The band runs off the page, so every mask cuts it cleanly.
+    Colours are the ones in src/theme/colors.ts. TEST is Poppins ExtraBold as a path, so no font is needed.
+  -->
+  <defs>
+    <path id="star" d="M0-23L4.6-7.5Q5.4-4.7 8-4L20 0 8 4Q5.4 4.7 4.6 7.5L0 23-4.6 7.5Q-5.4 4.7-8 4L-20 0-8-4Q-5.4-4.7-4.6-7.5z" />
+    <path id="test" transform="translate(-1248 352)" d="M587-705V-549H399V0H203V-549H17V-705ZM896-548V-433H1121V-284H896V-157H1151V0H700V-705H1151V-548ZM1267-219H1476Q1479-182 1498-165Q1517-148 1547-148Q1574-148 1592-162Q1609-175 1609-199Q1609-230 1580-247Q1551-264 1486-285Q1417-308 1374-330Q1332-351 1300-392Q1269-434 1269-501Q1269-569 1303-618Q1337-666 1397-691Q1457-716 1533-716Q1656-716 1730-658Q1803-601 1808-497H1595Q1594-529 1576-545Q1557-561 1528-561Q1506-561 1492-548Q1478-535 1478-511Q1478-491 1494-476Q1509-462 1532-452Q1555-441 1600-425Q1667-402 1710-380Q1754-357 1786-316Q1817-276 1817-214Q1817-151 1786-101Q1754-51 1694-22Q1635 7 1554 7Q1431 7 1352-52Q1273-110 1267-219ZM2479-705V-549H2291V0H2095V-549H1909V-705Z" />
+
+    <!-- A card is 100 wide, with 0,0 in its middle. -->
+    <rect id="card" x="-50" y="-83" width="100" height="166" rx="11" />
+    <clipPath id="edge"><use href="#card" /></clipPath>
+    <g id="violet">
+      <use href="#card" y="6" fill="#381A7E" />
+      <g clip-path="url(#edge)">
+        <use href="#card" fill="#5925D2" />
+        <circle cx="-34" cy="-76" r="57" fill="#6B38E3" />
+      </g>
+    </g>
+    <g id="gold">
+      <use href="#card" y="6" fill="#D9A012" />
+      <g clip-path="url(#edge)">
+        <use href="#card" fill="#FFD24E" />
+        <circle cx="55" cy="-78" r="60" fill="#F7BE35" />
+      </g>
+    </g>
+  </defs>
+
+  <rect id="page" width="108" height="108" fill="#FCF5EA" />
+
+  <!-- Launcher icon -->
+  <g id="icon">
+    <g transform="translate(64 48.5) rotate(8) scale(.21)">
+      <use href="#gold" />
+      <use href="#star" fill="#5925D2" transform="translate(4 -14) rotate(12) scale(1.9)" />
+    </g>
+    <g transform="translate(42.5 51.5) rotate(-7) scale(.21)">
+      <use href="#violet" />
+      <use href="#star" fill="#FFD24E" transform="translate(0 -14) scale(1.9)" />
+    </g>
+    <g transform="translate(59.5 71.2) rotate(-16)">
+      <rect x="-80" y="-9" width="160" height="18" fill="#1F1135" />
+      <use href="#test" fill="#FCF5EA" transform="scale(.0168)" />
+    </g>
+  </g>
+
+  <!-- One-colour icon (Android themed icons): the phone uses only the shape and paints it itself. -->
+  <g id="mono" display="none">
+    <mask id="holes" maskUnits="userSpaceOnUse" x="0" y="0" width="108" height="108">
+      <rect width="108" height="108" fill="#fff" />
+      <use href="#star" transform="translate(64 48.5) rotate(8) scale(.21) translate(4 -14) rotate(12) scale(1.9)" />
+      <use href="#star" transform="translate(42.5 51.5) rotate(-7) scale(.21) translate(0 -14) scale(1.9)" />
+      <rect x="-80" y="-11" width="160" height="80" transform="translate(59.5 71.2) rotate(-16)" />
+    </mask>
+    <mask id="word" maskUnits="userSpaceOnUse" x="-80" y="-9" width="160" height="18">
+      <rect x="-80" y="-9" width="160" height="18" fill="#fff" />
+      <use href="#test" transform="scale(.0168)" />
+    </mask>
+    <g mask="url(#holes)" fill="#fff">
+      <use href="#card" transform="translate(64 48.5) rotate(8) scale(.21)" />
+      <use href="#card" transform="translate(42.5 51.5) rotate(-7) scale(.21)" />
+    </g>
+    <g transform="translate(59.5 71.2) rotate(-16)">
+      <rect x="-80" y="-9" width="160" height="18" fill="#fff" mask="url(#word)" />
+    </g>
+  </g>
+
+  <!-- Notification icon: Android shows it 24 wide and uses only the shape. So one card that fills the page. -->
+  <g id="notification" display="none">
+    <mask id="hole" maskUnits="userSpaceOnUse" x="-50" y="-83" width="100" height="166">
+      <use href="#card" fill="#fff" />
+      <use href="#star" transform="scale(2.1 2.5)" />
+    </mask>
+    <use href="#card" fill="#fff" mask="url(#hole)" transform="translate(54 54) rotate(8) scale(.72 .57)" />
+  </g>
+
+  <!--
+    Splash: the two cards of the sign-in screen (features/onboarding/frames.ts), same tilt and distance.
+    Android 12 cuts it to a circle: here radius 54 around 54,54, which is 192 dp wide on the phone.
+  -->
+  <g id="splash" display="none">
+    <g transform="translate(36.5 48.2) rotate(-3) scale(.33)">
+      <use href="#violet" />
+      <g clip-path="url(#edge)"><use href="#star" fill="#FFD24E" transform="translate(32 52) scale(2.4)" /></g>
+    </g>
+    <g transform="translate(71.8 45.8) rotate(7) scale(.33)">
+      <use href="#gold" />
+      <g clip-path="url(#edge)"><use href="#star" fill="#5925D2" transform="translate(13 42) rotate(12) scale(3.25)" /></g>
+    </g>
+    <g transform="translate(54 85.5) rotate(-4)">
+      <rect x="-21" y="-7" width="42" height="14" rx="3" fill="#1F1135" />
+      <use href="#test" fill="#FCF5EA" transform="scale(.0122)" />
+    </g>
+  </g>
+</svg>
