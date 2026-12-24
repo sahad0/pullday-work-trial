@@ -10,14 +10,14 @@ This is a work-trial project, not a real product. The repo starts from the start
 | --- | --- |
 | Backend | Built, deployed and tested |
 | Card images | Small versions made and stored |
-| App | Foundation built: theme, shared components, API layer and login. The Today, collection, card and reveal screens are still the starter's and are rebuilt next |
+| App | Built on the hosted server: login and introduction, Today, challenge, reveal, binder, card page and a hidden developer menu. Works offline |
 
 ## What is where
 
 | Path | What |
 | --- | --- |
 | `src/app/` | Routes (expo-router). Thin files that point at a feature screen |
-| `src/features/` | One folder per feature: `auth`, `daily`, `collection`, `card`, `reveal` |
+| `src/features/` | One folder per feature: `auth`, `onboarding`, `daily`, `reveal`, `collection`, `card`, `reminder`, `settings`, `dev-menu` |
 | `src/components/` | Shared UI: `AppText`, `Button`, `TextField`, `Screen` and others |
 | `src/theme/` | Colours, fonts, spacing and radius. The only place with colour and font values |
 | `src/utils/` | Plain helpers: `scale`, `storage`, day and format |
@@ -41,7 +41,7 @@ A small TypeScript API on Supabase: Postgres, one Edge Function and image storag
 | Area | Routes |
 | --- | --- |
 | Login | `POST /auth/signup`, `POST /auth/login`, `POST /auth/logout` |
-| User | `GET /me`, `PUT /me/timezone` |
+| User | `GET /me`, `PUT /me/timezone`, `POST /me/onboarded` |
 | Cards | `GET /cards`, `GET /cards/:id`, `GET /catalogue` |
 | Collection | `GET /collection` |
 | Daily | `GET /daily`, `POST /daily/complete` |
@@ -90,7 +90,9 @@ yarn install
 npx expo run:android     # builds and installs the development build, then starts Metro
 ```
 
-After the first build, `yarn start` is enough.
+`yarn test` runs the tests of the reminder with plain Node (22.18 or newer).
+
+After the first build, `yarn start` is enough. Build again when a native package was added, such as `expo-notifications`: an older build stops at the start.
 
 On Windows, a long folder path can break the native build (260-character limit). If it does, build with:
 
@@ -99,6 +101,15 @@ env 'ORG_GRADLE_PROJECT_expo.android.cmakeObjectPathMax=255' npx expo run:androi
 ```
 
 Sign in with one of the test accounts above.
+
+### Developer menu
+
+For testers: move the day by one, reset today or the account, change the server, block the JS thread for 2 seconds. No screen shows it, and it also works in the release APK.
+
+- **With a computer:** `adb shell am start -a android.intent.action.VIEW -d "pullday-test://dev-menu" test.pullday.starter`, or `xcrun simctl openurl booted "pullday-test://dev-menu"` on an iOS simulator.
+- **On the phone:** hold the big word "pullday" on the sign-in screen, or the logo on Today, for 2 seconds.
+- **Preview reveal:** Common, Rare and Holo each play that reveal with a sample card. Nothing is won or saved.
+- **Another server** must have an `https://` URL in the release APK. Only a development build accepts `http://`, such as a server on your own computer.
 
 ### Build an APK
 

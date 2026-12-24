@@ -163,7 +163,7 @@ src/
 ### Decisions
 
 - **One screen at a time.** Each screen is built by one agent, checked on the emulator against the design, reviewed, then committed.
-- **Local data first.** While the screens are built, data comes from `src/api/localServer.ts`, which reads `data/cards.json` and keeps its state in MMKV. It returns the same shapes as the real server. Screens never call it directly: they use hooks (`useDaily`, `useCollection`, `useCard`, ...), so the switch to the real server changes only the inside of those hooks. The hand-in build must use the real server; the local file is deleted then.
+- **Local data first, now replaced.** The screens were built on a local stand-in behind hooks (`useDaily`, `useCollection`, `useCard`, ...). The stand-in is deleted: the hooks call the hosted server. The caching rules are in `DECISIONS.md`, section 12.
 - **Routes stay thin.** Every file in `src/app` is a route, as expo-router expects. It only re-exports the screen from its feature folder, so a feature's screen, components and hooks stay together.
 - **Swipe progress is saved on the phone** after every swipe (MMKV). This part is real, not a stand-in.
 
@@ -171,12 +171,96 @@ src/
 
 | # | Screen | Passes when | Done |
 |---|---|---|---|
-| 1 | Local data layer and hooks | Typecheck clean; hooks return the contract shapes | [ ] |
+| 1 | Local data layer and hooks | Replaced by step 7 | [x] |
 | 2 | Today | First time, returning, resume, missed and completed states match the design; nothing clips at the largest font | [ ] |
 | 3 | Challenge | Card follows the finger, flick speed counts, can be caught and reversed, direction shown before release, buttons grade without swiping, a card is never graded twice, progress survives an app kill | [ ] |
 | 4 | Reveal | Reveal moment, card responds to touch, reduced motion respected, saved once | [ ] |
 | 5 | Binder | 1,993 cards in a FlashList, search, sort, All / Owned / Missing, placeholder for failed images, smooth when flung | [ ] |
 | 6 | Card details | Looks right and opens fast | [ ] |
-| 7 | Switch to the real server | Hooks call the hosted API; local file deleted; all five test accounts work | [ ] |
-| 8 | Developer menu | Move day, server URL, reset today, block JS for 2 s; reachable in the release build | [ ] |
-| 9 | Reminder notification | Scheduled, cancelled when today is done, permission refusal handled | [ ] |
+| 7 | Switch to the real server | Hooks call the hosted API and the local file is deleted (done); all five test accounts work on a device (not yet) | [ ] |
+| 7b | Offline and finishing a day | On a device: finish offline, kill the app at each point, airplane mode during the request, finish after midnight. Each counts once (not yet) | [ ] |
+| 8 | Developer menu | Move day, server URL, reset today, block JS for 2 s; opens with `pullday-test://dev-menu` or by holding the logo, also in the release build | [x] |
+| 9 | Reminder notification and Settings sheet | Scheduled, cancelled when today is done or on signing out, tap opens Today, permission refusal handled, still there after a restart of the phone | [x] |
+
+## Review findings
+
+From the independent review of the server and offline code, 24 Dec 2026. This table is the running list: it is updated every day. M = must fix, S = should fix, N = small. "Tested in code" means a small test script on the computer, not the app on a phone.
+
+| Id | What it is | Status | How it was checked, or why later |
+|---|---|---|---|
+| M1 | A day finished offline after flying east was refused and lost | Fixed, 24 Dec 2026 | Seen on the emulator: New York to India in airplane mode, finish, reconnect. The first fix was changed later the same day, see F1 |
+| M2 | Setting the phone's clock back while offline can rescue a missed day. The documents said it could not | Text fixed, 24 Dec 2026. The gap is left as is | It is the cost of offline play: `DECISIONS.md`, section 5 |
+| M3 | The temporary A/B switch is still in the app, and the developer menu was missing | Open | The switch goes when the owner has picked a look. The developer menu now exists, as its own piece of work with its own checks |
+| S1 | An expired login deleted the card not revealed yet and the half-done swipes | Fixed, 24 Dec 2026 | Seen on the emulator: killed during the reveal, login refused, signed in again. The card was still waiting. Half-done swipes: tested in code |
+| S2 | Today could offer a finished day again after signing back in | Fixed, 24 Dec 2026 | Tested in code. On the emulator, a normal finish asks for no extra `/daily`. Every finish still asks for `/collection` again |
+| S3 | A day finished on another phone looked half updated | Fixed, 24 Dec 2026 | Seen on the emulator, with the phone put back to its state from before the finish |
+| S4 | The challenge screen is blank when midnight passes offline and the new cards are not on the phone | Fixed, 24 Dec 2026 | Seen on the emulator in airplane mode with the clock two days ahead: an open challenge keeps its cards and can be finished; with no cards on the phone the screen says so and offers "Back to Today" |
+| S5 | Today always said "when you're back online", also after a server error | Fixed, 24 Dec 2026 | Both texts seen on the emulator |
+| S6 | After a change of user, a second waiting day could be sent with the new user's login | Fixed, 24 Dec 2026 | Tested in code |
+| S7 | Setting the phone's clock back could stop the app from asking for the streak | Fixed, 24 Dec 2026, in two parts | After a restart: tested in code. With the app still open: F4 |
+| N1 | Old starter API file, not used | Removed, 24 Dec 2026 | Nothing used it |
+| N2 | `README.md` was out of date | Fixed, 24 Dec 2026 | Read again |
+| N3 | An answer that arrives after signing out left a small file | Fixed, 24 Dec 2026, completed with F2 | Tested in code |
+| N4 | Signing out offline does not end the login on the server | Left as is | The login is deleted from the phone and ends by itself after 30 days. Sending it later means keeping it on the phone after signing out |
+| N5 | An unknown refusal (4xx) of one finished day also holds back newer days | Open | Both days stay saved and are tried again, but after 2 days they are too old. We know no real case where a refusal like this stays. Skipping one needs a rule for how often to try again |
+| N6 | App killed after midnight in a half-sorted challenge: the sorted cards are not offered again | Open | It belongs to the same screen as S4. The new day can be played as normal |
+| N7 | A finish by a user who owns every card does not mark the day in the week row | Open | The week row counts won cards, and here no card is won. It needs the server to send the finished days. Very rare: 1,993 cards |
+| N8 | The developer actions deleted finished days that still wait | Fixed, 24 Dec 2026, with the developer menu | Waiting days are sent first. Only the two resets still delete them, if sending failed. Read in the code, not tested by this work |
+| N9 | `DEBUG_TOOLS` must be off for real users | Open | The testers need it now. Switch it off on the server before a real launch |
+| N10 | Demo trap: signing in a seed account on a second phone resets it for the first phone too | Left as is | It keeps the test accounts right every day. In a demo, use one phone per account |
+| N11 | When the timezone changed while the app was open, Today kept the old day until a restart | Fixed, 24 Dec 2026 | Seen on the emulator: New York to Tokyo with the app open, the engine's `getDate()` still said 23 and Today showed Dec 24. `src/utils/day.ts` now asks for the day in the phone's timezone by name |
+| F1 | From the second review: the first fix of M1 sent the timezone before the finish. A day finished before a flight was then refused as too old, or lost its streak | Fixed, 24 Dec 2026 | Finishes go first now, and the timezone when the server needs it. Tested in code with the real streak code of the server. Seen on the emulator: one day finished in New York and the next after flying east, both offline. Both counted, streak 2 |
+| F2 | A login that ended while a finish was on its way: the card was won but never revealed | Fixed, 24 Dec 2026 | The finish stays and is sent again after signing in. Tested in code |
+| F3 | An answer for the won cards, the binder or the day that was already on its way could hide the new state | Fixed, 24 Dec 2026 | It is cancelled and asked again. Tested in code |
+| F4 | With the app open, a clock set back stopped `/me` until the clock caught up | Fixed, 24 Dec 2026 | Seen on the emulator: clock 3 hours back, one `/me` when the app is opened again. The test also showed that Android kept old answers and gave one back, so requests now say `no-store` |
+| F5 | Signing in sends the timezone before the finished days. After an expired login and a flight, an old day is judged with the new timezone | Open | It needs both at once, so it is rare. A fix must first sign in without a timezone |
+| F6 | A timezone name the JavaScript engine does not know could crash Today | Fixed, 24 Dec 2026 | The app then uses the engine's own timezone. Tested in code |
+| F7 | A late answer for one user could cancel the first requests of the next user | Fixed, 24 Dec 2026 | The app checks who is signed in before it cancels anything. Tested in code |
+| F8 | The server does not say `no-store` on its answers | Open, later | The app already asks for it, which covers Android. The header from the server is the complete fix and matters for iOS. It is a server change |
+| L1 | The big flame moves all the time, so Today is redrawn all the time (43-70% of one core in the development build) | Open | Decide from release-build numbers. Idea: one breath, then a rest. `withDelay` is not a free rest, it still runs every frame, so a rest needs a JavaScript timer |
+| L2 | The settings sheet does not stop the flame behind it. It is an RN `Modal`, so the screen keeps its focus | Open | Decide from release-build numbers |
+| L3 | The flame may twitch when its loop is stopped near the end of a breath (at about 0.9) | Open | Decide from release-build numbers, together with L1. Found by reading the code, not seen |
+| L4 | The Reanimated flag `ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS` could make every animation cheaper | Open, last resort | Decide from release-build numbers. It needs a new native build and a full test of all touches again |
+| L5 | Ten old reveal files are not reachable: `RevealScene`, `Backdrop`, `RevealCard`, `RevealWords`, `RollingNumber`, `Sparkles`, `Stage`, `StreakBeat`, `WeekRow`, `useRevealAnimation` | Open | Delete them with the reveal commit, after the owner has picked a look |
+
+## Look picks and change requests
+
+The owner's picks after watching both looks live on the emulator, 24 Dec 2026.
+
+| Screen | Pick | Changes asked for | Status |
+|---|---|---|---|
+| Swipe | A | Show the real next card behind the top card, not a plain coloured card | Built 24 Dec 2026, seen on the emulator. Reduced motion not looked at again after a late tint fix; frame rate not measured |
+| Reveal | A | A stronger card reveal. Idea: a different reveal for each rarity | To design, then build |
+| Binder | B (two columns, giant word filters, round search button) | Fix what the walkthrough showed: typed text jumps against the placeholder, the cursor is too tall, the search button covers card names | To build |
+| Card | B | | To build |
+| Settings | Two rows: Reminder and Sign out; Reminder opens a scroll-wheel time picker | Review fixes of 24 Dec | Built and reviewed, 24 Dec 2026 |
+| Rarity colours | Owner's own choice | Common: light cream or white. Rare: orange. Holo: the existing yellow gold, as it looks now. All three set in one file | To build |
+
+## Review findings: final looks
+
+From the independent reviews of 24 Dec 2026, one per category, after the looks were picked. B = Binder and Card, R = Settings and reminder. M = must fix, S = should fix.
+
+| Id | What it is | Status | Why later, if later |
+|---|---|---|---|
+| B-M1 | A card the user does not own shows a blank frame when its photo fails | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
+| B-M2 | Changing the filter shows an empty page, with touches going through, until the server answers | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
+| B-M3 | Changing the sort or closing the search while scrolled does not go back to the top | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
+| B-S4 | A hard fling runs into the end of the loaded cards: pages of 30 are too small for two columns | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
+| B-S5 | The search shows the old count for a moment after typing | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
+| B-S6 | The list sorts by price and grade, and search matches set names, but no screen shows them | Open | The owner decides whether the Card page gets one line for set, grade and price |
+| B-S7 | A photo that failed offline stays failed when the internet returns | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
+| B-S8 | "Remove animations" only takes effect after the app is restarted | Accepted, written in `DECISIONS.md` section 11 | The animation library reads the setting once at start |
+| B-small | Cut names on tiles, weak contrast on the small filters and search hint, filters read as buttons, two repeated numbers, an untrue sentence about font scaling | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
+| R-S1 | Closing the sheet while a wheel still moves loses the chosen time | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
+| R-S2 | Tapping a row or using the screen reader makes the wheel jump before it slides | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
+| R-S3 | A reminder set after 11 PM can arrive after midnight and still name the streak | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
+| R-small | Notification channel after a phone restore, sheet left open after a notification tap, "Blocked" shown late, two repeated numbers, three sentences in the documents | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
+| W-M1 | The Holo button and the screen reader's "Grade as Holo" grade at once, with no fly-out, so the card cannot be caught | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
+| W-S2 | A quick second button press changes the grade of the card that is already flying | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
+| W-S3 | With reduced motion, a touch just after the fade can grade the next card by accident | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
+| W-S4 | A double tap on "Reveal my card" skips the whole reveal | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
+| W-S5 | The offline message after card 8 does not fit on a small phone at the largest font | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
+| W-S7 | The holo reveal had 9.7% janky frames in the debug build | Two cheap code steps done, small gain; the real number comes from the release build | Debug numbers are inflated |
+| W-small | Hint hand after a button press, screen reader order and next card's name, iOS screen reader hiding, back button size, one colour and one number outside their one place | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
+
+W = Swipe and Reveal.
