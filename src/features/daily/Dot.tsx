@@ -7,7 +7,7 @@ import { scale } from '@/utils/scale';
 
 import type { DayStatus } from './week';
 
-const SIZE = scale(28);
+export const DOT_SIZE = scale(28);
 
 const COLORS: Record<DayStatus, { fill?: ColorName; border: ColorName }> = {
   done: { fill: 'primary', border: 'primary' },
@@ -25,8 +25,8 @@ export function Dot({ status, order }: { status: DayStatus; order: number }) {
     <PopIn
       delay={order * 45}
       style={{
-        width: SIZE,
-        height: SIZE,
+        width: DOT_SIZE,
+        height: DOT_SIZE,
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: 2,

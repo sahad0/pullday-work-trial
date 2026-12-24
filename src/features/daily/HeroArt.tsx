@@ -3,10 +3,9 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { useTheme, type ColorName } from '@/theme';
-import { scale } from '@/utils/scale';
+import { DESIGN_WIDTH, scale } from '@/utils/scale';
 
-// Drawn on a screen 412 wide. Everything here is a part of the real width.
-const DESIGN_WIDTH = 412;
+// Drawn on a screen DESIGN_WIDTH wide. Everything here is a part of the real width.
 const ART_HEIGHT = 340;
 const RAYS_ABOVE = 30; // The rays start this much above the cards, next to the text.
 

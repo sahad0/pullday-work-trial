@@ -7,10 +7,13 @@ import { Screen } from '@/components/Screen';
 import { useTheme } from '@/theme';
 import { scale } from '@/utils/scale';
 
+import { Arrive } from './Arrive';
+import { Bone } from './Bone';
 import { BUTTON_MARGIN } from './layout';
 
 type Props = {
-  button: Pick<ButtonProps, 'label' | 'icon' | 'onPress' | 'loading'>;
+  // Without it there is a placeholder.
+  button?: Pick<ButtonProps, 'label' | 'icon' | 'onPress' | 'loading'>;
   onRefresh?: () => Promise<unknown>;
   children: ReactNode;
 };
@@ -45,7 +48,15 @@ export function TodayLayout({ button, onRefresh, children }: Props) {
           backgroundColor: theme.background,
         }}
       >
-        <Button flat {...button} />
+        {button ? (
+          <Arrive order={3.5} bone="pill">
+            <Button flat {...button} />
+          </Arrive>
+        ) : (
+          <Bone shape="pill">
+            <Button flat disabled label="Loading" onPress={() => {}} />
+          </Bone>
+        )}
       </View>
     </Screen>
   );
