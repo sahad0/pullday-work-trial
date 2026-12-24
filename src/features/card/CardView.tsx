@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { frameSizes } from '@/components/CardFrame';
+import { FadeUp } from '@/components/FadeUp';
 import { MiniCard } from '@/components/MiniCard';
 import { cardColors, FADED, MIN_TOUCH, RARITIES, typography } from '@/theme';
 import { formatMonthDay } from '@/utils/day';
@@ -11,6 +12,7 @@ import { formatCardName } from '@/utils/format';
 import { fitGiant, GIANT_DOT, GIANT_SPACING } from '@/utils/giantText';
 import { DESIGN_WIDTH } from '@/utils/scale';
 
+import { CardFacts, factsHeight, MissingFacts } from './CardFacts';
 import { CardHero } from './CardHero';
 import { CardPage } from './CardPage';
 import type { CardViewProps } from './CardScreen';
@@ -21,7 +23,20 @@ import { useCardTouch } from './useCardTouch';
 const NAME_SIZES = [100, 84, 60]; // the largest size on one, two and three lines
 
 // The page of a card: the name is the title of the page, and its full stop is a small card in the colour of the rarity.
-export function CardView({ id, card, largeUrl, owned, acquiredDay, shines, from, leave, problem }: CardViewProps) {
+export function CardView({
+  id,
+  card,
+  largeUrl,
+  facts,
+  factsFailed,
+  offline,
+  owned,
+  acquiredDay,
+  shines,
+  from,
+  leave,
+  problem,
+}: CardViewProps) {
   const layout = useLayout(card ? formatCardName(card.cardName) : '');
   const { unit, words } = layout;
   let rotation = card?.rarity === 'common' ? -3 : 3;
@@ -44,6 +59,19 @@ export function CardView({ id, card, largeUrl, owned, acquiredDay, shines, from,
           skin={cardColors(card.rarity, owned !== false)}
           flight={flight}
         />
+      ) : null}
+      {card && (facts || factsFailed) ? (
+        <Animated.View
+          style={[{ position: 'absolute', left: 28 * unit, right: 24 * unit, top: layout.factsTop }, flight.factsStyle]}
+        >
+          <FadeUp delay={0}>
+            {facts ? (
+              <CardFacts facts={facts} muted={owned === false} unit={unit} fontScale={layout.fontScale} />
+            ) : (
+              <MissingFacts offline={offline} unit={unit} />
+            )}
+          </FadeUp>
+        </Animated.View>
       ) : null}
       <CardHero
         card={card}
@@ -82,7 +110,7 @@ export function CardView({ id, card, largeUrl, owned, acquiredDay, shines, from,
   );
 }
 
-// Where everything is. The name and the words get their room first, and the card takes what is left. So
+// Where everything is. The name, the facts and the words get their room first, and the card takes what is left. So
 // the place of the card is known before anything is drawn, and it can fly there.
 function useLayout(name: string) {
   const { width: screenWidth, height: screenHeight, fontScale } = useWindowDimensions();
@@ -95,22 +123,26 @@ function useLayout(name: string) {
   // A short name of one line keeps the same place, whatever its size.
   const baseline = stageTop + (lines.length === 1 ? 96 * unit : 0.86 * size);
   const nameBottom = baseline + (lines.length - 1) * LINE_STEP * size + 0.24 * size;
+  const factsTop = nameBottom + 10 * unit;
+  const factsBottom = factsTop + factsHeight(fontScale);
 
   const rarityHeight = 72 * unit;
   const noteHeight = typography.large.lineHeight * Math.min(fontScale, typography.large.maxScale);
   const wordsTop = screenHeight - insets.bottom - 14 * unit - noteHeight - rarityHeight;
 
-  const room = wordsTop - nameBottom - 30 * unit;
+  const room = wordsTop - factsBottom - 30 * unit;
   const whole = frameSizes(1);
   const frameWidth = Math.min(296 * unit, room / (whole.height + whole.depth));
   const { height, margin, photoWidth } = frameSizes(frameWidth);
 
   return {
     unit,
+    fontScale,
+    factsTop,
     name: { lines, size, baseline },
     photo: {
       x: (screenWidth - frameWidth) / 2 + margin,
-      y: (nameBottom + wordsTop - height) / 2 + margin,
+      y: (factsBottom + wordsTop - height) / 2 + margin,
       width: photoWidth,
     },
     words: { top: wordsTop, rarityHeight },

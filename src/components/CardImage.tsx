@@ -1,6 +1,5 @@
-import { onlineManager } from '@tanstack/react-query';
 import { Image } from 'expo-image';
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { ServerCard } from '@/api/types';
@@ -8,6 +7,7 @@ import { useTheme } from '@/theme';
 import { formatCardName } from '@/utils/format';
 
 import { BlankCard, CARD_RATIO, PHOTO_CORNER } from './BlankCard';
+import { usePhotoRetry } from './usePhotoRetry';
 
 type Props = {
   card: Pick<ServerCard, 'id' | 'cardName' | 'thumbUrl'> & Partial<Pick<ServerCard, 'largeUrl' | 'placeholder'>>;
@@ -23,18 +23,8 @@ type Props = {
 export function CardImage({ card, width, size = 'thumb', decorative = false, onDisplay, fallback }: Props) {
   const large = size === 'large';
   const url = large ? card.largeUrl : card.thumbUrl;
-  // Keeps the url and not just "failed", so a recycled list row starts fresh with its next card.
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const showPhoto = Boolean(url) && url !== failedUrl;
+  const { showPhoto, onError } = usePhotoRetry(url);
   const shape = { borderRadius: width * PHOTO_CORNER, borderCurve: 'continuous' } as const;
-
-  // Tries again when the internet comes back. Only a photo that failed listens.
-  useEffect(() => {
-    if (!failedUrl) return;
-    return onlineManager.subscribe((online) => {
-      if (online) setFailedUrl(null);
-    });
-  }, [failedUrl]);
 
   return (
     <View
@@ -43,7 +33,7 @@ export function CardImage({ card, width, size = 'thumb', decorative = false, onD
       accessibilityLabel={decorative ? undefined : formatCardName(card.cardName)}
       style={{ width, aspectRatio: CARD_RATIO }}
     >
-      {fallback === undefined ? <Behind width={width} blank={large || !showPhoto} /> : null}
+      {fallback === undefined ? <Behind width={width} blank={large || !showPhoto} name={large && !showPhoto ? formatCardName(card.cardName) : undefined} /> : null}
       {fallback !== undefined && !showPhoto ? fallback : null}
       {showPhoto ? (
         <Image
@@ -54,7 +44,7 @@ export function CardImage({ card, width, size = 'thumb', decorative = false, onD
           cachePolicy="memory-disk"
           transition={large ? 150 : 0}
           onDisplay={onDisplay}
-          onError={() => setFailedUrl(url ?? null)}
+          onError={onError}
           style={[StyleSheet.absoluteFill, shape]}
         />
       ) : null}
@@ -62,10 +52,11 @@ export function CardImage({ card, width, size = 'thumb', decorative = false, onD
   );
 }
 
-function Behind({ width, blank }: { width: number; blank: boolean }) {
+// A large card has no name next to it, so without its photo the blank card says it.
+function Behind({ width, blank, name }: { width: number; blank: boolean; name?: string }) {
   const theme = useTheme();
 
-  if (blank) return <BlankCard width={width} />;
+  if (blank) return <BlankCard width={width} name={name} />;
   // The blank card has an SVG, which is too slow behind every photo of a long grid.
   return (
     <View

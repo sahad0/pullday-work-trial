@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { FRESH_FOR, KEPT_FOR } from '@/api/cacheTimes';
 import { api } from '@/api/client';
+import { useIsOffline } from '@/api/queryClient';
 import { queryKeys } from '@/api/queryKeys';
 import type { ServerCard } from '@/api/types';
 import { findTappedCard } from '@/features/collection/openCard';
@@ -13,8 +14,9 @@ import { findSavedReward } from '@/features/daily/savedDaily';
 export type KnownCard = ServerCard | BinderCard;
 
 // The row of the tile that was tapped is enough for the whole page: the name, the rarity and the small
-// picture. So the page is there at once, and the server only adds the large picture.
-export function useCard(id: string) {
+// picture. So the page is there at once, and the server only adds the large picture and the facts.
+// `fromTile`: opened by a tap on a tile, and not from a link.
+export function useCard(id: string, fromTile: boolean) {
   const request = useQuery({
     queryKey: queryKeys.card(id),
     queryFn: async ({ signal }) => (await api.get<ServerCard>(`/cards/${id}`, { signal })).data,
@@ -23,7 +25,7 @@ export function useCard(id: string) {
     gcTime: KEPT_FOR.card,
     networkMode: 'always', // Without internet it fails, so the page can say so instead of waiting.
   });
-  const [tile] = useState(() => findTappedCard(id));
+  const [tile] = useState(() => (fromTile ? findTappedCard(id) : undefined));
 
   const collection = useCollection();
   const acquired = collection.data?.find((item) => item.cardId === id);
@@ -39,8 +41,10 @@ export function useCard(id: string) {
   return {
     card: tile ?? linked,
     largeUrl: request.data?.largeUrl,
+    facts: request.data,
     owned,
     acquiredDay: acquired?.acquiredDay,
     request,
+    offline: useIsOffline(request.error),
   };
 }

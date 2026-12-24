@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { PHOTO_CORNER } from '@/components/BlankCard';
 import { FrameBack, frameWidthFor } from '@/components/CardFrame';
 import { CardImage } from '@/components/CardImage';
+import { usePhotoRetry } from '@/components/usePhotoRetry';
 import { cardColors, MISSING_VEIL, useTheme } from '@/theme';
 
 import type { KnownCard } from './useCard';
@@ -20,6 +21,7 @@ type Props = {
 // layer below it is what the user sees.
 export function CardPhoto({ card, largeUrl, missing, width, onDisplay }: Props) {
   const theme = useTheme();
+  const large = usePhotoRetry(largeUrl);
   const { id, cardName, thumbUrl, rarity } = card;
   const colors = cardColors(rarity, !missing);
   const shape = [StyleSheet.absoluteFill, { borderRadius: width * PHOTO_CORNER, borderCurve: 'continuous' }] as const;
@@ -35,8 +37,15 @@ export function CardPhoto({ card, largeUrl, missing, width, onDisplay }: Props) 
           onDisplay={onDisplay}
           fallback={<FrameBack width={frameWidthFor(width)} back={colors.back} />}
         />
-        {largeUrl ? (
-          <Image source={largeUrl} contentFit="cover" transition={150} accessible={false} style={shape} />
+        {large.showPhoto ? (
+          <Image
+            source={largeUrl}
+            contentFit="cover"
+            transition={150}
+            accessible={false}
+            onError={large.onError}
+            style={shape}
+          />
         ) : null}
       </View>
       {missing ? <View style={[shape, { backgroundColor: theme[colors.face], opacity: MISSING_VEIL }]} /> : null}

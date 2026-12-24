@@ -108,7 +108,7 @@ export function useCardFlight({ from, to, rotation, leave }: Options) {
     };
   });
   const pageStyle = useAnimatedStyle(() => ({ opacity: page.value }));
-  // The background and the back arrow.
+  // The background and the back button.
   const backgroundStyle = useAnimatedStyle(() => ({
     opacity: interpolate(progress.value, [0, 0.5], [0, 1], 'clamp'),
   }));
@@ -116,6 +116,9 @@ export function useCardFlight({ from, to, rotation, leave }: Options) {
   const lightStyle = useAnimatedStyle(() => ({ opacity: progress.value }));
   // The words come last and go first, so the card does not fly over them.
   const wordsStyle = useAnimatedStyle(() => ({ opacity: interpolate(progress.value, [0.5, 1], [0, 1], 'clamp') }));
+
+  // The name rises through the place of the facts, so they come after it.
+  const factsStyle = useAnimatedStyle(() => ({ opacity: interpolate(progress.value, [0.85, 1], [0, 1], 'clamp') }));
 
   return {
     progress,
@@ -128,5 +131,6 @@ export function useCardFlight({ from, to, rotation, leave }: Options) {
     flightStyle,
     lightStyle,
     wordsStyle,
+    factsStyle,
   };
 }

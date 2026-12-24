@@ -1,5 +1,6 @@
 import NetInfo from '@react-native-community/netinfo';
 import { focusManager, onlineManager, QueryClient } from '@tanstack/react-query';
+import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
 import { FRESH_FOR } from './cacheTimes';
@@ -10,6 +11,15 @@ onlineManager.setEventListener((setOnline) =>
   NetInfo.addEventListener((state) => setOnline(state.isConnected ?? true)),
 );
 AppState.addEventListener('change', (state) => focusManager.setFocused(state === 'active'));
+
+const isOnline = () => onlineManager.isOnline();
+const listenOnline = (listener: () => void) => onlineManager.subscribe(listener);
+
+// For the words on a screen. Also "offline" when a request could not reach the server at all: wifi without internet.
+export function useIsOffline(error: Error | null) {
+  const online = useSyncExternalStore(listenOnline, isOnline);
+  return !online || (error instanceof ApiError && error.code === 'network');
+}
 
 const MAX_RETRIES = 2;
 
