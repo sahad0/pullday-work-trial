@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addDays, assertError, assertOk, finishRequest, newUser } from './helpers.mjs';
+import { assertError, assertOk, finishRequest, newUser } from './helpers.mjs';
 
 test('the same finish sent twice returns the same card and adds none', async () => {
   const user = await newUser();
@@ -57,10 +57,11 @@ test('a finish with a new request ID for a finished day returns the first result
 
 test('a request ID reused for a different day is refused', async () => {
   const user = await newUser();
-  const { day, cards, next } = await user.daily();
+  const { day, cards } = await user.daily();
   const body = finishRequest(day, cards);
   assertOk(await user.tryFinish(body));
   await user.moveDays(1);
+  const next = await user.daily();
 
   const response = await user.tryFinish(finishRequest(next.day, next.cards, { requestId: body.requestId }));
 
@@ -106,5 +107,4 @@ test('GET /daily shows the finished day and its reward', async () => {
   assert.equal(after.completed, true);
   assert.deepEqual(after.reward, reward);
   assert.deepEqual(after.cards, before.cards);
-  assert.equal(after.next.day, addDays(after.day, 1));
 });

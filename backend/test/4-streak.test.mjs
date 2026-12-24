@@ -71,6 +71,44 @@ test('two late finishes in the wrong order still repair the streak', async () =>
   assert.equal((await user.finish(dayTwo.day, dayTwo.cards)).streak, 3);
 });
 
+test('a day that arrives late counts for its own day, and the days missed after it still break the streak', async () => {
+  const user = await newUser();
+  let last;
+  for (let i = 1; i <= 5; i++) {
+    last = await user.daily();
+    await user.finish(last.day, last.cards);
+    if (i < 5) await user.moveDays(1);
+  }
+  // Day 6 is played offline, after its cards were loaded. Days 7 and 8 are missed. It arrives on day 9.
+  await user.moveDays(1);
+  const late = await user.daily();
+  await user.moveDays(3);
+  assert.equal((await user.finish(late.day, late.cards)).streak, 0);
+
+  const me = await user.me();
+  assert.equal(me.streak, 0);
+  assert.equal(me.bestStreak, 6);
+  assert.equal(me.lastCompletedDay, late.day);
+  assert.equal(me.todayCompleted, false);
+  assert.equal((await user.finishToday()).streak, 1);
+  assert.equal((await user.me()).bestStreak, 6);
+});
+
+test('a day that arrives 5 days late joins the days around it', async () => {
+  const user = await newUser();
+  await user.finishToday();
+  await user.moveDays(1);
+  const late = await user.daily();
+  for (let i = 0; i < 5; i++) {
+    await user.moveDays(1);
+    await user.finishToday();
+  }
+  assert.equal((await user.me()).streak, 5);
+
+  assert.equal((await user.finish(late.day, late.cards)).streak, 7);
+  assert.equal((await user.me()).bestStreak, 7);
+});
+
 test('after moving back, the streak only counts days up to today', async () => {
   const user = await newUser();
   await user.finishToday();

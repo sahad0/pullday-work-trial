@@ -2,7 +2,6 @@ import { Hono } from 'hono';
 import type { AuthEnv } from '../auth/sessions.ts';
 import { readBody } from '../shared/body.ts';
 import { findCard } from '../shared/card.ts';
-import { addDays } from '../shared/days.ts';
 import type { Sql } from '../shared/db.ts';
 import { CARDS_PER_DAY, DIRECTIONS, RARITIES } from '../shared/settings.ts';
 import { loadUser } from '../shared/users.ts';
@@ -15,13 +14,11 @@ export function dailyRoutes(sql: Sql) {
   routes.get('/daily', async (c) => {
     const userId = c.get('userId');
     const user = await loadUser(sql, userId);
-    const tomorrow = addDays(user.today, 1);
 
     const cards = await getDeck(sql, userId, user.today);
-    const nextCards = await getDeck(sql, userId, tomorrow);
     await sql`
       insert into daily_issues (user_id, day)
-      values (${userId}, ${user.today}), (${userId}, ${tomorrow})
+      values (${userId}, ${user.today})
       on conflict do nothing`;
 
     const [completion] = await sql<{ reward_card_id: string | null }[]>`
@@ -33,7 +30,6 @@ export function dailyRoutes(sql: Sql) {
       cards,
       completed: completion !== undefined,
       reward: rewardCardId ? await findCard(sql, rewardCardId) : null,
-      next: { day: tomorrow, cards: nextCards },
       config: { cardsPerDay: CARDS_PER_DAY, rarities: RARITIES, directions: DIRECTIONS },
       serverTime: user.effective_now.toISOString(),
     });

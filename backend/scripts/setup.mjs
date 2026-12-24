@@ -26,19 +26,19 @@ try {
   const [{ count }] = await sql`select count(*)::int as count from cards`;
   console.log(`${count} cards ready`);
 
-  // Only the logins. The API builds each account's history when it signs in.
-  // Only "new" still has to see the introduction. Running this again puts that back.
+  // Only the logins. The API builds an account's history when it signs in and created_at is before today,
+  // so the old date here makes the next sign-in build it.
   for (const kind of SEED_KINDS) {
     await sql`
-      insert into users (email, password_hash, timezone, seed_kind, onboarded)
+      insert into users (email, password_hash, timezone, seed_kind, created_at)
       values (
         ${`${kind}@pullday.test`},
         extensions.crypt(${SEED_PASSWORD}, extensions.gen_salt('bf', 10)),
         'Asia/Kolkata',
         ${kind},
-        ${kind !== 'new'}
+        'epoch'
       )
-      on conflict (email) do update set onboarded = excluded.onboarded`;
+      on conflict (email) do update set created_at = excluded.created_at`;
   }
   console.log(`${SEED_KINDS.length} test accounts ready`);
 } finally {

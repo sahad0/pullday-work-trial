@@ -28,7 +28,6 @@ The server decides everything that has value: which day it is for the user, whic
 | `email_taken` | 409 | The email already has an account |
 | `request_id_reused` | 409 | The `requestId` was already used for another day |
 | `day_in_future` | 422 | The day has not started for this user |
-| `day_too_old` | 422 | The day is more than 2 days ago |
 | `cards_mismatch` | 422 | Wrong cards, or the right cards in the wrong order |
 | `not_issued` | 422 | The user never downloaded these cards |
 | `deck_already_used` | 422 | These cards already finished another day |
@@ -50,7 +49,7 @@ An unknown route without a valid token gives 401, because the token is checked f
 | GET | `/cards/:id` | yes | One card |
 | GET | `/catalogue` | yes | Every card, in a shorter form |
 | GET | `/collection` | yes | The cards the user owns |
-| GET | `/daily` | yes | Today's 8 cards, and tomorrow's |
+| GET | `/daily` | yes | Today's 8 cards |
 | POST | `/daily/complete` | yes | Finish a day and get the reward |
 | POST | `/debug/time` | yes | Move the user's day by 1 |
 | POST | `/debug/reset-today` | yes | Undo today's finish |
@@ -90,7 +89,7 @@ curl -X POST $API/auth/signup -H 'Content-Type: application/json' \
 
 ### POST /auth/login
 
-Signs the user in. A test account is put back to its starting state first.
+Signs the user in. A test account is put back to its starting state first, but only at its first sign-in of a new day, and not when a phone that was still signed in already finished a challenge that day.
 
 | Request field | Type | Required | Rules |
 |---|---|---|---|
@@ -356,7 +355,7 @@ curl $API/collection -H 'Authorization: Bearer <token>'
 
 ### GET /daily
 
-Returns today's 8 cards and tomorrow's 8 cards. The server also notes that this user downloaded both days. Without that note, a day cannot be finished. No parameters.
+Returns today's 8 cards. The server also notes that this user downloaded them. Without that note, a day cannot be finished. No parameters.
 
 | Response field | Type | Source | Meaning |
 |---|---|---|---|
@@ -364,7 +363,6 @@ Returns today's 8 cards and tomorrow's 8 cards. The server also notes that this 
 | `cards` | Card[] | contract | Today's 8 cards, in order. The same on every call |
 | `completed` | boolean | contract | Is today finished? |
 | `reward` | Card or null | added | Today's reward card, once today is finished |
-| `next` | object | added | `{ day, cards }` for tomorrow, for offline use |
 | `config` | object | added | `cardsPerDay`, `rarities`, and the rarity for each swipe direction |
 | `serverTime` | string | added | Same as in **Me** |
 
@@ -380,13 +378,6 @@ curl $API/daily -H 'Authorization: Bearer <token>'
   ],
   "completed": false,
   "reward": null,
-  "next": {
-    "day": "2026-12-23",
-    "cards": [
-      { "id": "c_1438", "cardName": "STRAW HAT CREW", "rarity": "common" /* rest of the Card */ }
-      // 7 more cards
-    ]
-  },
   "config": {
     "cardsPerDay": 8,
     "rarities": ["common", "rare", "holo"],
@@ -417,7 +408,7 @@ The checks run in this order, and the first one that fails is returned:
 
 1. Is the request valid? `invalid_request`
 2. Was this `requestId` saved before? Same day: the saved reward. Other day: `request_id_reused`
-3. Is the day allowed? `day_in_future`, `day_too_old`
+3. Is the day allowed? `day_in_future`
 4. Is the day already finished? The saved reward
 5. Are these the cards of this day, or of the day before? `cards_mismatch`
 6. Were the cards downloaded, and not used before? `not_issued`, `deck_already_used`
@@ -505,13 +496,13 @@ curl $API/health
 
 1. The app calls `POST /auth/login` with the phone's timezone and saves the token.
 2. `GET /me` gives the user's day and streak.
-3. `GET /daily` gives today's and tomorrow's cards. The app saves both.
+3. `GET /daily` gives today's cards. The app saves them, so today can be played offline.
 4. The user swipes 8 cards. The phone checks each guess against `rarity`. No server call.
 5. After the 8th swipe the app makes a `requestId`, saves the finish on the phone, and calls `POST /daily/complete`.
 6. The app shows the reward and the streak from the response. `GET /collection` now has the new card.
 7. **Retry:** if the answer is lost, send the same body again. The same reward comes back with `alreadyCompleted: true`, and no second card is added.
 8. **Two phones:** the second finish for the same day also gets the first reward.
-9. **Offline:** keep the finish on the phone and send it later, up to 2 days after its day. The reward is picked when it arrives.
+9. **Offline:** keep the finish on the phone and send it later. There is no time limit: it counts for its own day. The reward is picked when it arrives. The cards of the next day need internet.
 10. **Midnight:** the day is the one at the 8th swipe. Start at 11:55 pm, finish at 12:03 am: send the new day with yesterday's cards. The server accepts this.
 11. Those cards are then used up. They cannot also finish yesterday.
 
@@ -523,17 +514,17 @@ curl $API/health
 | Future | A day that has not started is refused |
 | One finish per day | One finished day and one reward per user per day, even with parallel calls |
 | Cards | 8 per day (`CARDS_PER_DAY`), fixed for each user and day. One set can finish only one day |
-| Offline window | Up to 2 days late (`OFFLINE_WINDOW_DAYS`), and only with downloaded cards |
+| Late finish allowed | At any time, but only with downloaded cards |
 | Timezone | A change never brings an earlier day back |
 | Reward | A card the user does not own, with a working image |
 | Streak | Days finished in a row, counted from the saved days, ending today or yesterday. A missed day ends it, even after a timezone change |
 | Travel | One skipped day is allowed if the later finish was still on the next day in the timezone of the finish before it. Example: Los Angeles on Monday, then Tokyo on Wednesday |
-| Late finish | Finishing a missed day late, inside the offline window, repairs the streak |
+| Late finish | A finish that arrives late counts for its own day, so it can repair the streak |
 | Session | A token lasts 30 days (`SESSION_DAYS`) |
 
 ## Test accounts
 
-The password is `pullday123` for all five. Each login puts the account back to this state, based on today's date.
+The password is `pullday123` for all five. The first login of a new day puts the account back to this state, based on today's date, unless a challenge was finished on it that day. `POST /debug/reset-account` does it at any time.
 
 | Email | Streak | Best | Today done | Cards | Shows |
 |---|---|---|---|---|---|

@@ -65,7 +65,7 @@ Changing `DECK_SECRET` changes everyone's daily cards.
 
 ## Test accounts
 
-The password for all of them is `pullday123`. Each one goes back to its starting state every time it signs in, except `onboarded` (has the user seen the introduction?). `POST /debug/reset-account` puts that back for one account, and `npm run setup` for all five.
+The password for all of them is `pullday123`. The first sign-in of a new day puts an account back to its starting state. After that, signing in again on the same day, also on a second phone, changes nothing. An account is not put back either when a phone that was still signed in already finished a challenge that day. Only opening Today does not count. `POST /debug/reset-account` puts one account back at once. `npm run setup` makes the next sign-in of all five do it.
 
 | Email | State |
 |---|---|
@@ -92,7 +92,7 @@ All routes except health, signup and login need `Authorization: Bearer <token>`.
 | `GET /cards/:id` | One card |
 | `GET /catalogue` | Every card, without story and price history |
 | `GET /collection` | The user's cards |
-| `GET /daily` | Today's 8 cards, and tomorrow's |
+| `GET /daily` | Today's 8 cards |
 | `POST /daily/complete` | Finishes a day and gives the reward card |
 | `POST /debug/time` | Moves the user's day by 1 or -1 |
 | `POST /debug/reset-today` | Undoes today's finish |

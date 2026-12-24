@@ -3,7 +3,7 @@ import { findCard } from '../shared/card.ts';
 import { addDays, isDay } from '../shared/days.ts';
 import type { Sql, TransactionSql } from '../shared/db.ts';
 import { apiError, invalidRequest } from '../shared/errors.ts';
-import { CARDS_PER_DAY, OFFLINE_WINDOW_DAYS, RARITIES, type Rarity } from '../shared/settings.ts';
+import { CARDS_PER_DAY, RARITIES, type Rarity } from '../shared/settings.ts';
 import { loadUser } from '../shared/users.ts';
 import { getDeck, pickReward } from './deck.ts';
 import { currentStreak, finishedDays } from './streak.ts';
@@ -74,12 +74,10 @@ export async function completeDay(sql: Sql, userId: string, request: CompleteReq
       return alreadyCompleted(tx, userId, user.today, sameRequest);
     }
 
-    // 3. The day must be today, or recent enough to have been played offline.
+    // 3. The day must have started. An old day is fine: it can have been played offline, and step 6
+    // checks that its cards were downloaded.
     if (day > user.today) {
       throw apiError(422, 'day_in_future', 'This day has not started yet.');
-    }
-    if (day < addDays(user.today, -OFFLINE_WINDOW_DAYS)) {
-      throw apiError(422, 'day_too_old', 'This day is too long ago to finish.');
     }
 
     // 4. The day is already finished, for example on another phone.

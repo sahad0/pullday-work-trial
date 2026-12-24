@@ -39,7 +39,7 @@ backend/
 
 ## Settings (one module)
 
-`CARDS_PER_DAY = 8`, `RARITIES = ['common','rare','holo']`, `DIRECTIONS = { left:'common', right:'rare', up:'holo' }`, `OFFLINE_WINDOW_DAYS = 2`, `SESSION_DAYS = 30`. Secrets from env: `DECK_SECRET`, `DEBUG_TOOLS` (`1` enables `/debug/*`).
+`CARDS_PER_DAY = 8`, `RARITIES = ['common','rare','holo']`, `DIRECTIONS = { left:'common', right:'rare', up:'holo' }`, `SESSION_DAYS = 30`. Secrets from env: `DECK_SECRET`, `DEBUG_TOOLS` (`1` enables `/debug/*`).
 
 ## Tables
 
@@ -78,7 +78,7 @@ All bodies and responses are JSON in the shapes of `api/contract.ts`. Errors are
 | Route | Behaviour |
 |---|---|
 | `POST /auth/signup` | `{email, password, timezone}`. Password at least 6 characters. 409 `email_taken`. Returns `Session`. |
-| `POST /auth/login` | `{email, password, timezone?}`. 401 `invalid_credentials`. If `timezone` is sent it is stored. A seed account is reset to its starting state first (see Seeds). Returns `Session`. |
+| `POST /auth/login` | `{email, password, timezone?}`. 401 `invalid_credentials`. If `timezone` is sent it is stored. A seed account that was built on an earlier day, and has no challenge finished today, is reset to its starting state first (see Seeds). Returns `Session`. |
 | `POST /auth/logout` | Revokes the token. |
 | `GET /me` | `Me` plus `today`, `bestStreak`, `todayCompleted`, `debugOffsetDays`, `onboarded`. `serverTime` is `effective_now`. |
 | `PUT /me/timezone` | `{timezone}`. Returns `Me`. |
@@ -87,7 +87,7 @@ All bodies and responses are JSON in the shapes of `api/contract.ts`. Errors are
 | `GET /cards/:id` | One card. 404 `card_not_found`. |
 | `GET /catalogue` | Every card without `story` and `priceHistory`, plus a `version` string. |
 | `GET /collection` | `{ cardIds, items: [{cardId, acquiredDay}] }`. |
-| `GET /daily` | `DailyChallenge` for `today` plus `reward` (when completed), `next` (`{day, cards}` for tomorrow), `config` (`cardsPerDay`, `rarities`, `directions`) and `serverTime`. Writes `daily_issues` for both days. |
+| `GET /daily` | `DailyChallenge` for `today` plus `reward` (when completed), `config` (`cardsPerDay`, `rarities`, `directions`) and `serverTime`. Writes `daily_issues` for `today` only, so the cards of a later day are never sent early. |
 | `POST /daily/complete` | See below. |
 | `POST /debug/time` | `{deltaDays}` (1 or -1). Adds to `debug_offset_days`, clears `day_high_water`. Returns `Me`. |
 | `POST /debug/reset-today` | Deletes today's completion and its reward card. Returns `Me`. |
@@ -106,7 +106,7 @@ One transaction, with the user's row locked (`select ... for update`).
 
 1. Validate: `requestId` (1 to 100 chars), `day` (`YYYY-MM-DD`), `completedAt` (ISO), `answers` (exactly `CARDS_PER_DAY`, each guess a known rarity). Else 400 `invalid_request`.
 2. A completion with this `requestId` exists: same `day` returns it with `alreadyCompleted: true`; a different `day` is 409 `request_id_reused`.
-3. `day > today` is 422 `day_in_future`. `day < today - OFFLINE_WINDOW_DAYS` is 422 `day_too_old`.
+3. `day > today` is 422 `day_in_future`. An old day has no limit: step 6 decides.
 4. A completion for `(user, day)` exists: return its reward and the current streak with `alreadyCompleted: true`.
 5. The answer card ids, in order, must equal `deck(user, day)` (`deck_day = day`) or `deck(user, day - 1)` (`deck_day = day - 1`, the midnight case). Else 422 `cards_mismatch`.
 6. `daily_issues` must have `(user, deck_day)`. Else 422 `not_issued`. Another completion of this user already has this `deck_day`: 422 `deck_already_used`.
@@ -116,9 +116,9 @@ One transaction, with the user's row locked (`select ... for update`).
 
 ## Seeds
 
-Password `pullday123`. Built relative to the account's `today`. Reset on every login with that email and by `/debug/reset-account`. A reset also sets `debug_offset_days = 0` and clears `day_high_water`.
+Password `pullday123`. Built relative to the account's `today`. Reset by `/debug/reset-account`, and by a login when the account was last reset on an earlier day. `users.created_at` holds the time of the last reset. It is compared with now, both as a day in the account's timezone and without `debug_offset_days`. So a second login on the same day changes nothing, and moving the day does not cause a reset. A login also resets nothing when a challenge was really finished on the current real day, by a phone that was still signed in: a `completions` row whose `request_id` does not start with `seed-` and whose `received_at`, minus `debug_offset_days`, is on that day. Only loading the cards does not count. The exception is `created_at` = 1970 (from `npm run setup`), which always resets. A reset also sets `debug_offset_days = 0` and clears `day_high_water`.
 
-`onboarded` starts as `false` for `new` and `true` for the other four. Logging in does not change it, so a finished introduction is remembered. `/debug/reset-account` and `npm run setup` put it back.
+`onboarded` starts as `false` for `new` and `true` for the other four. Every reset puts it back. `npm run setup` sets `created_at` to 1970, so the next login resets the account.
 
 | Email | `seed_kind` | State |
 |---|---|---|

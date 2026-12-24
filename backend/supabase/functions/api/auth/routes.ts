@@ -1,6 +1,6 @@
 import { Buffer } from 'node:buffer';
 import { Hono } from 'hono';
-import { resetAccount } from '../seeds/reset-account.ts';
+import { resetOldSeedAccount } from '../seeds/reset-account.ts';
 import { readBody, readString, type Body } from '../shared/body.ts';
 import type { Sql } from '../shared/db.ts';
 import { apiError, invalidRequest } from '../shared/errors.ts';
@@ -48,13 +48,13 @@ export function authRoutes(sql: Sql) {
       where email = ${email} and password_hash = extensions.crypt(${password}, password_hash)`;
     if (!user) throw apiError(401, 'invalid_credentials', 'Wrong email or password.');
 
-    // Before the reset, because a seed account is rebuilt around its local day.
+    // Before the seed check, because a seed account is rebuilt around its local day.
     if (body.timezone !== undefined) {
       const timezone = readString(body, 'timezone');
       await checkTimezone(sql, timezone);
       await setTimezone(sql, user.id, timezone);
     }
-    if (user.seed_kind) await resetAccount(sql, user.id);
+    if (user.seed_kind) await resetOldSeedAccount(sql, user.id);
 
     return c.json(await createSession(sql, user.id));
   });

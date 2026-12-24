@@ -110,11 +110,9 @@ test('serverTime follows the moved day', async () => {
 test('/daily matches DailyChallenge with exactly 8 cards', async () => {
   const daily = await user.daily();
   assertShape(daily, { day: isDay, completed: isBoolean, serverTime: isTime }, 'daily');
-  for (const { day, cards } of [daily, daily.next]) {
-    assert.equal(cards.length, 8);
-    cards.forEach(assertCard);
-    assert.deepEqual(cards.map((card) => card.id), deckFromSpec(user.userId, day), 'the deck formula in SPEC.md');
-  }
+  assert.equal(daily.cards.length, 8);
+  daily.cards.forEach(assertCard);
+  assert.deepEqual(daily.cards.map((card) => card.id), deckFromSpec(user.userId, daily.day), 'the deck formula in SPEC.md');
   assert.equal(daily.reward, null);
   assert.deepEqual(daily.config, {
     cardsPerDay: 8,
