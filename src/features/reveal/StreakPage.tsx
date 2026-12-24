@@ -10,6 +10,8 @@ import { middleAt } from '@/features/onboarding/Page';
 import { Word } from '@/features/onboarding/Word';
 import { useTheme } from '@/theme';
 import { weekdayLetter } from '@/utils/day';
+import { formatCount } from '@/utils/format';
+import { fitLine } from '@/utils/giantText';
 import { playHaptics } from '@/utils/playHaptics';
 
 import { RollNumber } from './RollNumber';
@@ -24,8 +26,10 @@ const GROUND = 415; // The flame stands on this line, and the number a little ab
 const SIZES = [
   { flame: 190, x: 236, number: 230 },
   { flame: 160, x: 196, number: 164 },
-  { flame: 120, x: 156, number: 126 },
+  { flame: 120, x: 156, number: 126 }, // From 100 on, the number also gets smaller until it fits.
+  { flame: 84, x: 132, number: 110 },
 ];
+const RIGHT_EDGE = 382; // It jumps when it lands, so there is some space left at the edge.
 
 type Props = { reward: Reward; fadeStyle: AnimatedStyle; skipped: RefObject<boolean> };
 
@@ -33,7 +37,11 @@ type Props = { reward: Reward; fadeStyle: AnimatedStyle; skipped: RefObject<bool
 export function StreakPage({ reward, fadeStyle, skipped }: Props) {
   const { streak, week } = reward;
   const word = streakWord(reward);
-  const size = SIZES[Math.min(SIZES.length, String(streak).length) - 1];
+  const [before, text] = [streak - 1, streak].map(formatCount);
+  const size = SIZES[Math.min(SIZES.length, text.length) - 1];
+  // The number of yesterday is on the screen too, and its digits can be wider.
+  const numberSize =
+    text.length > 2 ? Math.min(...[before, text].map((n) => fitLine(n, size.number, RIGHT_EDGE - size.x))) : size.number;
 
   const celebrate = () => {
     if (skipped.current) return; // The number still lands while it fades away.
@@ -52,8 +60,8 @@ export function StreakPage({ reward, fadeStyle, skipped }: Props) {
       <Animated.View style={[{ position: 'absolute', left: 30, top: GROUND - flameHeight(size.flame), transformOrigin: '50% 100%' }, igniteStyle]}>
         <Flame size={size.flame} />
       </Animated.View>
-      <Animated.View style={[{ position: 'absolute', left: size.x, top: GROUND - 23 - size.number * 0.95 }, numberStyle]}>
-        <RollNumber from={streak - 1} to={streak} size={size.number} onLanded={land} />
+      <Animated.View style={[{ position: 'absolute', left: size.x, top: GROUND - 23 - numberSize * 0.95 }, numberStyle]}>
+        <RollNumber from={before} to={text} size={numberSize} onLanded={land} />
       </Animated.View>
       <Animated.View style={[{ position: 'absolute', left: 28, top: 506, transformOrigin: 'left' }, labelStyle]}>
         <Word size={word.length > 10 ? 48 : 68} style={{}}>

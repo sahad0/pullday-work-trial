@@ -1,106 +1,66 @@
-import { useState } from 'react';
-import { useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Flame } from '@/components/Flame';
-import { PopIn } from '@/components/PopIn';
 import { Arch } from '@/components/Shapes';
-import { spacing } from '@/theme';
-import { weekdayLetter } from '@/utils/day';
+import { spacing, typography } from '@/theme';
+import { formatCount } from '@/utils/format';
+import { fitLine, GIANT_SPACING } from '@/utils/giantText';
 import { scale } from '@/utils/scale';
 
-import { Arrive } from './Arrive';
-import { BoneBar } from './Bone';
-import { Dot, DOT_SIZE } from './Dot';
-import { useLanding } from './landing';
-import type { WeekDay } from './week';
+import { TEXT_MARGIN } from './layout';
+import { StreakNumber } from './StreakNumber';
+import { spokenStreak, type WeekDay } from './week';
+import { WeekRow } from './WeekRow';
 
-// Seven hidden days, so the space is already right while the data loads.
-const BLANK_WEEK: { day?: string; status: WeekDay['status'] }[] = Array(7).fill({ status: 'empty' });
-
-const WEEK_ROW: ViewStyle = {
-  flexDirection: 'row',
-  justifyContent: 'space-between',
-  paddingLeft: scale(48),
-  paddingRight: scale(40),
-};
-
-function spokenSummary(streak: number, week?: WeekDay[]): string {
-  if (!week) return `${streak} day streak`;
-  const done = week.filter((day) => day.status === 'done').length;
-  const doneToday = week.at(-1)?.status === 'done';
-  return `${streak} day streak. You finished ${done} of the last 7 days. Today is ${doneToday ? 'done' : 'not done yet'}.`;
-}
+const FLAME = scale(105);
+const GAP = scale(20);
+const LEFT = scale(50);
+const LABEL_UP = scale(13); // The label moves into the empty space below the number.
+const COMMA = scale(6); // The comma hangs below the number, so the label leaves it some space.
+const FULL = typography.numeral;
 
 type Props = { streak?: number; week?: WeekDay[] };
 
+// The large streak, while there is something to do today. When the day is done it is a StreakLine.
 export function StreakHero({ streak, week }: Props) {
-  const { width } = useWindowDimensions();
-  const landed = useLanding()?.landed;
-  // This number flew in with the sign-in picture. Any later number pops in.
-  const [landedStreak] = useState(landed ? streak : undefined);
-  const number = (
-    <AppText variant="numeral" color="primary">
-      {streak ?? ' '}
-    </AppText>
-  );
+  const { width, fontScale } = useWindowDimensions();
+  const text = streak === undefined ? ' ' : formatCount(streak);
+  // From 100 on the digits stand closer together, and the number gets smaller until it fits beside the flame.
+  const isLong = text.length > 2;
+  const largest = FULL.fontSize * Math.min(fontScale, FULL.maxScale);
+  const size = isLong ? fitLine(text, largest, width - LEFT - FLAME - GAP - TEXT_MARGIN) : FULL.fontSize;
+  const shrink = size / FULL.fontSize;
+  const lineHeight = FULL.lineHeight * shrink;
+  const labelUp = LABEL_UP * shrink - (text.length > 3 ? COMMA : 0);
 
   return (
-    <View
-      accessible
-      accessibilityLabel={streak !== undefined ? spokenSummary(streak, week) : 'Loading your streak'}
-      style={{ paddingTop: scale(12) }}
-    >
+    <View accessible accessibilityLabel={spokenStreak(streak, week)} style={{ paddingTop: scale(12) }}>
       <View style={{ position: 'absolute', top: scale(26) }}>
         <Arch width={width} />
       </View>
 
-      <View style={{ flexDirection: 'row', gap: scale(20), paddingLeft: scale(50) }}>
-        <Flame size={scale(105)} />
-        <View>
-          {/* The key replays the pop when the number changes. */}
-          {streak !== undefined && streak === landedStreak ? (
-            number
-          ) : (
-            <PopIn key={streak} delay={80}>
-              {number}
-            </PopIn>
-          )}
-          <AppText variant="subhead" weight="bold" style={{ marginTop: -scale(13) }}>
+      <View style={{ flexDirection: 'row', gap: GAP, paddingLeft: LEFT }}>
+        <Flame size={FLAME} />
+        {/* The label stays where it is. A smaller number comes down to it. */}
+        <View style={{ marginTop: FULL.lineHeight - LABEL_UP - (lineHeight - labelUp) }}>
+          <StreakNumber streak={streak}>
+            <AppText
+              variant="numeral"
+              color="primary"
+              allowFontScaling={!isLong} // The size of a long number already has the font size of the phone in it.
+              style={isLong && { fontSize: size, lineHeight, letterSpacing: GIANT_SPACING * size }}
+            >
+              {text}
+            </AppText>
+          </StreakNumber>
+          <AppText variant="subhead" weight="bold" style={{ marginTop: -labelUp }}>
             day streak
           </AppText>
         </View>
       </View>
 
-      <View style={{ marginTop: spacing.xs }}>
-        {landed ? <WeekBones /> : null}
-        {/* The key: an empty row first, and the days arrive later. */}
-        <Arrive key={week ? 'week' : 'blank'} order={1}>
-          <View style={WEEK_ROW}>
-            {(week ?? BLANK_WEEK).map(({ day, status }, index) => (
-              <View key={index} style={{ alignItems: 'center', opacity: day ? 1 : 0 }}>
-                <AppText variant="label" weight="extraBold">
-                  {day ? weekdayLetter(day) : ' '}
-                </AppText>
-                <Dot key={status} status={status} order={index} />
-              </View>
-            ))}
-          </View>
-        </Arrive>
-      </View>
-    </View>
-  );
-}
-
-// Seven grey circles, exactly below the circles of the days.
-function WeekBones() {
-  return (
-    <View style={[WEEK_ROW, { position: 'absolute', bottom: 0, left: 0, right: 0 }]}>
-      {BLANK_WEEK.map((_, index) => (
-        <View key={index} style={{ width: DOT_SIZE, height: DOT_SIZE }}>
-          <BoneBar shape="pill" />
-        </View>
-      ))}
+      <WeekRow week={week} style={{ marginTop: spacing.xs, paddingLeft: scale(48), paddingRight: scale(40) }} />
     </View>
   );
 }

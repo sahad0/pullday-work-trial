@@ -119,6 +119,7 @@ test('the phone and the server are on different sides of midnight', () => {
 
 test('the text names the streak only when there is one', () => {
   assert.equal(reminderText(8, 12).body, '8 cards today. Keep your 12-day streak.');
+  assert.equal(reminderText(8, 12345).body, '8 cards today. Keep your 12,345-day streak.');
   assert.equal(reminderText(8, 0).body, '8 cards today.');
 });
 
