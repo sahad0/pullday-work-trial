@@ -1,6 +1,9 @@
 // A day is a "YYYY-MM-DD" string, called a key here.
 
-export const DAY = 24 * 60 * 60_000; // in milliseconds
+// In milliseconds.
+export const MINUTE = 60_000;
+export const HOUR = 60 * MINUTE;
+export const DAY = 24 * HOUR;
 
 // Making one is slow, so each timezone keeps its own. The Swedish way to write it is "2026-12-24 20:00:00".
 const formats = new Map<string | undefined, Intl.DateTimeFormat>();
@@ -28,6 +31,12 @@ export function toWallClock(time: number, timeZone?: string): number {
   return Date.UTC(year, month - 1, day, hour, minute, second);
 }
 
+// From the clock on the wall back to the real moment. The difference is looked up near the result, so it is right when the clocks change.
+export function fromWallClock(wall: number, timeZone?: string): Date {
+  const near = wall - (toWallClock(wall, timeZone) - wall);
+  return new Date(wall - (toWallClock(near, timeZone) - near));
+}
+
 // The local day in a timezone. toISOString() alone gives the UTC day, which in India is still
 // yesterday until 05:30.
 export const dayKey = (time: number, timeZone?: string) =>
@@ -41,6 +50,9 @@ export function addDays(key: string, days: number): string {
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 }
+
+// The moment a day starts in a timezone.
+export const startOfDay = (key: string, timeZone?: string) => fromWallClock(toUtcDate(key).getTime(), timeZone).getTime();
 
 // Works on the text: "2026-12-23" > "2026-12-22".
 export const laterDay = (a: string, b: string) => (a > b ? a : b);

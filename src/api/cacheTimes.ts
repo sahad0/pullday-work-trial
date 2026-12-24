@@ -1,6 +1,6 @@
+import { HOUR, MINUTE } from '@/utils/day';
+
 // How long each answer of the server counts as fresh, and how long it stays in memory after its last use.
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
 
 export const FRESH_FOR = {
   me: MINUTE, // The streak can change on another phone.

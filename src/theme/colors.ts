@@ -4,7 +4,7 @@ export const light = {
   surfaceMuted: '#F0E6DC',
   textPrimary: '#1F1135',
   textSecondary: '#5C5269',
-  textFaded: '#776C7D', // a word that is not chosen, or a hint. 4.7:1 on the background
+  textFaded: '#776C7D', // a word that is not chosen, or a hint. 4.6:1 on the background
   textOnPrimary: '#FFFFFF',
   primary: '#5925D2',
   primaryEdge: '#381A7E',
@@ -22,6 +22,7 @@ export const light = {
   orangeEdge: '#BF4A0A',
   orangeTint: '#FF934D',
   softShadow: 'rgba(42, 18, 99, 0.3)',
+  deepShadow: 'rgba(25, 6, 80, 0.55)', // of a card that lies on violet
   scrim: 'rgba(31, 17, 53, 0.55)',
   violet: '#A98AF0',
   success: '#0A7337',

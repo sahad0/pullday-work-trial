@@ -10,6 +10,7 @@ import { HeroCards } from './HeroCards';
 import { useLanding } from './landing';
 import { TEXT_MARGIN } from './layout';
 import { StreakHero } from './StreakHero';
+import { StreakLine } from './StreakLine';
 import { TodayHeader } from './TodayHeader';
 import { TodayLayout } from './TodayLayout';
 import { expectsHeroCards } from './useDaily';
@@ -29,7 +30,7 @@ export function TodayLoading({ me, onArtLayout }: Props) {
   return (
     <TodayLayout button={landed ? undefined : { label: 'Loading', loading: true, onPress: () => {} }}>
       <TodayHeader />
-      <StreakHero streak={me?.streak} />
+      {me?.todayCompleted ? <StreakLine streak={me.streak} /> : <StreakHero streak={me?.streak} />}
       {cards ? (
         <>
           <View style={{ marginTop: scale(17), paddingHorizontal: TEXT_MARGIN }}>

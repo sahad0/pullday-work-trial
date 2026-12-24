@@ -9,6 +9,9 @@ import type { DayStatus } from './week';
 
 export const DOT_SIZE = scale(28);
 
+// The signs in a circle of DOT_SIZE. In a smaller circle they are smaller too, with a little thicker lines.
+const SIGNS = { check: 17, close: 16, today: 8 };
+
 const COLORS: Record<DayStatus, { fill?: ColorName; border: ColorName }> = {
   done: { fill: 'primary', border: 'primary' },
   today: { fill: 'background', border: 'primary' },
@@ -17,16 +20,19 @@ const COLORS: Record<DayStatus, { fill?: ColorName; border: ColorName }> = {
 };
 
 // One circle in the week row or in the saved cards row. `order` makes them pop in one by one.
-export function Dot({ status, order }: { status: DayStatus; order: number }) {
+export function Dot({ status, order, size = DOT_SIZE }: { status: DayStatus; order: number; size?: number }) {
   const theme = useTheme();
   const { fill, border } = COLORS[status];
+  const part = size / DOT_SIZE;
+  const strokeWidth = part < 1 ? 3.6 : 3;
+  const today = SIGNS.today * part;
 
   return (
     <PopIn
       delay={order * 45}
       style={{
-        width: DOT_SIZE,
-        height: DOT_SIZE,
+        width: size,
+        height: size,
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: 2,
@@ -35,10 +41,10 @@ export function Dot({ status, order }: { status: DayStatus; order: number }) {
         backgroundColor: fill && theme[fill],
       }}
     >
-      {status === 'done' ? <Icon name="check" size={17} strokeWidth={3} color="textOnPrimary" /> : null}
-      {status === 'missed' ? <Icon name="close" size={16} strokeWidth={3} color="textOnPrimary" /> : null}
+      {status === 'done' ? <Icon name="check" size={SIGNS.check * part} strokeWidth={strokeWidth} color="textOnPrimary" /> : null}
+      {status === 'missed' ? <Icon name="close" size={SIGNS.close * part} strokeWidth={strokeWidth} color="textOnPrimary" /> : null}
       {status === 'today' ? (
-        <View style={{ width: 8, height: 8, borderRadius: radius.full, backgroundColor: theme.primary }} />
+        <View style={{ width: today, height: today, borderRadius: radius.full, backgroundColor: theme.primary }} />
       ) : null}
     </PopIn>
   );

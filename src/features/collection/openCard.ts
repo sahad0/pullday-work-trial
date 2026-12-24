@@ -4,6 +4,8 @@ import { Keyboard, type HostInstance } from 'react-native';
 import type { TileSizes } from './tile';
 import type { BinderCard } from './useBinder';
 
+type PictureSizes = Pick<TileSizes, 'width' | 'photoWidth' | 'photoTop'>;
+
 const DOUBLE_TAP_MS = 500;
 let lastOpenedAt = 0;
 let tapped: BinderCard | undefined;
@@ -14,7 +16,7 @@ export const findTappedCard = (id: string) => (tapped?.id === id ? tapped : unde
 
 // Opens the page of a card and tells it where the small picture is, so the card can fly from there.
 // `tilt` is how the picture lies on its tile, in degrees.
-export function openCard(card: BinderCard, tile: HostInstance | null, sizes: TileSizes, tilt: number) {
+export function openCard(card: BinderCard, tile: HostInstance | null, sizes: PictureSizes, tilt: number) {
   // A quick second tap, on this tile or the one beside it, must not open a second page.
   if (Date.now() - lastOpenedAt < DOUBLE_TAP_MS) return;
   lastOpenedAt = Date.now();

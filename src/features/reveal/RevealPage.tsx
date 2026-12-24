@@ -7,7 +7,7 @@ import { FadeUp } from '@/components/FadeUp';
 import { frameSizes } from '@/components/CardFrame';
 import { RARITY_EFFECTS } from '@/components/rarityEffects';
 import { useLoop } from '@/components/useLoop';
-import { TODAY_CARD } from '@/features/daily/layout';
+import { WON_CARD } from '@/features/daily/doneLayout';
 import { Hand } from '@/features/onboarding/Hand';
 import { middleAt, Page, StillCard } from '@/features/onboarding/Page';
 import { Word } from '@/features/onboarding/Word';
@@ -26,7 +26,7 @@ import { useReadyAnimation } from './useReadyAnimation';
 import type { Reward } from './useReward';
 
 const CARD = { x: 206, y: 452, size: 258 };
-const TODAY_DOWN = 133; // from its place here to where Today shows the card you earned
+const SINK = 133; // On its way out it sinks, and the violet card of Today comes up with the same card on it.
 const GONE = 0.6; // The part of the way to Today after which nothing of this page is seen.
 const UNKNOWN = { face: 'primary', edge: 'primaryEdge' } as const; // The full stop does not tell the rarity.
 const TAP_MS = 900;
@@ -63,10 +63,10 @@ export function RevealPage({ reward, beat, onFinish, onDone }: Props) {
   const goToday = () => {
     leave.value = tween(LEAVE, 1, EASE_IN_OUT);
   };
-  const shrink = 1 - TODAY_CARD / (CARD.size * restScale);
+  const shrink = 1 - WON_CARD / (CARD.size * restScale);
   const leaveStyle = useAnimatedStyle(() => ({
     opacity: interpolate(leave.value, [0, GONE, 1], [1, 1, 0]),
-    transform: still ? [] : [{ translateY: TODAY_DOWN * leave.value }, { scale: 1 - shrink * leave.value }],
+    transform: still ? [] : [{ translateY: SINK * leave.value }, { scale: 1 - shrink * leave.value }],
   }));
 
   const handStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 - 0.08 * tap.value }] }));

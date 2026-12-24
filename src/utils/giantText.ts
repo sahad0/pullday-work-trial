@@ -14,12 +14,17 @@ export const GIANT_SPACING = -0.045; // between the letters
 export const GIANT_LINE = 1.4;
 export const GIANT_BASELINE = 1.05;
 
+export const DIGIT_HEIGHT = 0.72; // as a part of the font size
+
 // The full stop that is a tiny thick card, as parts of the font size.
 export const GIANT_DOT = { width: 0.17, height: 0.25, corner: 0.03, line: 0.008, edge: 0.022 };
 
 // As a part of the font size.
 export const giantWidth = (text: string) =>
   [...text.toLowerCase()].reduce((width, letter) => width + (WIDTHS.get(letter) ?? 0.9) + GIANT_SPACING, 0);
+
+// The largest size, not larger than `largest`, at which the text fits on one line.
+export const fitLine = (text: string, largest: number, room: number) => Math.min(largest, room / giantWidth(text));
 
 // A long name goes on a new line after these, never inside a word.
 const BREAKS = /(?<= )|(?<=[-./])(?![\d-./]|$)/;

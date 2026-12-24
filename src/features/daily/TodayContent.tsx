@@ -2,21 +2,22 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import type { ServerDaily, ServerMe, WonCard } from '@/api/types';
-import { AppText } from '@/components/AppText';
 import { ErrorPill } from '@/components/ErrorPill';
 import { useUnrevealed } from '@/features/reveal/unrevealed';
-import { spacing } from '@/theme';
+import { formatCount } from '@/utils/format';
+import { useToday } from '@/utils/today';
 
 import { Arrive } from './Arrive';
-import { EarnedCard } from './EarnedCard';
+import { DoneDay } from './DoneDay';
 import { Headline } from './Headline';
 import { HeroCards } from './HeroCards';
 import { useLanding } from './landing';
 import { TEXT_MARGIN } from './layout';
-import { useIsPending, useWasRefused } from './pending';
+import { usePending, useWasRefused } from './pending';
 import { SavedProgress } from './SavedProgress';
 import { StreakBadge } from './StreakBadge';
 import { StreakHero } from './StreakHero';
+import { StreakLine } from './StreakLine';
 import { Sunrise } from './Sunrise';
 import { TodayHeader } from './TodayHeader';
 import { TodayLayout } from './TodayLayout';
@@ -27,7 +28,7 @@ import { buildWeek } from './week';
 
 type Props = {
   me: ServerMe;
-  daily: ServerDaily;
+  daily?: ServerDaily; // Missing on a new day without internet. A finished day before it is still shown.
   collection?: WonCard[]; // Not there yet. Then the days of the week stay hidden.
   onRefresh: () => Promise<unknown>;
 };
@@ -36,13 +37,16 @@ const openChallenge = () => router.push('/challenge');
 const startButton = { label: 'Start daily pull', icon: 'next', onPress: openChallenge } as const;
 
 // Picks what to show: a card not revealed yet (of any day), not sent yet, half done, done, missed yesterday, or ready to start.
+// The first two come before the cards of a new day, so the phone never has two cards to reveal.
 export function TodayContent({ me, daily, collection, onRefresh }: Props) {
-  const saved = useSavedCount(me.userId, daily.day);
+  const today = useToday();
+  const day = daily?.day ?? today;
+  const saved = useSavedCount(me.userId, day);
   const unrevealed = useUnrevealed(me.userId);
-  const isPending = useIsPending(me.userId, daily.day);
+  const unsentDay = usePending(me.userId)[0]?.day;
   const wasRefused = useWasRefused(me.userId);
   const landed = useLanding()?.landed;
-  const total = daily.cards.length;
+  const week = collection && buildWeek(day, me.lastCompletedDay, collection, unsentDay);
 
   const notice = wasRefused ? (
     <View style={{ paddingHorizontal: TEXT_MARGIN }}>
@@ -50,18 +54,23 @@ export function TodayContent({ me, daily, collection, onRefresh }: Props) {
     </View>
   ) : null;
 
-  const top = (
+  // With nothing left to do today the streak is small, and leaves the room to the violet card.
+  const makeTop = (Streak: typeof StreakHero | typeof StreakLine) => (
     <>
-      <TodayHeader day={daily.day} />
+      <TodayHeader day={day} />
       {notice}
-      <StreakHero streak={me.streak} week={collection && buildWeek(daily.day, me.lastCompletedDay, collection)} />
+      <Streak streak={me.streak} week={week} />
     </>
   );
+  const top = makeTop(StreakHero);
+  const smallTop = makeTop(StreakLine);
 
   if (unrevealed) {
     return (
       <TodayLayout
         button={{ label: 'Reveal my card', icon: 'next', onPress: () => router.push('/reveal') }}
+        buttonGroupID="see-todays-card" // The same as on the won card: both lead to it.
+        done={daily?.completed}
         onRefresh={onRefresh}
       >
         {top}
@@ -71,7 +80,12 @@ export function TodayContent({ me, daily, collection, onRefresh }: Props) {
     );
   }
 
-  if (isPending && !daily.completed) return <WaitingDay top={top} onRefresh={onRefresh} />;
+  if (unsentDay && !daily?.completed) {
+    return <WaitingDay top={smallTop} isNewDay={unsentDay < day} onRefresh={onRefresh} />;
+  }
+
+  if (!daily) return null; // TodayScreen shows that the cards are not here.
+  const total = daily.cards.length;
 
   if (saved > 0 && !daily.completed) {
     return (
@@ -87,44 +101,14 @@ export function TodayContent({ me, daily, collection, onRefresh }: Props) {
     );
   }
 
-  if (daily.completed) {
-    return (
-      <TodayLayout
-        button={{ label: 'View my binder', onPress: () => router.navigate('/collection') }}
-        onRefresh={onRefresh}
-      >
-        <View testID="challenge-done" style={{ flex: 1 }}>
-          {top}
-          <Arrive order={2} style={{ flex: 1 }}>
-            <View
-              style={{
-                flex: 1,
-                justifyContent: 'center',
-                gap: spacing.xxl,
-                paddingVertical: spacing.xl,
-                paddingHorizontal: TEXT_MARGIN,
-              }}
-            >
-              <AppText variant="title" align="center" accessibilityRole="header">
-                You're all set today.
-              </AppText>
-              {daily.reward ? <EarnedCard card={daily.reward} /> : null}
-              <AppText variant="heading" weight="medium" align="center" maxFontSizeMultiplier={1.3}>
-                {daily.reward ? 'Come back tomorrow.' : 'You own every card. Come back tomorrow.'}
-              </AppText>
-            </View>
-          </Arrive>
-        </View>
-      </TodayLayout>
-    );
-  }
+  if (daily.completed) return <DoneDay top={smallTop} daily={daily} onRefresh={onRefresh} />;
 
-  const isNew = me.lastCompletedDay === null;
-  if (!isNew && me.streak === 0) {
+  const neverFinished = me.lastCompletedDay === null;
+  if (!neverFinished && me.streak === 0) {
     return (
       <TodayLayout button={startButton} onRefresh={onRefresh}>
         {top}
-        <Headline title="A fresh start." text={`Your best is ${me.bestStreak} days.`} align="center" />
+        <Headline title="A fresh start." text={`Your best is ${formatCount(me.bestStreak)} ${me.bestStreak === 1 ? 'day' : 'days'}.`} align="center" />
         <Arrive order={2.5} style={{ flex: 1 }}>
           <Sunrise />
         </Arrive>
@@ -136,7 +120,8 @@ export function TodayContent({ me, daily, collection, onRefresh }: Props) {
     <TodayLayout button={startButton} onRefresh={onRefresh}>
       {top}
       <Headline
-        title={isNew ? 'Your first pull' : 'Your daily pull'}
+        // Someone can have cards from before, without a finished day.
+        title={neverFinished && collection?.length === 0 ? 'Your first pull' : 'Your daily pull'}
         text={`${total} cards. 1 new collectible.`}
       />
       <HeroCards still={landed} />

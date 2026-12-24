@@ -5,9 +5,11 @@ import { ApiError } from '@/api/errors';
 import { StateView } from '@/components/StateView';
 import { useMe } from '@/features/auth/useMe';
 import { useCollection } from '@/features/collection/useCollection';
+import { useUnrevealed } from '@/features/reveal/unrevealed';
 
 import { BUTTON_MARGIN } from './layout';
 import { LandingProvider } from './landing';
+import { usePendingCount } from './pending';
 import { TodayContent } from './TodayContent';
 import { TodayHeader } from './TodayHeader';
 import { TodayLayout } from './TodayLayout';
@@ -27,13 +29,17 @@ export default function TodayScreen() {
     await Promise.all([...queries, collection].map((query) => query.refetch()));
   };
 
-  const loaded = me.data !== undefined && daily.data !== undefined;
+  // A finished day that is not sent, or its card that is not revealed, needs no cards of today.
+  const userId = me.data?.userId ?? '';
+  const isUnsent = usePendingCount(userId) > 0;
+  const isUnrevealed = useUnrevealed(userId) !== undefined;
+  const loaded = me.data !== undefined && (daily.data !== undefined || isUnsent || isUnrevealed);
   // Paused means the query is waiting for internet.
   const failed = !loaded && queries.some((query) => query.isError || query.isPaused);
   const landing = useLandingState(loaded, failed);
 
   // Loaded data stays on screen even when a later refresh fails.
-  if (me.data && daily.data) {
+  if (me.data && loaded) {
     return (
       <LandingProvider value={landing}>
         <TodayContent me={me.data} daily={daily.data} collection={collection.data} onRefresh={reload} />

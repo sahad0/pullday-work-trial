@@ -2,13 +2,14 @@ import type { ComponentType, ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { RARITIES, useTheme, type ColorName } from '@/theme';
+import { GIANT_BASELINE, GIANT_LINE, GIANT_SPACING } from '@/utils/giantText';
 
 import { AppText } from './AppText';
 import { CARD_RATIO } from './BlankCard';
 import { LogoMark } from './Logo';
 import { Sparkle } from './Shapes';
 
-export type CardBackVariant = 'logo' | 'sparkle' | 'gold' | 'common' | 'rare' | 'holo';
+export type CardBackVariant = 'logo' | 'sparkle' | 'gold' | 'allYours' | 'common' | 'rare' | 'holo';
 
 // The shapes are parts of the card's width. Some are larger than the card, and its edge crops them.
 type ArtProps = { width: number };
@@ -24,6 +25,7 @@ const VARIANTS: Record<CardBackVariant, { color: ColorName; edge: ColorName; lin
   logo: { color: 'primary', edge: 'primaryEdge', Art: LogoArt },
   sparkle: { color: 'primary', edge: 'primaryEdge', Art: SparkleArt },
   gold: { color: 'accent', edge: 'accentEdge', Art: GoldArt },
+  allYours: { color: 'accent', edge: 'accentEdge', Art: AllYoursArt },
   common: { color: common.face, edge: common.edge, line: common.line, Art: CommonArt },
   rare: { color: rare.face, edge: rare.edge, Art: RareArt },
   holo: { color: holo.face, edge: holo.edge, Art: HoloArt },
@@ -123,6 +125,35 @@ function WordArt({ width, circle, mark }: ArtProps & { circle: ColorName; mark: 
         <Sparkle width={width * 1.3} color={mark} />
       </At>
     </>
+  );
+}
+
+// In place of a won card, for a user who owns every card.
+function AllYoursArt({ width }: ArtProps) {
+  return (
+    <>
+      <Circle size={width * 1.2} left={width * 0.45} top={width * -0.55} color="accentTint" />
+      <At left={width * 0.4} top={width * 0.95} transform={[{ rotate: '12deg' }]}>
+        <Sparkle width={width * 0.8} color="primary" />
+      </At>
+      <BigWord text="all" size={width * 0.4} left={width * 0.09} baseline={width * 0.4} />
+      <BigWord text="yours" size={width * 0.285} left={width * 0.09} baseline={width * 0.68} />
+    </>
+  );
+}
+
+function BigWord({ text, size, left, baseline }: { text: string; size: number; left: number; baseline: number }) {
+  return (
+    <At left={left} top={baseline - GIANT_BASELINE * size}>
+      <AppText
+        weight="extraBold"
+        color="onAccent"
+        allowFontScaling={false}
+        style={{ fontSize: size, lineHeight: GIANT_LINE * size, letterSpacing: GIANT_SPACING * size }}
+      >
+        {text}
+      </AppText>
+    </At>
   );
 }
 
