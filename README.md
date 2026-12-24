@@ -50,7 +50,7 @@ A small TypeScript API on Supabase: Postgres, one Edge Function and image storag
 
 ### Test accounts
 
-The password for all of them is `pullday123`. Each one goes back to its starting state every time it signs in.
+The password for all of them is `pullday123`. Each one is rebuilt to its starting state at the first sign-in of each day, unless a challenge was finished on it that day. "Reset account" in the developer menu rebuilds it at any time.
 
 | Email | State |
 | --- | --- |
@@ -90,7 +90,7 @@ yarn install
 npx expo run:android     # builds and installs the development build, then starts Metro
 ```
 
-`yarn test` runs the tests of the reminder with plain Node (22.18 or newer).
+`yarn test` runs the app's unit tests with plain Node (22.18 or newer): the reminder, the day a finish counts for, the time until the next pull, sending a finished day again, the last 7 days of the streak, and how names, counts and prices are written.
 
 After the first build, `yarn start` is enough. Build again when a native package was added, such as `expo-notifications`: an older build stops at the start.
 

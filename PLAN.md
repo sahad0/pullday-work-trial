@@ -26,7 +26,7 @@ Pullday is a daily-habit card app. Each day the user swipes 8 cards, gets one ne
 | 6 | Login routes | Sign up, log in, log out, wrong password, repeated email | [x] |
 | 7 | User routes | `GET /me` and timezone change return the contract shape | [x] |
 | 8 | Card routes | Search, each sort both ways, paging through all 1,993 with no repeat or gap, single card, catalogue | [x] |
-| 9 | Daily routes | Same 8 cards on every call for one user and day; tomorrow included | [x] |
+| 9 | Daily routes | Same 8 cards on every call for one user and day; only today's cards are sent | [x] |
 | 10 | Complete route | Every case in the test list below | [x] |
 | 11 | Developer routes | Day moves forward and back; reset today; reset account | [x] |
 | 12 | Test accounts | All five log in and show the right state, in three different timezones | [x] |
@@ -48,8 +48,7 @@ Automatic tests in `backend/test`, run with `npm test` against the deployed serv
 
 **Day and clock**
 - [x] A day in the future is refused.
-- [x] A day more than 2 days old is refused.
-- [x] A day 1 and 2 days old is accepted when its cards were downloaded.
+- [x] A day 1, 2, 5 and 30 days old is accepted when its cards were downloaded.
 - [x] A day whose cards were never downloaded is refused.
 - [x] Yesterday's cards finished today count for today (11:55 pm start, 12:03 am finish).
 - [x] The same set of cards cannot be used to finish two days.
@@ -93,7 +92,7 @@ Automatic tests in `backend/test`, run with `npm test` against the deployed serv
 - [x] `done`: streak 30, today done, 30 cards.
 - [x] `missed`: streak 0, best 40, 40 cards.
 - [x] `collector`: 300 cards, no streak, today not done.
-- [x] Each is back to this state after being used and signed in again.
+- [x] Each keeps what was done on the same day, and is back to this state at the first sign-in of a new day, unless a challenge was finished that day.
 
 ## Days 2 to 5
 
@@ -190,11 +189,11 @@ From the independent review of the server and offline code, 24 Dec 2026. This ta
 |---|---|---|---|
 | M1 | A day finished offline after flying east was refused and lost | Fixed, 24 Dec 2026 | Seen on the emulator: New York to India in airplane mode, finish, reconnect. The first fix was changed later the same day, see F1 |
 | M2 | Setting the phone's clock back while offline can rescue a missed day. The documents said it could not | Text fixed, 24 Dec 2026. The gap is left as is | It is the cost of offline play: `DECISIONS.md`, section 5 |
-| M3 | The temporary A/B switch is still in the app, and the developer menu was missing | Open | The switch goes when the owner has picked a look. The developer menu now exists, as its own piece of work with its own checks |
+| M3 | The temporary A/B switch is still in the app, and the developer menu was missing | Fixed, 24 Dec 2026 | The owner picked the looks and the switch was removed. The developer menu exists, as its own piece of work with its own checks |
 | S1 | An expired login deleted the card not revealed yet and the half-done swipes | Fixed, 24 Dec 2026 | Seen on the emulator: killed during the reveal, login refused, signed in again. The card was still waiting. Half-done swipes: tested in code |
 | S2 | Today could offer a finished day again after signing back in | Fixed, 24 Dec 2026 | Tested in code. On the emulator, a normal finish asks for no extra `/daily`. Every finish still asks for `/collection` again |
 | S3 | A day finished on another phone looked half updated | Fixed, 24 Dec 2026 | Seen on the emulator, with the phone put back to its state from before the finish |
-| S4 | The challenge screen is blank when midnight passes offline and the new cards are not on the phone | Fixed, 24 Dec 2026 | Seen on the emulator in airplane mode with the clock two days ahead: an open challenge keeps its cards and can be finished; with no cards on the phone the screen says so and offers "Back to Today" |
+| S4 | The challenge screen is blank when midnight passes offline and the new cards are not on the phone | Fixed, 24 Dec 2026 | Seen on the emulator in airplane mode: with no cards on the phone the screen says so and offers "Back to Today". Changed later: an open challenge can still be finished on the day after its cards. When its cards are more than one day old, it is closed |
 | S5 | Today always said "when you're back online", also after a server error | Fixed, 24 Dec 2026 | Both texts seen on the emulator |
 | S6 | After a change of user, a second waiting day could be sent with the new user's login | Fixed, 24 Dec 2026 | Tested in code |
 | S7 | Setting the phone's clock back could stop the app from asking for the streak | Fixed, 24 Dec 2026, in two parts | After a restart: tested in code. With the app still open: F4 |
@@ -202,14 +201,14 @@ From the independent review of the server and offline code, 24 Dec 2026. This ta
 | N2 | `README.md` was out of date | Fixed, 24 Dec 2026 | Read again |
 | N3 | An answer that arrives after signing out left a small file | Fixed, 24 Dec 2026, completed with F2 | Tested in code |
 | N4 | Signing out offline does not end the login on the server | Left as is | The login is deleted from the phone and ends by itself after 30 days. Sending it later means keeping it on the phone after signing out |
-| N5 | An unknown refusal (4xx) of one finished day also holds back newer days | Open | Both days stay saved and are tried again, but after 2 days they are too old. We know no real case where a refusal like this stays. Skipping one needs a rule for how often to try again |
+| N5 | An unknown refusal (4xx) of one finished day also holds back newer days | Open | The day stays saved and is tried again, and it never gets too old. The next pull is held back until the day is sent and its card is revealed. We know no real case where a refusal like this stays. Skipping one needs a rule for how often to try again |
 | N6 | App killed after midnight in a half-sorted challenge: the sorted cards are not offered again | Open | It belongs to the same screen as S4. The new day can be played as normal |
 | N7 | A finish by a user who owns every card does not mark the day in the week row | Open | The week row counts won cards, and here no card is won. It needs the server to send the finished days. Very rare: 1,993 cards |
 | N8 | The developer actions deleted finished days that still wait | Fixed, 24 Dec 2026, with the developer menu | Waiting days are sent first. Only the two resets still delete them, if sending failed. Read in the code, not tested by this work |
 | N9 | `DEBUG_TOOLS` must be off for real users | Open | The testers need it now. Switch it off on the server before a real launch |
-| N10 | Demo trap: signing in a seed account on a second phone resets it for the first phone too | Left as is | It keeps the test accounts right every day. In a demo, use one phone per account |
+| N10 | Demo trap: signing in a seed account on a second phone can reset it for the first phone too | Left as is | It now happens only at the first sign-in of a day, and not when a challenge was finished that day. It keeps the test accounts right every day |
 | N11 | When the timezone changed while the app was open, Today kept the old day until a restart | Fixed, 24 Dec 2026 | Seen on the emulator: New York to Tokyo with the app open, the engine's `getDate()` still said 23 and Today showed Dec 24. `src/utils/day.ts` now asks for the day in the phone's timezone by name |
-| F1 | From the second review: the first fix of M1 sent the timezone before the finish. A day finished before a flight was then refused as too old, or lost its streak | Fixed, 24 Dec 2026 | Finishes go first now, and the timezone when the server needs it. Tested in code with the real streak code of the server. Seen on the emulator: one day finished in New York and the next after flying east, both offline. Both counted, streak 2 |
+| F1 | From the second review: the first fix of M1 sent the timezone before the finish. A day finished before a flight was then refused as too old, or lost its streak | Fixed, 24 Dec 2026 | Finishes go first now, and the timezone when the server needs it. Tested in code with the real streak code of the server. Seen on the emulator: one day finished in New York and the next after flying east, both offline. Both counted, streak 2. This cannot happen any more: the phone now holds one day of cards |
 | F2 | A login that ended while a finish was on its way: the card was won but never revealed | Fixed, 24 Dec 2026 | The finish stays and is sent again after signing in. Tested in code |
 | F3 | An answer for the won cards, the binder or the day that was already on its way could hide the new state | Fixed, 24 Dec 2026 | It is cancelled and asked again. Tested in code |
 | F4 | With the app open, a clock set back stopped `/me` until the clock caught up | Fixed, 24 Dec 2026 | Seen on the emulator: clock 3 hours back, one `/me` when the app is opened again. The test also showed that Android kept old answers and gave one back, so requests now say `no-store` |
@@ -247,7 +246,7 @@ From the independent reviews of 24 Dec 2026, one per category, after the looks w
 | B-M3 | Changing the sort or closing the search while scrolled does not go back to the top | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
 | B-S4 | A hard fling runs into the end of the loaded cards: pages of 30 are too small for two columns | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
 | B-S5 | The search shows the old count for a moment after typing | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
-| B-S6 | The list sorts by price and grade, and search matches set names, but no screen shows them | Open | The owner decides whether the Card page gets one line for set, grade and price |
+| B-S6 | The list sorts by price and grade, and search matches set names, but no screen shows them | Fixed, 24 Dec 2026. Seen on the emulator | The Card page shows them as three small facts under the name |
 | B-S7 | A photo that failed offline stays failed when the internet returns | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
 | B-S8 | "Remove animations" only takes effect after the app is restarted | Accepted, written in `DECISIONS.md` section 11 | The animation library reads the setting once at start |
 | B-small | Cut names on tiles, weak contrast on the small filters and search hint, filters read as buttons, two repeated numbers, an untrue sentence about font scaling | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
