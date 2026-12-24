@@ -26,11 +26,12 @@ const SPRING = { duration: 420, dampingRatio: 0.65 };
 type Props = {
   selected: Filter;
   counts?: Counts; // undefined until the server answers
+  shown: boolean; // false: scrolled away, and the small filters have the test ID
   onSelect: (filter: Filter) => void;
 };
 
 // Three giant words. A small card stands before the chosen one, and jumps to another word.
-export function WordFilters({ selected, counts, onSelect }: Props) {
+export function WordFilters({ selected, counts, shown, onSelect }: Props) {
   const unit = useWindowDimensions().width / DESIGN_WIDTH;
   const row = 66 * unit;
   const index = FILTERS.findIndex(({ key }) => key === selected);
@@ -63,6 +64,7 @@ export function WordFilters({ selected, counts, onSelect }: Props) {
           name={key}
           label={label}
           count={numbers?.[key]}
+          countTestID={shown && key === 'owned' ? 'collection-owned-count' : undefined}
           countLabel={key === 'owned' ? ownedCountLabel(counts) : undefined}
           unit={unit}
           active={key === selected}
@@ -77,13 +79,14 @@ type WordProps = {
   name: Filter;
   label: string;
   count?: number;
+  countTestID?: string;
   countLabel?: string;
   unit: number;
   active: boolean;
   onPress: () => void;
 };
 
-function Word({ name, label, count, countLabel, unit, active, onPress }: WordProps) {
+function Word({ name, label, count, countTestID, countLabel, unit, active, onPress }: WordProps) {
   const row = 66 * unit;
   const size = 54 * unit;
   const line = GIANT_LINE * size; // Higher than the row, or the tail of the "g" is cut off.
@@ -118,7 +121,7 @@ function Word({ name, label, count, countLabel, unit, active, onPress }: WordPro
         </AppText>
       </Animated.View>
       <AppText
-        testID={name === 'owned' ? 'collection-owned-count' : undefined}
+        testID={countTestID}
         accessibilityLabel={countLabel}
         weight="extraBold"
         color={active ? 'primary' : 'textSecondary'}

@@ -5,14 +5,14 @@ import { Button } from '@/components/Button';
 import { ErrorPill } from '@/components/ErrorPill';
 import { spacing, useTheme } from '@/theme';
 
-type Props = { offline: boolean; loading: boolean; failed: boolean; onLoadMore: () => void };
+type Props = { paused: boolean; loading: boolean; failed: boolean; onLoadMore: () => void };
 
 // Below the last loaded card, while the server has more.
-export function BinderFooter({ offline, loading, failed, onLoadMore }: Props) {
+export function BinderFooter({ paused, loading, failed, onLoadMore }: Props) {
   const theme = useTheme();
 
   let content = <Button label="Show more" variant="secondary" onPress={onLoadMore} />;
-  if (offline) {
+  if (paused) {
     content = (
       <AppText color="textSecondary" align="center" accessibilityLiveRegion="polite">
         You're offline. More cards load when you're back online.

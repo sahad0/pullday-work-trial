@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -11,7 +10,7 @@ import { SettingsButton } from '@/features/settings/SettingsButton';
 import { MIN_TOUCH, radius, useTheme } from '@/theme';
 
 import type { Counts, Filter } from './binder';
-import { CompactFilters } from './CompactFilters';
+import { CompactFilters, SEARCH_INSET } from './CompactFilters';
 import { openSort } from './openSort';
 import { GRID_SIDE, HEADER_SIDE } from './tile';
 import { useSort } from './useSort';
@@ -22,6 +21,8 @@ type Props = {
   filter: Filter;
   counts?: Counts;
   onSelect: (filter: Filter) => void;
+  compact: boolean; // the small filters are shown
+  onCompact: (compact: boolean) => void;
   searching: boolean;
   onOpenSearch: () => void;
   onCloseSearch: () => void;
@@ -31,9 +32,19 @@ type Props = {
 
 // The one row that stays above the grid, so nothing of it covers a card. It shows the logo, and the small
 // filters when the giant ones are not on the screen: after scrolling, and during a search.
-export function BinderBar({ filter, counts, onSelect, searching, onOpenSearch, onCloseSearch, scrollY, wordsEnd }: Props) {
+export function BinderBar({
+  filter,
+  counts,
+  onSelect,
+  compact,
+  onCompact,
+  searching,
+  onOpenSearch,
+  onCloseSearch,
+  scrollY,
+  wordsEnd,
+}: Props) {
   const theme = useTheme();
-  const [compact, setCompact] = useState(false);
   const shown = useSharedValue(0); // the small filters
 
   // Runs on the UI thread. React only hears it when the row changes, not on every frame.
@@ -42,7 +53,7 @@ export function BinderBar({ filter, counts, onSelect, searching, onOpenSearch, o
     (now, before) => {
       if (now === before) return;
       shown.value = withTiming(now ? 1 : 0, { duration: FADE_MS });
-      scheduleOnRN(setCompact, now);
+      scheduleOnRN(onCompact, now);
     },
   );
   const filtersStyle = useAnimatedStyle(() => ({ opacity: shown.value }));
@@ -70,7 +81,9 @@ export function BinderBar({ filter, counts, onSelect, searching, onOpenSearch, o
             <IconButton icon="close" accessibilityLabel="Close search" onPress={onCloseSearch} />
           </View>
         ) : (
-          <SearchButton testID="binder-search-open-compact" onPress={onOpenSearch} />
+          <View style={{ marginRight: SEARCH_INSET }}>
+            <SearchButton testID="binder-search-open-compact" onPress={onOpenSearch} />
+          </View>
         )}
       </Animated.View>
     </View>

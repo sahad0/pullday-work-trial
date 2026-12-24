@@ -20,6 +20,8 @@ import type { BinderCard } from './useBinder';
 import { useBinderScreen } from './useBinderScreen';
 import { WordFilters } from './WordFilters';
 
+const COVER_MS = 90; // until the layer over the grid is there
+
 // The giant words are the filters, and the cards are in two columns below them.
 export default function CollectionScreen() {
   const theme = useTheme();
@@ -30,6 +32,7 @@ export default function CollectionScreen() {
   const { filter, sort, settled, failed, counts } = binder;
   const list = useRef<FlashListRef<BinderCard>>(null);
   const [searching, setSearching] = useState(false);
+  const [compact, setCompact] = useState(false); // The bar shows the small filters.
   const scrollY = useSharedValue(0);
   const headerHeight = useSharedValue(0);
 
@@ -50,18 +53,20 @@ export default function CollectionScreen() {
     const scrolled = (list.current?.getAbsoluteLastScrollOffset() ?? 0) > 0;
     if (scrolled) toTop();
     changing.current = true;
-    cover.value = scrolled ? 1 : withTiming(1, { duration: 90 });
+    cover.value = scrolled ? 1 : withTiming(1, { duration: COVER_MS });
     binder.setFilter(next);
   };
   useEffect(() => {
     if (!changing.current) return;
+    // After a failure it still waits: a new try shows the cards of the filter before until the answer is there.
+    changing.current = !settled;
     if (!settled && !failed) {
       setWaiting(true);
+      cover.value = withTiming(1, { duration: COVER_MS });
       return;
     }
-    changing.current = false;
     cover.value = withSequence(
-      withTiming(1, { duration: 90 }),
+      withTiming(1, { duration: COVER_MS }),
       withTiming(0, { duration: 220 }, (finished) => {
         if (finished) scheduleOnRN(setWaiting, false);
       }),
@@ -97,9 +102,9 @@ export default function CollectionScreen() {
           matching={settled && binder.text.trim() === binder.query ? counts?.matching : undefined}
         />
       ) : (
-        <WordFilters selected={filter} counts={counts} onSelect={choose} />
+        <WordFilters selected={filter} counts={counts} shown={!compact} onSelect={choose} />
       )}
-      {binder.oldCards ? <BinderNotice /> : null}
+      {binder.oldCards ? <BinderNotice offline={binder.offline} /> : null}
     </View>
   );
 
@@ -110,6 +115,8 @@ export default function CollectionScreen() {
         filter={filter}
         counts={counts}
         onSelect={choose}
+        compact={compact}
+        onCompact={setCompact}
         searching={searching}
         onOpenSearch={openSearch}
         onCloseSearch={closeSearch}

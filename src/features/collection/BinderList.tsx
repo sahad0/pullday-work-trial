@@ -46,11 +46,23 @@ export function BinderList({ binder, sizes, scrollY, header, noCards, ref }: Pro
     emptyContent = (
       <EmptyBinder query={query} filter={filter} onClearSearch={() => binder.setText('')} noCards={noCards} />
     );
+  } else if (binder.offline) {
+    emptyContent = (
+      <StateView
+        title="You're offline."
+        message={
+          query
+            ? "Search needs the internet. Your results come when you're back online."
+            : "These cards are not saved on this phone. They come when you're back online."
+        }
+        action={binder.paused ? undefined : { label: 'Retry', onPress: binder.retry, loading: binder.loading }}
+      />
+    );
   } else if (binder.failed) {
     emptyContent = (
       <StateView
         title="Your binder didn't load."
-        message="Check your internet and try again."
+        message="Something went wrong. Try again."
         action={{ label: 'Retry', onPress: binder.retry, loading: binder.loading }}
       />
     );
@@ -74,7 +86,7 @@ export function BinderList({ binder, sizes, scrollY, header, noCards, ref }: Pro
       ListFooterComponent={
         binder.hasMore ? (
           <BinderFooter
-            offline={binder.offline}
+            paused={binder.paused}
             loading={binder.loading}
             failed={binder.moreFailed}
             onLoadMore={binder.showMore}
