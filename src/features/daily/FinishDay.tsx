@@ -1,10 +1,10 @@
+import { useNetInfo } from '@react-native-community/netinfo';
 import { useMutation } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
 import { useEffect, type ReactNode } from 'react';
 import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ApiError } from '@/api/errors';
 import { StateView } from '@/components/StateView';
 import { MARK } from '@/features/onboarding/frames';
 import { usePage } from '@/features/onboarding/Page';
@@ -23,7 +23,7 @@ export function FinishDay({ userId, day, onFinished, children }: Props) {
   const page = usePage();
   const insets = useSafeAreaInsets();
   // 'always': without internet it fails at once and says so, instead of waiting for a connection.
-  const { mutate: send, isError, error } = useMutation({ mutationFn: sendPending, networkMode: 'always' });
+  const { mutate: send, isError } = useMutation({ mutationFn: sendPending, networkMode: 'always' });
 
   useEffect(() => send(), []);
 
@@ -33,9 +33,10 @@ export function FinishDay({ userId, day, onFinished, children }: Props) {
     if (!isPending && isFocused) onFinished();
   }, [isPending, isFocused]);
 
-  const offline = error instanceof ApiError && error.code === 'network';
+  const offline = useNetInfo().isConnected === false;
 
   if (!isError) return children;
+  // From here useServerSync sends it again by itself. The button is for who does not want to wait.
 
   // It starts below the marks (see ChallengeTop), and scrolls when a large font makes it too high for the screen.
   const top = page.top + MARK.y * page.scale + MIN_TOUCH / 2 - insets.top;
@@ -47,7 +48,7 @@ export function FinishDay({ userId, day, onFinished, children }: Props) {
         message={
           offline
             ? 'They are sent when you are back online, and you get your new card. You will not have to sort again.'
-            : 'We could not finish your day yet. Try again. You will not have to sort again.'
+            : 'Sending them again… Your new card comes by itself. You will not have to sort again.'
         }
         action={{ label: 'Retry', onPress: () => send() }}
       />

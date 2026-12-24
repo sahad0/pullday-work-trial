@@ -4,6 +4,7 @@ import { FRESH_FOR } from '@/api/cacheTimes';
 import { api } from '@/api/client';
 import { queryKeys } from '@/api/queryKeys';
 import type { ServerDaily, ServerMe } from '@/api/types';
+import { loadUnrevealed } from '@/features/reveal/unrevealed';
 import { getToday, useToday } from '@/utils/today';
 
 import { readPending } from './pending';
@@ -18,9 +19,8 @@ export const dailyQuery = (today: string) =>
       return data;
     },
     initialData: () => loadDaily(today),
-    // The cards of a day never change. But a day made on the phone (it has no `next`), or an answer for
-    // an earlier day, is only used until the server answers.
-    staleTime: ({ state: { data } }) => (data?.next && data.day >= today ? FRESH_FOR.untilChanged : 0),
+    // The cards of a day never change. An answer for an earlier day is asked again.
+    staleTime: ({ state: { data } }) => (data && data.day >= today ? FRESH_FOR.untilChanged : 0),
   });
 
 export const useDaily = () => useQuery(dailyQuery(useToday()));
@@ -29,6 +29,6 @@ export const useDaily = () => useQuery(dailyQuery(useToday()));
 // See TodayContent for the same choice with all data.
 export function expectsHeroCards(me: ServerMe): boolean {
   const { userId, streak, lastCompletedDay } = me;
-  if (readPending(userId).length > 0) return false;
+  if (loadUnrevealed(userId) || readPending(userId).length > 0) return false;
   return lastCompletedDay === null || (streak > 0 && lastCompletedDay < getToday());
 }

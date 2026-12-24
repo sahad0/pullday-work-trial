@@ -30,7 +30,6 @@ const REFUSED = [
   'invalid_request',
   'request_id_reused',
   'day_in_future',
-  'day_too_old',
   'cards_mismatch',
   'not_issued',
   'deck_already_used',
@@ -76,8 +75,8 @@ async function sendOne(userId: string, item: PendingCompletion) {
     await showFinishedDay(userId, item.day, data);
   } catch (error) {
     if (!(error instanceof ApiError && REFUSED.includes(error.code))) throw error;
-    // After flying east this day has started here, but not in the old timezone. When the server has the new
-    // one, sendDays sends the same finish again.
+    // Midnight passed during the challenge, or a flight east made it a day later. If the server still had the
+    // old timezone, sendDays sends the same finish again.
     if (error.code === 'day_in_future' && (await sendTimezone())) return;
     if (getUser()?.userId !== userId) return; // The login ended while it was sending.
     // The phone's clock was ahead. The day of the cards came from the server, so that one is right.
@@ -120,8 +119,8 @@ async function showFinishedDay(userId: string, day: string, { reward, streak }: 
   const saved = loadDaily(day);
   if (saved?.day === day) saveDaily(finish(saved));
   queryClient.setQueriesData<ServerDaily>(thisDay, (daily) => daily && finish(daily));
-  // Asks again only for a day that has no real answer yet: cancelled above, or made on the phone. In the
-  // normal case nothing is old, so this sends nothing.
+  // Asks again only for a day that has no answer yet, because it was cancelled above. In the normal case
+  // nothing is old, so this sends nothing.
   queryClient.refetchQueries({ queryKey: queryKeys.allDaily, type: 'active', stale: true });
 
   const lastCompletedDay = laterDay(day, me.lastCompletedDay ?? day);

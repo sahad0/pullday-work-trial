@@ -19,8 +19,6 @@ export interface ServerMe extends Me {
 export interface ServerDaily extends DailyChallenge {
   cards: ServerCard[];
   reward: ServerCard | null;
-  // Tomorrow. Missing when the phone made this day itself, from the "next" of the day before.
-  next?: { day: string; cards: ServerCard[] };
   config: {
     cardsPerDay: number;
     rarities: Rarity[];

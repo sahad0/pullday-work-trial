@@ -13,11 +13,10 @@ type Props = {
   x: number; // the middle of the first one
   total: number;
   done: Rarity[]; // of the cards that are sorted
-  current?: boolean; // a line around the card that is on the screen
 };
 
 // One tiny card for each card of the day. A sorted one shows its rarity.
-export function Marks({ x, total, done, current = false }: Props) {
+export function Marks({ x, total, done }: Props) {
   const theme = useTheme();
 
   return (
@@ -30,7 +29,6 @@ export function Marks({ x, total, done, current = false }: Props) {
             style={[
               middleAt(x + index * MARK.step, MARK.y, MARK.size, MARK.size / CARD_RATIO),
               { borderRadius: 2.2, backgroundColor: theme.border, boxShadow: `0px ${EDGE}px 0px ${theme[skin ? skin.edge : 'borderEdge']}` },
-              current && index === done.length ? { borderWidth: 2.5, borderRadius: 3, borderColor: theme.primary } : null,
             ]}
           >
             {skin ? <CardBack width={MARK.size} variant={skin.back} /> : null}

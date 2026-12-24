@@ -16,6 +16,8 @@ const NO_RARITY = { face: 'border', edge: 'borderEdge' } as const;
 const WORD_SIZE: Record<Rarity, number> = { common: 80, holo: 132, rare: 132 };
 const ANSWER_SIZE: Record<Rarity, number> = { common: 60, holo: 94, rare: 94 };
 
+export const WORD_PLACE = { position: 'absolute', left: 0, right: 0, top: 100, height: 140 } as const;
+
 type Props = { isLast: boolean; result: Result | null; swipe: SwipeCardState };
 
 // The question, or the answer to the last card. While the card moves, the way it goes takes its place.
@@ -41,7 +43,7 @@ export function TopWord({ isLast, result, swipe }: Props) {
       accessibilityRole="header"
       testID={result ? 'swipe-result' : undefined}
       accessibilityLabel={result ? result.text : 'What rarity is this?'}
-      style={{ position: 'absolute', left: 0, right: 0, top: 100, height: 140 }}
+      style={WORD_PLACE}
     >
       <Animated.View importantForAccessibility="no-hide-descendants" style={restStyle}>
         {word}
@@ -62,7 +64,7 @@ function WayWord({ rarity, swipe: { x, y } }: { rarity: Rarity; swipe: SwipeCard
   );
 }
 
-function Big({ size, dot, children }: { size: number; dot?: typeof NO_RARITY | (typeof RARITIES)[Rarity]; children: string }) {
+export function Big({ size, dot, children }: { size: number; dot?: typeof NO_RARITY | (typeof RARITIES)[Rarity]; children: string }) {
   return (
     <Word size={size} dot={dot} style={{ transform: [{ translateX: 24 }, { translateY: 112 }] }}>
       {children}

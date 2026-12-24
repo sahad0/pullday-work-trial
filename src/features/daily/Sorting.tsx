@@ -12,7 +12,7 @@ import { TopWord } from './TopWord';
 import type { Result } from './useChallenge';
 import type { SwipeCardState } from './useSwipeCard';
 
-const KEYS_Y = 744; // the top of the three keys
+export const KEYS_Y = 744; // the top of the three keys
 
 type Props = {
   cards: ServerCard[];

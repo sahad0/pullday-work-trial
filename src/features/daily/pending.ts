@@ -8,8 +8,9 @@ import { useToday } from '@/utils/today';
 // later when midnight passed during the challenge.
 export type PendingCompletion = CompleteRequest & { deckDay: string };
 
-// A list, because two days can be finished offline. When a login expires it stays, and is sent after signing
-// in again. Only signing out removes it.
+// A list, but in normal use it has one day at most: the next challenge opens only after this one is sent and
+// its card is seen (see ChallengeScreen). When a login expires it stays, and is sent after signing in again.
+// Only signing out removes it.
 const keyFor = (userId: string) => userKey(userId, 'pending');
 
 export const readPending = (userId: string) => storage.getJson<PendingCompletion[]>(keyFor(userId)) ?? [];

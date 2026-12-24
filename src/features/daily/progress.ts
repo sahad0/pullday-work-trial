@@ -1,9 +1,9 @@
 import type { CompleteRequest } from '@/api/contract';
-import { laterDay } from '@/utils/day';
 import { storage, userKey } from '@/utils/storage';
 import { getToday } from '@/utils/today';
 
-import { addPending, readPending } from './pending';
+import { finishDay } from './cardsDay';
+import { addPending } from './pending';
 
 type Answer = CompleteRequest['answers'][number];
 
@@ -21,11 +21,7 @@ const read = (userId: string, day: string) => storage.getJson<Progress>(keyFor(u
 
 const newRequestId = (day: string) => `${day}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 
-export function countAnswers(userId: string, day: string): number {
-  // After midnight a day can be finished with the cards of the day before. Then its own cards are not sorted.
-  const finished = readPending(userId).find((item) => item.day === day);
-  return (finished ?? read(userId, day))?.answers.length ?? 0;
-}
+export const countAnswers = (userId: string, day: string) => read(userId, day)?.answers.length ?? 0;
 
 // The one guard against grading a card twice: only the next unanswered card can be saved.
 // Returns false when the answer was ignored. The last answer also puts the day in the list to send.
@@ -38,8 +34,7 @@ export function saveAnswer(userId: string, day: string, index: number, answer: A
   if (answers.length === total) {
     addPending(userId, {
       deckDay: day,
-      // The day of the last swipe counts. Never before the day of the cards, whatever the clock says.
-      day: laterDay(day, getToday()),
+      day: finishDay(day, getToday()),
       requestId,
       completedAt: new Date().toISOString(),
       answers,

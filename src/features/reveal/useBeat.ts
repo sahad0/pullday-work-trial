@@ -24,7 +24,7 @@ export function useBeat(userId: string, day: string) {
   const finish = (finished: Beat) => {
     const next = NEXT[finished];
     const saved = loadUnrevealed(userId);
-    // Another day can arrive during the celebration. Its card is not seen yet.
+    // Nothing is saved any more after the card is seen. And it never touches the card of another day.
     if (saved?.day === day) {
       if (next === 'revealed') clearUnrevealed(userId);
       // Half way through the turn is not seen yet.

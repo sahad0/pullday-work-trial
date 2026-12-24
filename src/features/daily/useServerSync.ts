@@ -9,12 +9,17 @@ import { useMe } from '@/features/auth/useMe';
 import { refreshBinder } from '@/features/collection/useBinder';
 import { useToday } from '@/utils/today';
 
+import { usePendingCount } from './pending';
+import { keepTrying } from './retryPending';
 import { loadDaily } from './savedDaily';
 import { sendPending } from './sendPending';
+import { usePhotosReady } from './usePhotosReady';
 
 // What the app does by itself while someone is signed in. Used once, in the layout of the tabs.
 export function useServerSync() {
   useSendSaved();
+  useRetryPending();
+  usePhotosReady();
   useNewDay();
   useTimezone();
   useChangedElsewhere();
@@ -38,6 +43,17 @@ function useSendSaved() {
       stopOnline();
     };
   }, []);
+}
+
+// The answer of the server can get lost while the phone stays online and the app stays open. So a finished
+// day is sent again until it is out of the saved list. A new finish starts with the short waits again.
+function useRetryPending() {
+  const { data: me } = useMe();
+  const count = usePendingCount(me?.userId ?? '');
+
+  useEffect(() => {
+    if (count > 0) return keepTrying(sendPending);
+  }, [count]);
 }
 
 // The streak can end at midnight. The cards follow by themselves, because their key has the day.
