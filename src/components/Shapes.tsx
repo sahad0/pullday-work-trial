@@ -6,11 +6,11 @@ import { useTheme, type ColorName } from '@/theme';
 
 type Props = { width: number; color?: ColorName };
 
-export function Blob({ width, height = width * 0.8, color = 'lavender' }: Props & { height?: number | '100%' }) {
+export function Blob({ width, color = 'lavender' }: Props) {
   const theme = useTheme();
 
   return (
-    <Svg width={width} height={height} viewBox="0 0 400 320" preserveAspectRatio="none">
+    <Svg width={width} height={width * 0.8} viewBox="0 0 400 320">
       <Path
         d="M14 200C-4 96 78 6 204 6s202 82 184 186-92 124-190 122S30 294 14 200z"
         fill={theme[color]}
@@ -32,17 +32,6 @@ export function Burst({ width, color = 'accent' }: Props) {
         strokeWidth={6}
         strokeLinejoin="round"
       />
-    </Svg>
-  );
-}
-
-// A hand-drawn line, for under a headline.
-export function Underline({ width, color = 'accent' }: Props) {
-  const theme = useTheme();
-
-  return (
-    <Svg width={width} height={width * 0.09} viewBox="0 0 200 18">
-      <Path d="M3 12C60 3 130 1 196 4c4 0 4 5 0 5-62-1-120 1-190 9-5 0-7-5-3-6z" fill={theme[color]} />
     </Svg>
   );
 }

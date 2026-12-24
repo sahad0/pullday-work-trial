@@ -35,8 +35,6 @@ function textStyle(
 export const typography = {
   numeral: textStyle(92, 99, 'extraBold', 1.1, 2),
   hero: textStyle(54, 64, 'extraBold', 1.15, -1.5),
-  question: textStyle(50, 53, 'extraBold', 1.05, -1.6),
-  display: textStyle(46, 56, 'extraBold', 1.15, -1.5),
   headline: textStyle(43, 52, 'extraBold', 1.15, -1),
   title: textStyle(32, 40, 'extraBold', 1.25, -0.75),
   subhead: textStyle(23.5, 31, 'extraBold', 1.25),
@@ -44,7 +42,6 @@ export const typography = {
   large: textStyle(18, 26, 'medium', 1.5),
   body: textStyle(16, 24, 'medium', 2),
   label: textStyle(14, 21, 'bold', 1.5),
-  caption: textStyle(12, 18, 'medium', 1.5),
 };
 
 export type TextVariant = keyof typeof typography;

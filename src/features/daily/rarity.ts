@@ -1,18 +1,11 @@
 import type { Rarity } from '@/api/contract';
 import type { IconName } from '@/components/Icon';
-import type { ColorName } from '@/theme';
 
-export type Grade = {
-  rarity: Rarity;
-  arrow: IconName;
-  button: ColorName;
-  pill: ColorName;
-  pillText: ColorName;
-};
+export type Grade = { rarity: Rarity; arrow: IconName };
 
-// The three ways to sort a card, in the order of the buttons.
+// The three ways to sort a card, in the order of the buttons. Their colours are in src/theme/rarity.ts.
 export const GRADES: Grade[] = [
-  { rarity: 'common', arrow: 'arrowLeft', button: 'surfaceMuted', pill: 'textPrimary', pillText: 'textOnPrimary' },
-  { rarity: 'holo', arrow: 'arrowUp', button: 'accent', pill: 'accent', pillText: 'onAccent' },
-  { rarity: 'rare', arrow: 'arrowRight', button: 'primarySoft', pill: 'primary', pillText: 'textOnPrimary' },
+  { rarity: 'common', arrow: 'arrowLeft' },
+  { rarity: 'holo', arrow: 'arrowUp' },
+  { rarity: 'rare', arrow: 'arrowRight' },
 ];
