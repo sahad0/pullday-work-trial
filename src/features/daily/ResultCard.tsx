@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
+import { useSafeAreaFrame } from 'react-native-safe-area-context';
 
 import type { Rarity } from '@/api/contract';
 import type { ServerCard } from '@/api/types';
@@ -29,7 +30,7 @@ export function ResultCards({ card, result }: { card: ServerCard; result: Result
 }
 
 function ResultCard({ card, guess }: { card: ServerCard; guess?: Rarity }) {
-  const { width: screen, height: screenHeight } = useWindowDimensions();
+  const { width: screen, height: screenHeight } = useSafeAreaFrame();
   const page = usePage();
   const still = useReducedMotion();
   const shown = useSharedValue(0);

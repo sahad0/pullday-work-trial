@@ -1,6 +1,6 @@
 import { useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { frameSizes } from '@/components/CardFrame';
@@ -113,7 +113,8 @@ export function CardView({
 // Where everything is. The name, the facts and the words get their room first, and the card takes what is left. So
 // the place of the card is known before anything is drawn, and it can fly there.
 function useLayout(name: string) {
-  const { width: screenWidth, height: screenHeight, fontScale } = useWindowDimensions();
+  const { width: screenWidth, height: screenHeight } = useSafeAreaFrame(); // not useWindowDimensions, see usePage
+  const { fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const unit = screenWidth / DESIGN_WIDTH;
 

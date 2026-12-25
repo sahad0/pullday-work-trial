@@ -1,5 +1,4 @@
 import { useEffect, useEffectEvent } from 'react';
-import { useWindowDimensions } from 'react-native';
 import { usePanGesture } from 'react-native-gesture-handler';
 import {
   cancelAnimation,
@@ -13,6 +12,7 @@ import {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
+import { useSafeAreaFrame } from 'react-native-safe-area-context';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import type { Rarity } from '@/api/contract';
@@ -38,7 +38,7 @@ type Options = {
 
 // Everything that moves the top card. It runs on the UI thread, so it stays smooth while React works.
 export function useSwipeCard({ cardIndex, total, nudge, onGraded }: Options) {
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useSafeAreaFrame();
   const reducedMotion = useReducedMotion();
 
   // The card on top. It can be ahead of `cardIndex`, because it does not wait for React.

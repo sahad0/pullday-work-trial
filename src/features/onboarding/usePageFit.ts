@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import type { LayoutChangeEvent } from 'react-native';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import {
   interpolate,
@@ -8,7 +8,7 @@ import {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MIN_TOUCH, spacing } from '@/theme';
 
@@ -22,7 +22,7 @@ const KEYBOARD_GAP = 16;
 
 // Where the page is on the screen, and how it makes room when the keyboard is open.
 export function usePageFit(at: SharedValue<number>) {
-  const window = useWindowDimensions();
+  const { height: screenHeight } = useSafeAreaFrame();
   const { scale, left, top, toPage } = usePage();
   const insets = useSafeAreaInsets();
   const keyboard = useReanimatedKeyboardAnimation();
@@ -34,7 +34,7 @@ export function usePageFit(at: SharedValue<number>) {
   const formStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -lift.value }] }));
 
   // The word stays above the form. It moves up first, and gets smaller when it reaches the top.
-  const formTop = useDerivedValue(() => withTiming(window.height - formBottom - formHeight, { duration: 200 }));
+  const formTop = useDerivedValue(() => withTiming(screenHeight - formBottom - formHeight, { duration: 200 }));
   const shrinkStyle = useAnimatedStyle(() => {
     const signingIn = interpolate(at.value, [FRAME.home, FRAME.signIn, FRAME.between], [0, 1, 0], 'clamp');
     const lowest = (formTop.value - lift.value - spacing.lg - top) / scale;
