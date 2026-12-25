@@ -35,7 +35,7 @@ From `backend/`:
 3. `npm run setup` creates the tables, loads the 1,993 cards from `../data/data.sql` and creates the test accounts. It is safe to run again.
 4. `npm run dev` starts the API on `http://localhost:8787`.
 
-`npm test` runs the tests against the hosted server. Set `API_URL` to test another one. `npm run test:cleanup` deletes the users they created. `npm run typecheck` checks the types.
+`npm test` runs the tests against the hosted server, not the local one. It needs `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `DATABASE_URL_SESSION` and `DECK_SECRET` of that project in `.env.local`. Set `API_URL` to test another one. `npm run test:cleanup` deletes the users they created. `npm run typecheck` checks the types.
 
 ## Images
 

@@ -239,6 +239,8 @@ The trial run showed that our challenge costs more than the starter's, and that 
 
 It replaces an earlier official run from that morning, on the build of commit `6471dbc`.
 
+The build that is handed in, `pullday-release-final6.apk`, came after this run. It differs by two small changes (entry D5), and neither is in a measured part.
+
 | | Starter | Ours |
 |---|---|---|
 | Collection: janky frames | 11.52% (9.78-13.47) | 3.2% (3.19-3.47) |
@@ -295,7 +297,7 @@ The whole app was tried again on the emulator described above (API 34, 2 cores, 
 | Reveal | The three previews |
 | Binder | Filters, search, sort, loading more after being offline, the placeholder for a broken photo, the card page |
 | Reminder | Works |
-| Developer menu | Works, also the 2-second hold on the logo |
+| Developer menu | Works, also the 2-second hold on the logo (changed later: D5) |
 | Slow network | Sign-in, Today, challenge, sending the finish, Binder, card page, developer menu. For the reveal see D3 |
 
 - **Log:** no crash, no "app not responding" and no JS error in the whole pass.
@@ -317,7 +319,7 @@ The whole app was tried again on the emulator described above (API 34, 2 cores, 
 - **Also checked:** screenshots of the other screens look the same as in a start that was right before the fix.
 - **State:** Fixed on the emulator. Not checked: other screen sizes, other Android versions, a real phone.
 
-### D2. After airplane mode on mobile data, requests hang until the app is restarted
+### D2. On the emulator, after airplane mode on mobile data, requests hang until the app is restarted
 
 - **What was seen:** airplane mode on and off again. Then every request waits the full 15 seconds, three times. The Binder says "You're offline", because React Native reports this as a general network error. In one run we waited almost 4 minutes, and only a restart of the app helped.
 
@@ -329,7 +331,8 @@ The whole app was tried again on the emulator described above (API 34, 2 cores, 
 
 - **Cause:** OkHttp, the network library under React Native, keeps using its old HTTP/2 connection. That connection belongs to the mobile network that is gone. Normally Android closes such connections when the address of the network is removed. The emulator's modem keeps the address. When we removed the address by hand, the app worked again in 3 of 3 tries, after about 0.2 s.
 - **Not our code:** the starter does the same.
-- **Real phone:** we expect that it does not happen there. Not tested.
+- **Real phone: it does not happen.** Pixel 7a, Android 17, Wi-Fi off, the same build: mobile internet was back about 4 s after airplane mode was switched off. A list that was not loaded yet came within 4 s (2 of 2), and a request cut by airplane mode had its answer within 9 s (1 of 1).
+- **If you test this on an emulator:** keep Wi-Fi on, or restart the app after airplane mode. With Wi-Fi on it comes back by itself.
 - **The fix we would try:** an OkHttp `pingInterval`, set with `OkHttpClientProvider.setOkHttpClientFactory` in a small config plugin. A dead connection should then be dropped within seconds. Not built and not tested.
 - **Why not now:** it is native code, and we could not test it on a real phone before the hand-in.
 - **State:** Open, known issue.
@@ -350,6 +353,21 @@ The whole app was tried again on the emulator described above (API 34, 2 cores, 
 - When a link opens the developer menu, an open reminder question stays on top of it.
 - React Native writes two messages to the log at the start: "Could not find generated setter" and "Race between StateWrapperImpl destruction and updateState". We saw no effect.
 - **State:** Accepted.
+
+### D5. Two changes after the pass: the hint plays once per phone, and Settings opens the developer menu
+
+- **Hint hand:** it was saved for the user, and signing out, "Reset today" and "Reset account" delete the user's files. So the hand and the card's nudge played again after each of them. Now it is a setting of the phone. Only changing the server clears it.
+- **Developer menu:** a row in Settings opens it, for accounts that end with `@pullday.test`. The hold on Today's logo is gone. The hold on the word "pullday" of sign-in stays, so a signed-out tester can still change the server. The link stays.
+- **Not in the measured numbers:** the hint ends about 2.8 s after the challenge opens, and the script starts counting frames after 3 s and two reads of the screen.
+- **Checked on the emulator, on `pullday-release-final6.apk`:** the row (a button, 48 dp high, not clipped at font scale 2.0) opens the menu; Close and Back return to Today with the sheet closed; holding Today's logo does nothing; the hold on sign-in and the link still work; a fresh install shows the hand once, and not after "Reset today" or with another account; a full challenge, the reveal, the Binder; 5 cold starts (the splash did not come back, the page had its full size).
+- **Checked on a Pixel 7a (Android 17, arm64), on the build before these two changes:** install, sign-in, Today, the Binder, and airplane mode (D2).
+- **Not checked:** that the row is hidden for an account outside `@pullday.test` (no such account exists), iOS.
+
+| Build that is handed in | |
+|---|---|
+| File | `pullday-release-final6.apk` |
+| Size | 66,616,706 bytes |
+| SHA-256 | `5dff95ea9b56cf1f040283e15facd3df6d60a4bc1bddee8409f6abd80c87471d` |
 
 ## Code review after release testing
 
@@ -412,7 +430,7 @@ The source files of the app were read again after release testing. No bug that a
 
 **Open**
 
-- **After airplane mode on mobile data, requests hang until a restart** (D2). Not fixed: it needs native code that we could not test on a real phone.
+- **On the emulator, after airplane mode on mobile data, requests hang until a restart** (D2). Not fixed: it is the emulator's modem, and a real phone (Pixel 7a) does not do it.
 - **Not measured:** a real phone, any arm64 device, and software rendering. The iOS font names were read from the files, but not run on iOS.
 - **Five minutes do not prove that there is no slow memory leak.**
 - **The test script was only tested on Windows** (P3).

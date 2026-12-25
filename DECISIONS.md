@@ -104,7 +104,7 @@ The starter's `contract.ts` is unchanged; additions are typed in `src/api/types.
 - A challenge finished offline with the clock a day ahead can count for the next day. Nothing is gained.
 - A faked time zone can bring tomorrow's card up to a day early, once.
 
-**Known issue, not fixed:** on the emulator without Wi-Fi, requests hang after airplane mode until the app is restarted (5 of 5). The starter does the same: the network library keeps a dead connection. We do not expect it on a real phone, but could not test one, nor the likely native fix (an OkHttp ping).
+**Known issue, emulator only:** with Wi-Fi off, requests hang after airplane mode until the app is restarted (5 of 5). The starter does the same: the emulator's modem leaves a dead connection open, and the network library keeps using it. A Pixel 7a recovers in seconds (3 of 3). On an emulator, keep Wi-Fi on.
 
 **Not done:**
 - No real phone (arm64) test, recording or APK hand-in yet.

@@ -10,7 +10,7 @@ This is a work-trial project, not a real product. The repo starts from the start
 | --- | --- |
 | Backend | Built, deployed and tested |
 | Card images | Small versions made and stored |
-| App | Built on the hosted server: login and introduction, Today, challenge, reveal, binder, card page and a hidden developer menu. Works offline |
+| App | Built on the hosted server: login and introduction, Today, challenge, reveal, binder, card page and a developer menu for testers. Works offline |
 
 ## What is where
 
@@ -68,8 +68,10 @@ cp .env.example .env.local   # then fill in the values, see backend/README.md
 npm install
 npm run setup                # tables, cards and test accounts
 npm run dev                  # http://localhost:8787
-npm test                     # runs the tests against the hosted server
+npm test                     # tests the hosted server, see below
 ```
+
+`npm test` does not test the local server. It needs `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `DATABASE_URL_SESSION` and `DECK_SECRET` of the hosted project in `backend/.env.local`.
 
 ## App
 
@@ -77,7 +79,7 @@ npm test                     # runs the tests against the hosted server
 
 - Node 22.13+ (22.x), 24.3+ (24.x) or 26+, as required by React Native 0.88
 - An Android phone (or emulator) with USB debugging on
-- Android Studio's SDK and a JDK 17 if you build locally
+- Android Studio's SDK (`ANDROID_HOME` set) and JDK 17. `JAVA_HOME` must point to the JDK 17 folder. In PowerShell: `$env:JAVA_HOME = "C:\path\to\jdk-17"`
 
 ### Run it
 
@@ -90,24 +92,35 @@ yarn install
 npx expo run:android     # builds and installs the development build, then starts Metro
 ```
 
-`yarn test` runs the app's unit tests with plain Node (22.18 or newer): the reminder, the day a finish counts for, the time until the next pull, sending a finished day again, the last 7 days of the streak, and how names, counts and prices are written. `yarn lint` checks the app's code with ESLint.
+The first build took about 4 minutes on our Windows PC with Gradle's downloads already there. The first build on a new computer takes longer. The app uses the hosted server, so no `.env` file is needed.
+
+`yarn test` runs the app's unit tests with plain Node (22.18 or newer): the reminder, the day a finish counts for, the time until the next pull, sending a finished day again, the last 7 days of the streak, and how names, counts and prices are written. `yarn lint` checks the app's code with ESLint, and `yarn typecheck` checks its types.
 
 After the first build, `yarn start` is enough. Build again when a native package was added, such as `expo-notifications`: an older build stops at the start.
 
-On Windows, a long folder path can break the native build (260-character limit). If it does, build with:
+On Windows, a long folder path can break the native build (260-character limit). Easiest: clone into a short folder, such as `C:\pf`. Or build with this, in PowerShell:
 
-```bash
-env 'ORG_GRADLE_PROJECT_expo.android.cmakeObjectPathMax=255' npx expo run:android
+```powershell
+${env:ORG_GRADLE_PROJECT_expo.android.cmakeObjectPathMax} = '255'
+npx expo run:android
 ```
 
 Sign in with one of the test accounts above.
 
+### Testing offline on an emulator
+
+Keep the emulator's Wi-Fi on when you switch airplane mode on and off. With Wi-Fi off, the emulator's modem leaves a dead connection open after airplane mode, and every request then waits until the app is restarted. The starter app does the same. A real phone (Pixel 7a, Android 17) is back in seconds with mobile data only. Details: [perf/TESTING.md](perf/TESTING.md), entry D2.
+
 ### Developer menu
 
-For testers: move the day by one, reset today or the account, change the server, block the JS thread for 2 seconds. No screen shows it, and it also works in the release APK.
+For testers: move the day by one, reset today or the account, change the server, block the JS thread for 2 seconds. It also works in the release APK. Three ways to open it:
 
+- **Signed in with a test account:** Settings, then "Developer menu". Other accounts do not see this row.
+- **Signed out:** hold the big word "pullday" on the sign-in screen for 2 seconds.
 - **With a computer:** `adb shell am start -a android.intent.action.VIEW -d "pullday-test://dev-menu" test.pullday.starter`, or `xcrun simctl openurl booted "pullday-test://dev-menu"` on an iOS simulator.
-- **On the phone:** hold the big word "pullday" on the sign-in screen, or the logo on Today, for 2 seconds.
+
+Good to know:
+
 - **Preview reveal:** Common, Rare and Holo each play that reveal with a sample card. Nothing is won or saved.
 - **Another server** must have an `https://` URL in the release APK. Only a development build accepts `http://`, such as a server on your own computer.
 
@@ -120,6 +133,8 @@ npx expo prebuild --platform android
 cd android && ./gradlew assembleRelease
 # APK: android/app/build/outputs/apk/release/app-release.apk
 ```
+
+On Windows PowerShell: `cd android; .\gradlew.bat assembleRelease`
 
 Or with EAS: `npx eas-cli build --profile preview --platform android`.
 

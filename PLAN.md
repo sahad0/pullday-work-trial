@@ -178,7 +178,7 @@ src/
 | 6 | Card details | Looks right and opens fast | [ ] |
 | 7 | Switch to the real server | Hooks call the hosted API and the local file is deleted (done); all five test accounts work on a device (not yet) | [ ] |
 | 7b | Offline and finishing a day | On a device: finish offline, kill the app at each point, airplane mode during the request, finish after midnight. Each counts once (not yet) | [ ] |
-| 8 | Developer menu | Move day, server URL, reset today, block JS for 2 s; opens with `pullday-test://dev-menu` or by holding the logo, also in the release build | [x] |
+| 8 | Developer menu | Move day, server URL, reset today, block JS for 2 s; opens from Settings, with `pullday-test://dev-menu` or by holding the word "pullday" on sign-in, also in the release build | [x] |
 | 9 | Reminder notification and Settings sheet | Scheduled, cancelled when today is done or on signing out, tap opens Today, permission refusal handled, still there after a restart of the phone | [x] |
 
 ## Review findings

@@ -19,7 +19,7 @@ Every requirement in the brief, where it is answered, and its state. Section num
 | A failed photo shows a placeholder | Section 1 | Done |
 | The day is the user's local day | Section 3 | Done |
 | Changing the phone's clock does not change the streak | Section 3 | Done online; offline gaps in section 10 |
-| The whole challenge works offline and counts once, for the day it was done | Section 3 | Done. Known issue: after airplane mode on mobile data, the emulator needs an app restart before it is sent (section 10) |
+| The whole challenge works offline and counts once, for the day it was done | Section 3 | Done. Known issue, emulator only: after airplane mode with Wi-Fi off, the app must be restarted before it is sent (section 10). A real phone does not need it |
 | Whether the reward shows offline is our call | Section 3: only after the server answers | Done |
 | Kill, background and phone call resume | Section 3 | Done, except a half-done challenge after midnight (section 10) |
 | A lost network answer still gives exactly one finish | Section 4 | Done |
@@ -30,9 +30,9 @@ Every requirement in the brief, where it is answered, and its state. Section num
 | Expo managed workflow with development builds | `android/` is generated, not committed | Done |
 | Android required, iOS in principle | Section 8 | Emulator only; real phone not done yet |
 | Clearly a test app | Named "Pullday (test)", TEST band on icon and splash | Done |
-| Developer menu: time ±1 day, server URL, reset today, block JS 2 s | Hidden; open with `pullday-test://dev-menu` or hold the logo 2 s | Done |
+| Developer menu: time ±1 day, server URL, reset today, block JS 2 s | Settings → Developer menu with a test account; hold "pullday" on sign-in 2 s; or the link `pullday-test://dev-menu` | Done |
 | Contract changes are listed | Section 9 | Done |
-| README: a fresh clone runs in under 10 minutes | | Not tried from a fresh clone yet |
+| README: a fresh clone runs in under 10 minutes | | Done on Windows: about 5 minutes, with JDK 17 set up and Gradle's downloads already there |
 | Performance script; before and after numbers; 5-minute memory run; cold start; raw output | `perf/run.mjs`, `perf/README.md`, `perf/RESULTS.md`, `perf/results/`; section 1 | Done on an emulator with 2 cores and 2,560 MB RAM (the emulator's minimum for API 34). Not on a real phone |
 | Release APK, and a recording on a real phone | | Not done yet |
 | One requirement change during the trial | | Not received yet |
