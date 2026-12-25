@@ -1,5 +1,4 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { ThemeProvider } from 'expo-router/react-navigation';
 import * as SplashScreen from 'expo-splash-screen';
@@ -11,7 +10,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { queryClient } from '@/api/queryClient';
 import { hasLanded, loadSavedSession, useSessionStatus } from '@/features/auth/session';
 import { DailyReminder } from '@/features/reminder/DailyReminder';
-import { fontFiles, radius } from '@/theme';
+import { radius } from '@/theme';
 import { navigationTheme } from '@/theme/navigation';
 
 SplashScreen.preventAutoHideAsync();
@@ -20,10 +19,8 @@ SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ duration: 0 });
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts(fontFiles);
   const status = useSessionStatus();
-  // If the fonts fail, the app still opens, with the system font.
-  const ready = (fontsLoaded || fontError !== null) && status !== 'loading';
+  const ready = status !== 'loading';
 
   useEffect(() => {
     loadSavedSession();

@@ -1,23 +1,15 @@
-// Imported one by one: the package index would bundle all 18 font files.
-import { Poppins_500Medium } from '@expo-google-fonts/poppins/500Medium';
-import { Poppins_700Bold } from '@expo-google-fonts/poppins/700Bold';
-import { Poppins_800ExtraBold } from '@expo-google-fonts/poppins/800ExtraBold';
+import { Platform } from 'react-native';
 
 import { scale } from '@/utils/scale';
 
-export const fontFiles = {
-  Poppins_500Medium,
-  Poppins_700Bold,
-  Poppins_800ExtraBold,
-};
-
 export type FontWeight = 'medium' | 'bold' | 'extraBold';
 
-export const fontFamily: Record<FontWeight, keyof typeof fontFiles> = {
-  medium: 'Poppins_500Medium',
-  bold: 'Poppins_700Bold',
-  extraBold: 'Poppins_800ExtraBold',
-};
+// The fonts are built into the app (expo-font in app.json). Android names a font after its file, iOS uses the
+// PostScript name inside the file. iOS is not tested.
+export const fontFamily: Record<FontWeight, string> = Platform.select({
+  ios: { medium: 'Poppins-Medium', bold: 'Poppins-Bold', extraBold: 'Poppins-ExtraBold' },
+  default: { medium: 'Poppins_500Medium', bold: 'Poppins_700Bold', extraBold: 'Poppins_800ExtraBold' },
+});
 
 // maxScale is how far the phone's font size setting can enlarge the text. Big text is easy to
 // read already, so it grows little. Body is what people read, so it can double.
