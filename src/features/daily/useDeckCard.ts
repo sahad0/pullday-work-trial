@@ -26,7 +26,8 @@ export function useDeckCard(position: number, { index, x, y, angle, shown }: Swi
   );
 
   return useAnimatedStyle(() => {
-    if (position < index.value) return { opacity: 0 }; // Graded. React takes it away later.
+    // Graded, and React takes it away later. Or further down in the pile, where it cannot be seen.
+    if (position < index.value || position > index.value + 1) return { opacity: 0 };
     if (position === index.value) {
       return {
         opacity: shown.value,
@@ -37,7 +38,7 @@ export function useDeckCard(position: number, { index, x, y, angle, shown }: Swi
     const settled = reducedMotion ? 0 : Math.min(1, Math.hypot(x.value, y.value) / (width * SETTLED_AT));
     const behind = out.value * (1 - settled);
     return {
-      opacity: position === index.value + 1 ? 1 : 0,
+      opacity: 1,
       transform: [
         { translateX: BEHIND.x * behind },
         { translateY: BEHIND.y * behind },

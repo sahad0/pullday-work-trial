@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
 import { LINE } from '@/components/CardBack';
@@ -32,11 +32,14 @@ export function GradeKey({ grade: { rarity, arrow }, x: left, disabled, result, 
   };
 
   const fadeStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
-  const faceStyle = useAnimatedStyle(() => {
+  // On its own, so a swipe only moves the keys whose number changes, and not all three in every frame.
+  const lifted = useDerivedValue(() => {
     const most = strongest(x.value, y.value);
-    const lifted = Math.max(strengthOf(rarity, x.value, y.value), isAnswer ? 1 - most : 0);
-    return { transform: [{ translateY: KEY.push * pressed.value - KEY.lift * lifted }] };
+    return Math.max(strengthOf(rarity, x.value, y.value), isAnswer ? 1 - most : 0);
   });
+  const faceStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: KEY.push * pressed.value - KEY.lift * lifted.value }],
+  }));
 
   return (
     <Pressable
