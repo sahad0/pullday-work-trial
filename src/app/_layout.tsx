@@ -15,7 +15,8 @@ import { fontFiles, radius } from '@/theme';
 import { navigationTheme } from '@/theme/navigation';
 
 SplashScreen.preventAutoHideAsync();
-// No fade on Android: while it faded, the logo lay over the first screen, which was already moving in.
+// Android 11 and older: no fade, because the logo lay over the first screen, which was already moving in.
+// On newer Android the system removes the splash (plugins/with-system-splash-exit.js).
 SplashScreen.setOptions({ duration: 0 });
 
 export default function RootLayout() {

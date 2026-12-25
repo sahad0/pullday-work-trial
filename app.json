@@ -23,6 +23,7 @@
     },
     "plugins": [
       "expo-router",
+      "./plugins/with-system-splash-exit",
       [
         "expo-splash-screen",
         {
