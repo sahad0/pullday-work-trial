@@ -47,8 +47,9 @@ export async function measure({ device, app, save }, name, script) {
 
   const [, from, to] = marks.match(/^path ([\d.]+) ([\d.]+)$/m).map(Number);
   const summary = parseGfxSummary(summaryText);
+  const computerTotal = computerAfter.total - computerBefore.total; // 0 where Node cannot read the processor times
   const result = {
-    computerBusyPercent: Math.round(100 - (100 * (computerAfter.idle - computerBefore.idle)) / (computerAfter.total - computerBefore.total)),
+    computerBusyPercent: computerTotal > 0 ? Math.round(100 - (100 * (computerAfter.idle - computerBefore.idle)) / computerTotal) : null,
     seconds: Number((to - from).toFixed(2)),
     gfx: summary,
     rows: frameRowStats(frames, summary.frames),

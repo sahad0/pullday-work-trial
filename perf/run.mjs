@@ -1,7 +1,8 @@
 // Measures one build on one device. See README.md in this folder.
 //   node perf/run.mjs --apk <file> --build starter|ours --device emulator-5556
 //        [--only coldstart,fling,challenge,reveal,probes,sustained] [--minutes 5] [--repeats 5]
-//        [--label <name of the device folder>] [--trial "<why these are not final numbers>"]
+//        [--label <name of the device folder>] [--trial "<why these are not final numbers>"] [--stop-when-slow]
+// Exit code: 0 all paths done, 1 a path or the setup failed, 2 stopped by --stop-when-slow.
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -9,9 +10,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { ADB, connect, run as adb, sleep } from './lib/adb.mjs';
+import { ADB, connect, EMULATOR, run as adb, sleep } from './lib/adb.mjs';
 import { createApp } from './lib/app.mjs';
 import * as config from './lib/config.mjs';
+import { describe, fastestControl, isSlow, slowControls, slowPaths, WHAT_TO_DO } from './lib/control.mjs';
 import * as paths from './lib/paths.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -24,6 +26,7 @@ const { values: options } = parseArgs({
     minutes: { type: 'string', default: String(config.SUSTAINED_MINUTES) },
     repeats: { type: 'string', default: String(config.REPEATS) },
     label: { type: 'string' }, trial: { type: 'string' }, password: { type: 'string' },
+    'stop-when-slow': { type: 'boolean', default: false },
   },
 });
 
@@ -45,7 +48,7 @@ if (unknown.length) stopWith(`Unknown path: ${unknown.join(', ')}. Choose from $
 const log = (message) => console.log(`${new Date().toTimeString().slice(0, 8)} [${build}] ${message}`);
 
 async function chooseDevice() {
-  const { out } = await adb(['devices']);
+  const { out } = await adb(['devices']).catch((error) => stopWith(error.message));
   const ready = [...out.matchAll(/^(\S+)\tdevice$/gm)].map(([, serial]) => serial);
   if (options.device) {
     if (!ready.includes(options.device)) stopWith(`${options.device} is not ready. Ready: ${ready.join(', ') || 'none'}`);
@@ -55,11 +58,11 @@ async function chooseDevice() {
   return ready[0];
 }
 
-// The emulator lies next to adb in the SDK. The phone itself does not know its version.
+// The phone itself does not know the version of its emulator, so ask the program in the SDK.
 function emulatorVersion() {
-  const file = path.join(path.dirname(ADB), '..', 'emulator', process.platform === 'win32' ? 'emulator.exe' : 'emulator');
+  if (!EMULATOR) return null;
   return new Promise((resolve) => {
-    execFile(file, ['-version'], { timeout: 20_000, windowsHide: true }, (error, out) => resolve(out?.match(/version ([\d.]+)/)?.[1] ?? null));
+    execFile(EMULATOR, ['-version'], { timeout: 20_000, windowsHide: true }, (error, out) => resolve(out?.match(/version ([\d.]+)/)?.[1] ?? null));
   });
 }
 
@@ -152,15 +155,48 @@ if (options.trial) summary.trial = options.trial;
 const ctx = { device, app, log, save, screen, repeats, minutes };
 let failed = false;
 summary.control ??= [];
+
+// The other build under the same label ran on the same device, so its controls count too. The report does the same.
+const otherFile = path.join(HERE, 'results', label, build === 'ours' ? 'starter' : 'ours', 'summary.json');
+const otherControls = existsSync(otherFile) ? JSON.parse(readFileSync(otherFile, 'utf8')).control ?? [] : [];
+const { slower } = config.CONTROL;
+const fastest = () => fastestControl([...summary.control, ...otherControls]);
+let lastControl = null; // its p90, or null when it could not be measured
+let stopped = false;
+
 async function checkSpeed(when) {
-  const now = await paths.control(ctx, when);
-  summary.control = [...summary.control.filter((one) => one.when !== when), now];
-  const fastest = Math.min(...summary.control.map((one) => one.p90));
-  if (now.p90 > fastest * config.CONTROL.slower) log('! THE DEVICE IS MUCH SLOWER THAN BEFORE. Restart it (cold boot) and measure again.');
+  summary.control = summary.control.filter((one) => one.when !== when);
+  lastControl = null;
+  let now;
+  try {
+    now = await paths.control(ctx, when);
+  } catch (error) {
+    log(`! control: ${error.message}`);
+    return;
+  }
+  const isFirst = fastest() === null;
+  summary.control.push(now);
+  lastControl = now.p90;
+  if (when === 'start' && isFirst) log('This is the first control under this label, so there is nothing to compare it with yet.');
+  if (isSlow(now.p90, fastest(), slower)) {
+    log(`! THE DEVICE IS MUCH SLOWER THAN BEFORE: control ${describe(now)}, the fastest was ${fastest()} ms. ${WHAT_TO_DO}`);
+    stopped = options['stop-when-slow'];
+  }
   if (when === 'start' && now.uptime > config.CONTROL.freshMinutes) log('! The device has been running for a while. For numbers to keep, do a cold boot first.');
 }
-await checkSpeed('start').catch((error) => log(`! control: ${error.message}`));
-for (const name of ORDER.filter((one) => chosen.includes(one))) {
+
+function saveSummary() {
+  const limit = fastest() === null ? null : fastest() * slower;
+  summary.slowed = { fastestControl: fastest(), limit, controls: slowControls(summary, fastest(), slower).map(describe), paths: slowPaths(summary, fastest(), slower) };
+  save('summary.json', JSON.stringify(summary, null, 2));
+}
+
+await checkSpeed('start');
+saveSummary();
+const todo = ORDER.filter((one) => chosen.includes(one));
+while (todo.length && !stopped) {
+  const name = todo.shift();
+  const controlBefore = lastControl;
   log(`---- ${name} ----`);
   try {
     summary.paths[name] = { date: new Date().toISOString(), ...(await paths[name](ctx)) };
@@ -170,15 +206,26 @@ for (const name of ORDER.filter((one) => chosen.includes(one))) {
     log(`! ${name} stopped: ${error.message}`);
     save(`${name}.failed.png`, (await app.screenshot()).data);
   }
-  await checkSpeed(`after-${name}`).catch((error) => log(`! control: ${error.message}`));
-  save('summary.json', JSON.stringify(summary, null, 2)); // After each path, so a stopped run loses little.
+  await checkSpeed(`after-${name}`);
+  summary.paths[name].control = { before: controlBefore, after: lastControl };
+  saveSummary(); // After each path, so a stopped run loses little.
 }
 
 const crashes = await device.read('logcat -d -s AndroidRuntime:E ReactNativeJS:E libc:F DEBUG:F');
 save(options.only ? `logcat.${chosen.join('-')}.txt` : 'logcat.txt', crashes);
 summary.crashLines = crashes.split('\n').filter((line) => /FATAL|Fatal signal|ReactNativeJS/.test(line) && line.includes(' ')).length;
-save('summary.json', JSON.stringify(summary, null, 2));
+saveSummary();
 await device.shell(`rm -rf ${config.ON_DEVICE}; svc power stayon false`);
 await sleep(200);
-log(`done. ${summary.crashLines ? `${summary.crashLines} error lines, see logcat` : 'No crash and no JS error in the log.'} Next: node perf/report.mjs${label.startsWith('official-') ? '' : ` --label ${label}`}`);
-process.exitCode = failed ? 1 : 0;
+log(`${stopped ? 'stopped early' : 'done'}. ${summary.crashLines ? `${summary.crashLines} error lines, see logcat` : 'No crash and no JS error in the log.'} Next: node perf/report.mjs${label.startsWith('official-') ? '' : ` --label ${label}`}`);
+
+const { slowed } = summary;
+if (slowed.controls.length || slowed.paths.length) {
+  const again = ORDER.filter((name) => slowed.paths.includes(name) || todo.includes(name));
+  log('! THE DEVICE HAD SLOWED DOWN.');
+  if (slowed.controls.length) log(`! Android's own Settings, frame time p90: ${slowed.controls.join(', ')}. The fastest was ${slowed.fastestControl} ms, the limit is ${slowed.limit} ms.`);
+  if (slowed.paths.length) log(`! Do not use these results, the report marks them: ${slowed.paths.join(', ')}.`);
+  if (todo.length) log(`! Not measured, because of --stop-when-slow: ${todo.join(', ')}.`);
+  log(`! ${WHAT_TO_DO}${again.length && again.length < ORDER.length ? ` To repeat only what is needed, add: --only ${again.join(',')} --label ${label}` : ''}`);
+}
+process.exitCode = stopped ? 2 : failed ? 1 : 0;

@@ -2,7 +2,7 @@
 import { sleep } from './adb.mjs';
 import { marked, pause, swipe } from './app.mjs';
 import {
-  ACTIVITY, AFTER_HOME, AFTER_START, BETWEEN_STARTS, COLD_STARTS, CONTROL, DOUBLE, FLICK, FLING, MEMORY_EVERY, ON_DEVICE,
+  ACTIVITY, AFTER_HOME, BETWEEN_STARTS, COLD_STARTS, CONTROL, DOUBLE, FLICK, FLING, MEMORY_EVERY, ON_DEVICE,
   NORMAL, PACKAGE, PROBE_TRIES, REVEAL, REVEAL_REPEATS, SWIPE, SWIPE_ORDER, VISIBLE_STARTS, WARM_UPS,
 } from './config.mjs';
 import { measure } from './measure.mjs';
@@ -21,7 +21,7 @@ async function repeat(ctx, name, once, total = ctx.repeats) {
         const result = await once(label, run < 1);
         if (run >= 1) runs.push(result);
         const { gfx, seconds, cpuMs } = result;
-        ctx.log(`${name} ${run < 1 ? 'warm-up' : `${run}/${total}`} ... ${gfx.jankyPercent}% janky, ${gfx.frames} frames in ${seconds} s, 90% of them under ${gfx.p90} ms, JS thread ${cpuMs.js} ms, computer ${result.computerBusyPercent}% busy${run < 1 ? ' (thrown away)' : ''}`);
+        ctx.log(`${name} ${run < 1 ? 'warm-up' : `${run}/${total}`} ... ${gfx.jankyPercent}% janky, ${gfx.frames} frames in ${seconds} s, 90% of them under ${gfx.p90} ms, JS thread ${cpuMs.js} ms, computer ${result.computerBusyPercent ?? '?'}% busy${run < 1 ? ' (thrown away)' : ''}`);
         break;
       } catch (error) {
         failures.push({ run: label, attempt, error: error.message });
@@ -29,7 +29,8 @@ async function repeat(ctx, name, once, total = ctx.repeats) {
       }
     }
   }
-  if (runs.length) ctx.log(`${name}: median ${percent(runs.map((run) => run.gfx.jankyPercent))}`);
+  if (!runs.length) throw new Error(`No run of ${name} worked. The last error: ${failures.at(-1).error}`);
+  ctx.log(`${name}: median ${percent(runs.map((run) => run.gfx.jankyPercent))}`);
   return { runs, failures };
 }
 

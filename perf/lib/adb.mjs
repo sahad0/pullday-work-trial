@@ -1,19 +1,33 @@
 // Talks to one device through adb. Every call names the device, so other devices are never touched.
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
+import { homedir } from 'node:os';
 import path from 'node:path';
 
-const EXE = process.platform === 'win32' ? 'adb.exe' : 'adb';
+const { env, platform } = process;
+const program = (name) => (platform === 'win32' ? `${name}.exe` : name);
 
-function findAdb() {
-  for (const sdk of [process.env.ANDROID_HOME, process.env.ANDROID_SDK_ROOT]) {
-    const file = sdk && path.join(sdk, 'platform-tools', EXE);
-    if (file && existsSync(file)) return file;
-  }
-  return EXE; // from PATH
-}
+// Where Android Studio puts the SDK when nobody chooses another folder.
+const USUAL_SDK = {
+  win32: path.join(env.LOCALAPPDATA ?? path.join(homedir(), 'AppData', 'Local'), 'Android', 'Sdk'),
+  darwin: path.join(homedir(), 'Library', 'Android', 'sdk'),
+}[platform] ?? path.join(homedir(), 'Android', 'Sdk');
 
-export const ADB = findAdb();
+const NAMED_SDKS = [env.ANDROID_HOME, env.ANDROID_SDK_ROOT].filter(Boolean);
+const firstThatExists = (files) => files.find((file) => existsSync(file));
+
+// ANDROID_HOME or ANDROID_SDK_ROOT, then PATH, then the usual folder.
+export const ADB = firstThatExists([
+  ...NAMED_SDKS.map((sdk) => path.join(sdk, 'platform-tools', program('adb'))),
+  ...(env.PATH ?? '').split(path.delimiter).filter(Boolean).map((folder) => path.join(folder, program('adb'))),
+  path.join(USUAL_SDK, 'platform-tools', program('adb')),
+]) ?? program('adb');
+
+// Next to adb in the SDK. An adb from Homebrew or a Linux package is not in the SDK, so the SDK folders are tried too.
+export const EMULATOR = firstThatExists([
+  ...(existsSync(ADB) ? [path.join(path.dirname(realpathSync(ADB)), '..')] : []), ...NAMED_SDKS, USUAL_SDK,
+].map((sdk) => path.join(sdk, 'emulator', program('emulator'))));
+
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Arguments go in as a list, never through a shell of the computer, so this is the same on every system.
@@ -30,14 +44,14 @@ export function run(args, { timeout = 60_000, binary = false } = {}) {
     child.stderr.on('data', (data) => err.push(data));
     child.on('error', (error) => {
       clearTimeout(timer);
-      reject(error.code === 'ENOENT' ? new Error('adb not found. Set ANDROID_HOME, or put platform-tools on PATH.') : error);
+      reject(error.code === 'ENOENT' ? new Error(`adb not found. Set ANDROID_HOME to the folder of the Android SDK, or put its platform-tools on PATH. Also looked in ${USUAL_SDK}.`) : error);
     });
     child.on('close', (code) => {
       clearTimeout(timer);
       const stdout = Buffer.concat(out);
       resolve({
         code,
-        out: binary ? stdout : stdout.toString('utf8').replace(/\r\n/g, '\n'),
+        out: binary ? stdout : stdout.toString('utf8').replace(/\r+\n/g, '\n'),
         err: Buffer.concat(err).toString('utf8').trim(),
       });
     });
