@@ -1,5 +1,11 @@
 import { useWindowDimensions } from 'react-native';
-import { useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import {
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { EASE_OUT } from '@/theme';
 
@@ -21,7 +27,8 @@ export function useDeckCard(position: number, { index, x, y, angle, shown }: Swi
   useAnimatedReaction(
     () => position <= index.value + 1,
     (visible, before) => {
-      if (visible && !before) out.value = withTiming(1, { duration: COME_OUT_MS, easing: EASE_OUT });
+      if (visible && !before)
+        out.value = withTiming(1, { duration: COME_OUT_MS, easing: EASE_OUT });
     },
   );
 
@@ -31,11 +38,18 @@ export function useDeckCard(position: number, { index, x, y, angle, shown }: Swi
     if (position === index.value) {
       return {
         opacity: shown.value,
-        transform: [{ translateX: x.value }, { translateY: y.value }, { rotate: `${angle.value}deg` }, { scale: 1 }],
+        transform: [
+          { translateX: x.value },
+          { translateY: y.value },
+          { rotate: `${angle.value}deg` },
+          { scale: 1 },
+        ],
       };
     }
     // With reduced motion nothing slides: the card is in its place as soon as it is on top.
-    const settled = reducedMotion ? 0 : Math.min(1, Math.hypot(x.value, y.value) / (width * SETTLED_AT));
+    const settled = reducedMotion
+      ? 0
+      : Math.min(1, Math.hypot(x.value, y.value) / (width * SETTLED_AT));
     const behind = out.value * (1 - settled);
     return {
       opacity: 1,

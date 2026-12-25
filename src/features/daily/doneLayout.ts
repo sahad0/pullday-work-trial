@@ -64,7 +64,11 @@ export function nextPullLines(layout: DoneLayout, hours: number): Line[] {
 }
 
 // "next pull" and one giant word.
-function wordLines({ screenWidth, base, room, corner }: DoneLayout, intro: string, giant: string): Line[] {
+function wordLines(
+  { screenWidth, base, room, corner }: DoneLayout,
+  intro: string,
+  giant: string,
+): Line[] {
   const widest = ((screenWidth - TEXT_MARGIN * 2) * 0.84) / giantWidth(giant);
   const fit = Math.min(1, room / scale(134));
   const y = base - scale(6) * fit;
@@ -76,7 +80,12 @@ function wordLines({ screenWidth, base, room, corner }: DoneLayout, intro: strin
 }
 
 // A giant number between two lines: "next pull in", "8", "hours".
-export function numberLines({ short, base, room, corner }: DoneLayout, intro: string, giant: string, unit: string): Line[] {
+export function numberLines(
+  { short, base, room, corner }: DoneLayout,
+  intro: string,
+  giant: string,
+  unit: string,
+): Line[] {
   if (short) {
     const fit = Math.min(1, room / scale(76));
     const beside = (corner.left - TEXT_MARGIN) / (giantWidth(giant) + WORD_GAP + giantWidth(unit)); // for a long number
@@ -96,7 +105,12 @@ export function numberLines({ short, base, room, corner }: DoneLayout, intro: st
   const beside = corner.left - TEXT_MARGIN - scale(34);
   const size = Math.min(scale(226) * fit, beside / giantWidth(giant));
   return [
-    line(intro, scale(29) * Math.max(fit, 0.8), numberY - size * 0.7 - scale(27) * fit, 'textOnPrimary'),
+    line(
+      intro,
+      scale(29) * Math.max(fit, 0.8),
+      numberY - size * 0.7 - scale(27) * fit,
+      'textOnPrimary',
+    ),
     line(giant, size, numberY - size * 0.1 * SLOPE, 'accent', TEXT_MARGIN + size * 0.1),
     line(unit, unitSize, base, 'textOnPrimary'),
   ];

@@ -8,6 +8,9 @@ import { nextPull } from './nextPull';
 // is opened.
 export function useNextPull(day: string): number {
   const look = useCallback(() => nextPull(getNow(), day, getTimeZone()), [day]);
-  const subscribe = useCallback((onChange: () => void) => watchClock(onChange, () => look().changesIn), [look]);
+  const subscribe = useCallback(
+    (onChange: () => void) => watchClock(onChange, () => look().changesIn),
+    [look],
+  );
   return useSyncExternalStore(subscribe, () => look().hours);
 }

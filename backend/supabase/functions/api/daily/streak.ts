@@ -37,5 +37,7 @@ function continues(prev: FinishedDay, cur: FinishedDay) {
   const nextDay = addDays(prev.day, 1);
   if (cur.day === nextDay) return true;
   // Flying east can skip a calendar day. It was still the next day in the place they left.
-  return cur.day === addDays(prev.day, 2) && dayInTimezone(cur.received_at, prev.timezone) === nextDay;
+  return (
+    cur.day === addDays(prev.day, 2) && dayInTimezone(cur.received_at, prev.timezone) === nextDay
+  );
 }

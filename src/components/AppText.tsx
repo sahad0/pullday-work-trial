@@ -25,7 +25,13 @@ export function AppText({
   ...rest
 }: AppTextProps) {
   const theme = useTheme();
-  const { fontSize, lineHeight, letterSpacing, maxScale, weight: defaultWeight } = typography[variant];
+  const {
+    fontSize,
+    lineHeight,
+    letterSpacing,
+    maxScale,
+    weight: defaultWeight,
+  } = typography[variant];
 
   return (
     <Text

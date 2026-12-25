@@ -15,7 +15,13 @@ export const SLOPE = Math.tan((-POSTER_TILT * Math.PI) / 180);
 // One giant word. x, y is its left end, on the line it stands on.
 export type Line = { text: string; size: number; x: number; y: number; color: ColorName };
 
-export const line = (text: string, size: number, y: number, color: ColorName, x = TEXT_MARGIN): Line => ({
+export const line = (
+  text: string,
+  size: number,
+  y: number,
+  color: ColorName,
+  x = TEXT_MARGIN,
+): Line => ({
   text,
   size: Math.max(SMALLEST_SIZE, size),
   x: x - size * 0.03, // The letters of a giant word start a little inside.

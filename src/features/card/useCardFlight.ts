@@ -119,10 +119,14 @@ export function useCardFlight({ from, to, rotation, leave }: Options) {
   // The light on the card.
   const lightStyle = useAnimatedStyle(() => ({ opacity: progress.value }));
   // The words come last and go first, so the card does not fly over them.
-  const wordsStyle = useAnimatedStyle(() => ({ opacity: interpolate(progress.value, [0.5, 1], [0, 1], 'clamp') }));
+  const wordsStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(progress.value, [0.5, 1], [0, 1], 'clamp'),
+  }));
 
   // The name rises through the place of the facts, so they come after it.
-  const factsStyle = useAnimatedStyle(() => ({ opacity: interpolate(progress.value, [0.85, 1], [0, 1], 'clamp') }));
+  const factsStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(progress.value, [0.85, 1], [0, 1], 'clamp'),
+  }));
 
   return {
     progress,

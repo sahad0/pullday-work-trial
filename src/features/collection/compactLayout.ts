@@ -12,7 +12,8 @@ export const SEARCH_INSET = spacing.sm;
 
 // The largest font size at which the words fit beside the buttons.
 export function compactSize(screenWidth: number) {
-  const room = screenWidth - (GRID_SIDE + HEADER_SIDE) * 2 - MIN_TOUCH * BUTTONS - SEARCH_INSET + GAP;
+  const room =
+    screenWidth - (GRID_SIDE + HEADER_SIDE) * 2 - MIN_TOUCH * BUTTONS - SEARCH_INSET + GAP;
   // "all" is narrower than a finger, so it gets the smallest touch size and the other two share the rest.
   return fitLine('owned' + 'missing', LARGEST, (room - MIN_TOUCH - GAP * 4) * 0.96);
 }

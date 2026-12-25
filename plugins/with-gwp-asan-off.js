@@ -6,6 +6,7 @@ const { AndroidConfig, withAndroidManifest } = require('expo/config-plugins');
 // Remove this when it is fixed: https://github.com/software-mansion/react-native-reanimated/issues/10960
 module.exports = (config) =>
   withAndroidManifest(config, (mod) => {
-    AndroidConfig.Manifest.getMainApplicationOrThrow(mod.modResults).$['android:gwpAsanMode'] = 'never';
+    AndroidConfig.Manifest.getMainApplicationOrThrow(mod.modResults).$['android:gwpAsanMode'] =
+      'never';
     return mod;
   });

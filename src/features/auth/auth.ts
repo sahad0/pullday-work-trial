@@ -18,7 +18,8 @@ function bearer(token: string) {
 
 export async function signIn({ email, password }: Credentials) {
   // Without a timezone the server keeps the one it already has.
-  const login = (timezone?: string) => api.post<Session>('/auth/login', { email, password, timezone });
+  const login = (timezone?: string) =>
+    api.post<Session>('/auth/login', { email, password, timezone });
   const { data: session } = await login(getTimeZone()).catch((error) => {
     if (isUnknownTimezone(error)) return login();
     throw error;

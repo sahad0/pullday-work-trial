@@ -34,19 +34,36 @@ export default function DevMenuScreen() {
           <AppText variant="subhead" accessibilityRole="header" style={{ flex: 1 }}>
             Developer menu
           </AppText>
-          <IconButton testID="dev-menu-close" icon="close" accessibilityLabel="Close" onPress={close} />
+          <IconButton
+            testID="dev-menu-close"
+            icon="close"
+            accessibilityLabel="Close"
+            onPress={close}
+          />
         </View>
         <ScrollView
           testID="dev-menu"
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ gap: spacing.lg, paddingHorizontal: spacing.xl, paddingBottom: spacing.xl }}
+          contentContainerStyle={{
+            gap: spacing.lg,
+            paddingHorizontal: spacing.xl,
+            paddingBottom: spacing.xl,
+          }}
         >
           <StatusSection user={user} serverUrl={server.current} />
           <DaySections action={action} signedIn={user !== undefined} />
           <RevealSection preview={preview} signedIn={user !== undefined} />
           <ServerSection server={server} disabled={action.isPending} />
-          <Section title="Performance" note="Closes the menu. The block starts one second after the press and lasts two seconds. Animations should keep moving, buttons should wait.">
-            <Button testID="dev-block-js" variant="secondary" label="Block JS for 2 seconds" onPress={blockJs} />
+          <Section
+            title="Performance"
+            note="Closes the menu. The block starts one second after the press and lasts two seconds. Animations should keep moving, buttons should wait."
+          >
+            <Button
+              testID="dev-block-js"
+              variant="secondary"
+              label="Block JS for 2 seconds"
+              onPress={blockJs}
+            />
           </Section>
         </ScrollView>
       </Screen>

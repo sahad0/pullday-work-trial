@@ -20,7 +20,10 @@ export function handleError(err: Error, c: Context) {
 
   // Postgres class 22: a value it cannot read, such as a zero byte in a search text.
   if (err instanceof postgres.PostgresError && err.code.startsWith('22')) {
-    return c.json({ error: { code: 'invalid_request', message: 'A value could not be read.' } }, 400);
+    return c.json(
+      { error: { code: 'invalid_request', message: 'A value could not be read.' } },
+      400,
+    );
   }
   return c.json({ error: { code: 'internal', message: 'Something went wrong.' } }, 500);
 }

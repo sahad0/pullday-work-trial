@@ -123,4 +123,9 @@ export const DOT: Pose[] = [
 const EIGHT_A: Pose = { x: 24, y: 622, size: 104 };
 // From far left, so it does not touch "day" while that word is still large.
 const noEightA = { ...EIGHT_A, x: -230, opacity: 0 };
-export const EIGHT: Pose[] = [noEightA, noEightA, EIGHT_A, ...Array(3).fill({ ...EIGHT_A, y: 420, opacity: 0 })];
+export const EIGHT: Pose[] = [
+  noEightA,
+  noEightA,
+  EIGHT_A,
+  ...Array(3).fill({ ...EIGHT_A, y: 420, opacity: 0 }),
+];

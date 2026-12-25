@@ -20,7 +20,10 @@ export function CompactFilters({ selected, counts, shown, onSelect }: Props) {
   const size = compactSize(width);
 
   return (
-    <View accessibilityRole="radiogroup" style={{ flex: 1, flexDirection: 'row', marginLeft: -GAP }}>
+    <View
+      accessibilityRole="radiogroup"
+      style={{ flex: 1, flexDirection: 'row', marginLeft: -GAP }}
+    >
       {FILTERS.map(({ key, label }) => (
         <Pressable
           key={key}
@@ -29,7 +32,12 @@ export function CompactFilters({ selected, counts, shown, onSelect }: Props) {
           accessibilityRole="radio"
           accessibilityLabel={`${label} cards`}
           accessibilityState={{ checked: key === selected }}
-          style={{ minWidth: MIN_TOUCH, height: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: GAP }}
+          style={{
+            minWidth: MIN_TOUCH,
+            height: MIN_TOUCH,
+            justifyContent: 'center',
+            paddingHorizontal: GAP,
+          }}
         >
           <AppText
             // While this row is shown, the giant count does not have the ID.

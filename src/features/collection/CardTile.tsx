@@ -52,7 +52,14 @@ export const CardTile = memo(function CardTile({ card, sizes, tilt }: Props) {
           {owned ? null : (
             // A layer over the picture. A real greyscale filter is too slow for a long list.
             <View
-              style={[StyleSheet.absoluteFill, { backgroundColor: theme[colors.face], opacity: MISSING_VEIL, borderRadius: photoWidth * PHOTO_CORNER }]}
+              style={[
+                StyleSheet.absoluteFill,
+                {
+                  backgroundColor: theme[colors.face],
+                  opacity: MISSING_VEIL,
+                  borderRadius: photoWidth * PHOTO_CORNER,
+                },
+              ]}
             />
           )}
         </CardFrame>
@@ -75,7 +82,11 @@ export const CardTile = memo(function CardTile({ card, sizes, tilt }: Props) {
       <AppText
         color="textSecondary"
         allowFontScaling={false}
-        style={{ marginHorizontal: textSide, fontSize: sizes.raritySize, lineHeight: sizes.rarityLine }}
+        style={{
+          marginHorizontal: textSide,
+          fontSize: sizes.raritySize,
+          lineHeight: sizes.rarityLine,
+        }}
       >
         {RARITIES[rarity].label}
       </AppText>

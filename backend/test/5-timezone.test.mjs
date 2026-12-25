@@ -3,7 +3,15 @@ import { after, test } from 'node:test';
 import { bestStreak, currentStreak } from '../supabase/functions/api/daily/streak.ts';
 import { dayInTimezone } from '../supabase/functions/api/shared/days.ts';
 import {
-  addDays, assertError, assertOk, connectToDatabase, newEmail, newUser, noonTimezone, PASSWORD, request,
+  addDays,
+  assertError,
+  assertOk,
+  connectToDatabase,
+  newEmail,
+  newUser,
+  noonTimezone,
+  PASSWORD,
+  request,
 } from './helpers.mjs';
 
 const sql = connectToDatabase();
@@ -17,7 +25,9 @@ test('the day is the local day of the timezone', async () => {
   for (const timezone of [FAR_EAST, FAR_WEST, 'Asia/Kolkata', 'America/New_York']) {
     const user = await newUser(timezone);
     const me = await user.me();
-    const localDay = new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date(me.serverTime));
+    const localDay = new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(
+      new Date(me.serverTime),
+    );
     assert.equal(me.today, localDay, timezone);
   }
 });
@@ -91,7 +101,11 @@ test('a traveller whose calendar skips a day keeps the streak', async (t) => {
 });
 
 test('the streak is counted from the finished days', () => {
-  const finish = (day, timezone, receivedAt) => ({ day, timezone, received_at: new Date(receivedAt) });
+  const finish = (day, timezone, receivedAt) => ({
+    day,
+    timezone,
+    received_at: new Date(receivedAt),
+  });
   const la = 'America/Los_Angeles';
   const tokyo = 'Asia/Tokyo';
   const day1 = finish('2026-03-01', la, '2026-03-01T20:00:00Z');
@@ -147,7 +161,10 @@ test('an unknown timezone name is refused', async () => {
   const user = await newUser();
   const before = await user.me();
   for (const timezone of ['Mars/Olympus', '', '+05:30', "Asia/Kolkata'", null, 5]) {
-    assertError(await request('PUT', '/me/timezone', { token: user.token, body: { timezone } }), 400);
+    assertError(
+      await request('PUT', '/me/timezone', { token: user.token, body: { timezone } }),
+      400,
+    );
     const body = { email: newEmail(), password: PASSWORD, timezone };
     assertError(await request('POST', '/auth/signup', { body }), 400);
   }
@@ -163,7 +180,8 @@ test('Asia/Calcutta, the old name some phones report, is accepted', async () => 
 
 test('a timezone sent with login is stored, and login without one keeps it', async () => {
   const user = await newUser('Asia/Kolkata');
-  const login = (timezone) => request('POST', '/auth/login', { body: { email: user.email, password: PASSWORD, timezone } });
+  const login = (timezone) =>
+    request('POST', '/auth/login', { body: { email: user.email, password: PASSWORD, timezone } });
 
   assertOk(await login('Europe/London'));
   assert.equal((await user.me()).timezone, 'Europe/London');

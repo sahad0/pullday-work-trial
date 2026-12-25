@@ -27,9 +27,15 @@ export function useSchedule() {
     // Signed out, or turned off: this removes what was scheduled.
     const update = () => {
       // The clock of the phone, not of the server, because the phone shows the notification by its own clock.
-      const reminders = userId && on ? nextReminders(new Date(), time, todayDone, getTimeZone()) : [];
+      const reminders =
+        userId && on ? nextReminders(new Date(), time, todayDone, getTimeZone()) : [];
       const cards = loadDaily(day)?.config.cardsPerDay ?? USUAL_CARDS;
-      setNotifications(reminders.map(({ at, keepsStreak }) => ({ at, ...reminderText(cards, keepsStreak ? streak : 0) })));
+      setNotifications(
+        reminders.map(({ at, keepsStreak }) => ({
+          at,
+          ...reminderText(cards, keepsStreak ? streak : 0),
+        })),
+      );
     };
     update();
     // Opened again: the time, the timezone or the permission can be different.

@@ -20,7 +20,11 @@ export function Marks({ x, total, done }: Props) {
   const theme = useTheme();
 
   return (
-    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
       {Array.from({ length: total }, (_, index) => {
         const skin = done[index] && RARITIES[done[index]];
         return (
@@ -28,7 +32,11 @@ export function Marks({ x, total, done }: Props) {
             key={index}
             style={[
               middleAt(x + index * MARK.step, MARK.y, MARK.size, MARK.size / CARD_RATIO),
-              { borderRadius: 2.2, backgroundColor: theme.border, boxShadow: `0px ${EDGE}px 0px ${theme[skin ? skin.edge : 'borderEdge']}` },
+              {
+                borderRadius: 2.2,
+                backgroundColor: theme.border,
+                boxShadow: `0px ${EDGE}px 0px ${theme[skin ? skin.edge : 'borderEdge']}`,
+              },
             ]}
           >
             {skin ? <CardBack width={MARK.size} variant={skin.back} /> : null}

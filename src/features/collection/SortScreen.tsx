@@ -39,12 +39,22 @@ export default function SortScreen() {
           backgroundColor: theme.primarySoft,
         }}
       />
-      <AppText variant="heading" weight="extraBold" accessibilityRole="header" style={{ padding: spacing.sm }}>
+      <AppText
+        variant="heading"
+        weight="extraBold"
+        accessibilityRole="header"
+        style={{ padding: spacing.sm }}
+      >
         Sort by
       </AppText>
       <View accessibilityRole="radiogroup">
         {SORTS.map(({ key, label }) => (
-          <SortOption key={key} label={label} selected={key === sort.key} onPress={() => choose(key)} />
+          <SortOption
+            key={key}
+            label={label}
+            selected={key === sort.key}
+            onPress={() => choose(key)}
+          />
         ))}
       </View>
     </View>

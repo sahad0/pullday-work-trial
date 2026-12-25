@@ -1,4 +1,9 @@
-import { keepPreviousData, onlineManager, useInfiniteQuery, type InfiniteData } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  onlineManager,
+  useInfiniteQuery,
+  type InfiniteData,
+} from '@tanstack/react-query';
 
 import { FRESH_FOR, KEPT_FOR } from '@/api/cacheTimes';
 import { api } from '@/api/client';
@@ -29,9 +34,13 @@ export function useBinder({ q, filter, sort }: BinderQuery) {
       const user = getUser();
       const { data } = await api.get<ServerTilePage>('/cards', { params, signal });
       // Here and not in the tile, so each name is formatted once.
-      const page = { ...data, items: data.items.map((card) => ({ ...card, name: formatCardName(card.cardName) })) };
+      const page = {
+        ...data,
+        items: data.items.map((card) => ({ ...card, name: formatCardName(card.cardName) })),
+      };
       // Not when this user signed out while it loaded.
-      if (isSaved && !cursor && user && user.userId === getUser()?.userId) saveBinder(user.userId, filter, page);
+      if (isSaved && !cursor && user && user.userId === getUser()?.userId)
+        saveBinder(user.userId, filter, page);
       return page;
     },
     // The saved page counts as never loaded, so the server is always asked, and its answer replaces it.
@@ -54,11 +63,15 @@ export function refreshBinder() {
   // A refresh asks for every loaded page again, up to 20 requests. So first only page one is kept, and the
   // others come back on scroll. Not offline: then the pages could not come back.
   if (onlineManager.isOnline()) {
-    for (const [key, list] of queryClient.getQueriesData<InfiniteData<BinderPage>>({ queryKey: queryKeys.binder })) {
+    for (const [key, list] of queryClient.getQueriesData<InfiniteData<BinderPage>>({
+      queryKey: queryKeys.binder,
+    })) {
       if (!list) continue;
       const firstPage = { pages: list.pages.slice(0, 1), pageParams: list.pageParams.slice(0, 1) };
       // It keeps its old time. Without it, a page saved on the phone would count as just loaded.
-      queryClient.setQueryData(key, firstPage, { updatedAt: queryClient.getQueryState(key)?.dataUpdatedAt });
+      queryClient.setQueryData(key, firstPage, {
+        updatedAt: queryClient.getQueryState(key)?.dataUpdatedAt,
+      });
     }
   }
   return queryClient.invalidateQueries({ queryKey: queryKeys.binder, refetchType: 'active' });

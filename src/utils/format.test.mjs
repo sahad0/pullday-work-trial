@@ -8,7 +8,7 @@ test('a set name loses the game before it and keeps its codes', () => {
   const names = {
     'POKEMON EX SANDSTORM': 'EX Sandstorm',
     'POKEMON SSP EN-SURGING SPARKS': 'SSP EN-Surging Sparks',
-    'POKEMON M23 EN-MCDONALD\'S COLLECTION': 'M23 EN-Mcdonald\'s Collection',
+    "POKEMON M23 EN-MCDONALD'S COLLECTION": "M23 EN-Mcdonald's Collection",
     'ONE PIECE OP11-A FIST OF DIVINE SPEED': 'OP11-A Fist Of Divine Speed',
     'Pokemon SWSH Black Star Promo': 'SWSH Black Star Promo',
     'POKEMON JAPANESE SV8a-TERASTAL FEST ex': 'Japanese SV8a-Terastal Fest ex',
@@ -23,7 +23,8 @@ test('the game stays when it is a part of the name', () => {
 
 test('a count has a comma between the thousands', () => {
   const counts = { 0: '0', 7: '7', 999: '999', 1000: '1,000', 12345: '12,345', 100000: '100,000' };
-  for (const [count, shown] of Object.entries(counts)) assert.equal(formatCount(Number(count)), shown);
+  for (const [count, shown] of Object.entries(counts))
+    assert.equal(formatCount(Number(count)), shown);
 });
 
 test('a price is in whole dollars', () => {

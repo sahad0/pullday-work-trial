@@ -15,6 +15,14 @@ test('a right guess: one win, and the other two are pale', () => {
 });
 
 test('a wrong guess: the guess is missed, the true key is the answer, and nothing is a win', () => {
-  assert.deepEqual(looks({ guess: 'common', card: { rarity: 'rare' } }), ['missed', 'pale', 'answer']);
-  assert.deepEqual(looks({ guess: 'rare', card: { rarity: 'common' } }), ['answer', 'pale', 'missed']);
+  assert.deepEqual(looks({ guess: 'common', card: { rarity: 'rare' } }), [
+    'missed',
+    'pale',
+    'answer',
+  ]);
+  assert.deepEqual(looks({ guess: 'rare', card: { rarity: 'common' } }), [
+    'answer',
+    'pale',
+    'missed',
+  ]);
 });

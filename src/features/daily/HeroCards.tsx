@@ -21,7 +21,15 @@ export function HeroCards() {
   return (
     <HeroArt>
       {CARDS.map(({ back, x, y, angle }, index) => (
-        <TiltedCard key={back} back={back} width={CARD_WIDTH * unit} x={x * unit} y={y * unit} angle={angle} order={index} />
+        <TiltedCard
+          key={back}
+          back={back}
+          width={CARD_WIDTH * unit}
+          x={x * unit}
+          y={y * unit}
+          angle={angle}
+          order={index}
+        />
       ))}
     </HeroArt>
   );

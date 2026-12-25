@@ -26,11 +26,17 @@ export function SwipeDeck({ cards, top, swipe }: Props) {
   const { x, y, width, height } = useCardPlace();
   const touchTop = page.top + TOUCH_TOP * page.scale;
   // The last one is drawn on top.
-  const pile = cards.map((_, position) => position).slice(top, top + PILE_SIZE).reverse();
+  const pile = cards
+    .map((_, position) => position)
+    .slice(top, top + PILE_SIZE)
+    .reverse();
 
   return (
     <>
-      <View pointerEvents="none" style={{ position: 'absolute', width, height, left: x - width / 2, top: y - height / 2 }}>
+      <View
+        pointerEvents="none"
+        style={{ position: 'absolute', width, height, left: x - width / 2, top: y - height / 2 }}
+      >
         {pile.map((position) => (
           <CardPicture
             key={cards[position].id}
@@ -46,15 +52,34 @@ export function SwipeDeck({ cards, top, swipe }: Props) {
       {/* What the finger touches. It stays still and is as wide as the screen, so it is also there while a card
           flies away, and a swipe can start where the last one ended. */}
       <GestureDetector gesture={swipe.gesture}>
-        <View collapsable={false} style={{ position: 'absolute', left: 0, right: 0, top: touchTop, height: y + height / 2 - touchTop }}>
-          <SpokenCard card={cards[top]} grade={swipe.grade} style={{ width, height, left: x - width / 2, top: y - height / 2 - touchTop }} />
+        <View
+          collapsable={false}
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            top: touchTop,
+            height: y + height / 2 - touchTop,
+          }}
+        >
+          <SpokenCard
+            card={cards[top]}
+            grade={swipe.grade}
+            style={{ width, height, left: x - width / 2, top: y - height / 2 - touchTop }}
+          />
         </View>
       </GestureDetector>
     </>
   );
 }
 
-type PictureProps = { card: ServerCard; position: number; keepAsPicture: boolean; width: number; swipe: SwipeCardState };
+type PictureProps = {
+  card: ServerCard;
+  position: number;
+  keepAsPicture: boolean;
+  width: number;
+  swipe: SwipeCardState;
+};
 
 function CardPicture({ card, position, keepAsPicture, width, swipe }: PictureProps) {
   const style = useDeckCard(position, swipe);
@@ -77,7 +102,15 @@ function CardPicture({ card, position, keepAsPicture, width, swipe }: PicturePro
 }
 
 // The hand that shows a new user the three ways. It lies on the top card and moves with it.
-function MovingHand({ width, height, swipe }: { width: number; height: number; swipe: SwipeCardState }) {
+function MovingHand({
+  width,
+  height,
+  swipe,
+}: {
+  width: number;
+  height: number;
+  swipe: SwipeCardState;
+}) {
   const { x, y, angle, handShown } = swipe;
   const moveStyle = useAnimatedStyle(() => ({
     opacity: handShown.value,
@@ -94,14 +127,25 @@ function MovingHand({ width, height, swipe }: { width: number; height: number; s
 }
 
 // The top card for a screen reader. It stays in the touch area, where a finger that explores the screen finds it.
-function SpokenCard({ card, grade, style }: { card: ServerCard; grade: SwipeCardState['grade']; style: ViewStyle }) {
+function SpokenCard({
+  card,
+  grade,
+  style,
+}: {
+  card: ServerCard;
+  grade: SwipeCardState['grade'];
+  style: ViewStyle;
+}) {
   return (
     <View
       testID="swipe-card"
       collapsable={false}
       accessible
       accessibilityLabel={`${formatCardName(card.cardName)}, ${card.setName}. Sort it with the buttons below.`}
-      accessibilityActions={GRADES.map(({ rarity }) => ({ name: rarity, label: `Grade as ${RARITIES[rarity].label}` }))}
+      accessibilityActions={GRADES.map(({ rarity }) => ({
+        name: rarity,
+        label: `Grade as ${RARITIES[rarity].label}`,
+      }))}
       onAccessibilityAction={({ nativeEvent }) => {
         const chosen = GRADES.find(({ rarity }) => rarity === nativeEvent.actionName);
         if (chosen) grade(chosen.rarity);

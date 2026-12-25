@@ -11,7 +11,13 @@ const STEP_MS = 80;
 
 // `order` is the place in the row of things that arrive, from top to bottom. `bone` is the placeholder that
 // fades away below it.
-type Props = { order: number; bone?: BoneShape; boneColor?: ColorName; style?: ViewStyle; children: ReactNode };
+type Props = {
+  order: number;
+  bone?: BoneShape;
+  boneColor?: ColorName;
+  style?: ViewStyle;
+  children: ReactNode;
+};
 
 // After signing in, a part of Today fades in and rises to its place. Any other time it is simply there.
 export function Arrive({ order, bone, boneColor, style, children }: Props) {
@@ -22,7 +28,9 @@ export function Arrive({ order, bone, boneColor, style, children }: Props) {
   return (
     <View style={[{ alignSelf: bone === 'text' ? 'flex-start' : undefined }, style]}>
       {bone ? <BoneBar shape={bone} color={boneColor} /> : null}
-      <FadeUp delay={order * STEP_MS} style={style}>{children}</FadeUp>
+      <FadeUp delay={order * STEP_MS} style={style}>
+        {children}
+      </FadeUp>
     </View>
   );
 }

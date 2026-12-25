@@ -98,14 +98,18 @@ export function useSwipeCard({ cardIndex, total, nudge, onGraded }: Options) {
     handShown.value = withTiming(0, { duration: FADE_OUT_MS });
 
     if (reducedMotion) {
-      shown.value = withTiming(0, { duration: FADE_OUT_MS, reduceMotion: ReduceMotion.Never }, (finished) => {
-        // Outside the screen, like a thrown card. Else a touch could bring it back while it waits for React.
-        if (finished) {
-          x.value = along(guess, 1, 0) * exit;
-          y.value = along(guess, 0, 1) * exit;
-        }
-        land(finished);
-      });
+      shown.value = withTiming(
+        0,
+        { duration: FADE_OUT_MS, reduceMotion: ReduceMotion.Never },
+        (finished) => {
+          // Outside the screen, like a thrown card. Else a touch could bring it back while it waits for React.
+          if (finished) {
+            x.value = along(guess, 1, 0) * exit;
+            y.value = along(guess, 0, 1) * exit;
+          }
+          land(finished);
+        },
+      );
       return;
     }
 
@@ -121,8 +125,16 @@ export function useSwipeCard({ cardIndex, total, nudge, onGraded }: Options) {
     // Only the axis that leaves the screen can say that the card has landed. The other one may have nowhere
     // to go, and Reanimated then calls it finished at once.
     shown.value = 1;
-    x.value = withTiming(toX, { duration, easing: Easing.linear }, guess === 'holo' ? undefined : land);
-    y.value = withTiming(toY, { duration, easing: Easing.linear }, guess === 'holo' ? land : undefined);
+    x.value = withTiming(
+      toX,
+      { duration, easing: Easing.linear },
+      guess === 'holo' ? undefined : land,
+    );
+    y.value = withTiming(
+      toY,
+      { duration, easing: Easing.linear },
+      guess === 'holo' ? land : undefined,
+    );
   };
 
   const returnToMiddle = (velocityX: number, velocityY: number) => {
@@ -142,7 +154,9 @@ export function useSwipeCard({ cardIndex, total, nudge, onGraded }: Options) {
 
   // An Effect Event, because the worklet is a new function in every render. That must not tell the pile again:
   // only a new card may.
-  const tellPile = useEffectEvent((nextIndex: number, last: number) => scheduleOnUI(showNextCard, nextIndex, last));
+  const tellPile = useEffectEvent((nextIndex: number, last: number) =>
+    scheduleOnUI(showNextCard, nextIndex, last),
+  );
   useEffect(() => {
     tellPile(cardIndex, lastInPile);
   }, [cardIndex, lastInPile]);
@@ -151,7 +165,8 @@ export function useSwipeCard({ cardIndex, total, nudge, onGraded }: Options) {
   // reduced motion once, when the app starts.
   useEffect(() => {
     if (!nudge || reducedMotion) return;
-    const lean = (to: number) => withTiming(to, { duration: NUDGE_STEP_MS, easing: Easing.inOut(Easing.quad) });
+    const lean = (to: number) =>
+      withTiming(to, { duration: NUDGE_STEP_MS, easing: Easing.inOut(Easing.quad) });
     x.value = withDelay(NUDGE_DELAY_MS, withSequence(lean(-NUDGE), lean(NUDGE), lean(0)));
     y.value = withDelay(NUDGE_DELAY_MS + 3 * NUDGE_STEP_MS, withSequence(lean(-NUDGE), lean(0)));
     handShown.value = withSequence(
@@ -169,7 +184,12 @@ export function useSwipeCard({ cardIndex, total, nudge, onGraded }: Options) {
     // A finger on a flying card catches it: it stops, and letting go decides again. A finger next to it goes on
     // to the next card. If React has not drawn that one yet, this touch does nothing.
     onBegin: ({ absoluteX, absoluteY }) => {
-      const onCard = isOnCard(absoluteX - place.x - x.value, absoluteY - place.y - y.value, angle.value, place);
+      const onCard = isOnCard(
+        absoluteX - place.x - x.value,
+        absoluteY - place.y - y.value,
+        angle.value,
+        place,
+      );
       const catches = thrown.value !== null && onCard;
       if (flying.value && !catches) finishThrow();
       holding.value = catches || !flying.value;

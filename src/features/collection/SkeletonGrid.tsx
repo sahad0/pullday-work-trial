@@ -12,10 +12,26 @@ export function SkeletonGrid({ sizes }: { sizes: TileSizes }) {
   const theme = useTheme();
 
   return (
-    <View accessible accessibilityLabel="Loading your cards" style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+    <View
+      accessible
+      accessibilityLabel="Loading your cards"
+      style={{ flexDirection: 'row', flexWrap: 'wrap' }}
+    >
       {TILES.map((tile) => (
-        <View key={tile} style={{ width: `${100 / sizes.columns}%`, height: sizes.height, paddingTop: sizes.frameTop }}>
-          <View style={{ alignSelf: 'center', transform: [{ rotate: `${sizes.tilts[tile % sizes.tilts.length]}deg` }] }}>
+        <View
+          key={tile}
+          style={{
+            width: `${100 / sizes.columns}%`,
+            height: sizes.height,
+            paddingTop: sizes.frameTop,
+          }}
+        >
+          <View
+            style={{
+              alignSelf: 'center',
+              transform: [{ rotate: `${sizes.tilts[tile % sizes.tilts.length]}deg` }],
+            }}
+          >
             <CardFrame width={sizes.frameWidth} colors={EMPTY_CARD} />
           </View>
           <View

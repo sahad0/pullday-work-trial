@@ -26,7 +26,12 @@ export function WonCorner({ card, width }: { card: ServerCard; width: number }) 
 
   // The same flight as from a tile of the binder.
   const open = () =>
-    openCard({ ...card, name, owned: true }, spot.current, { width, photoWidth, photoTop: margin }, CORNER_TILT);
+    openCard(
+      { ...card, name, owned: true },
+      spot.current,
+      { width, photoWidth, photoTop: margin },
+      CORNER_TILT,
+    );
 
   return (
     <View ref={spot} collapsable={false}>
@@ -39,7 +44,12 @@ export function WonCorner({ card, width }: { card: ServerCard; width: number }) 
       >
         <LyingCard width={width} height={height}>
           <CardFrame width={width} colors={colors}>
-            <CardImage card={card} width={photoWidth} decorative fallback={<FrameBack width={width} back={colors.back} />} />
+            <CardImage
+              card={card}
+              width={photoWidth}
+              decorative
+              fallback={<FrameBack width={width} back={colors.back} />}
+            />
           </CardFrame>
         </LyingCard>
       </PressableScale>

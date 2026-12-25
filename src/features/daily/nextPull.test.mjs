@@ -47,7 +47,10 @@ test('the next change is exactly when the words change', () => {
     seen.push(hours);
     now += changesIn;
   }
-  assert.deepEqual(seen, Array.from({ length: 25 }, (_, index) => 24 - index));
+  assert.deepEqual(
+    seen,
+    Array.from({ length: 25 }, (_, index) => 24 - index),
+  );
 });
 
 test('after midnight it stays soon, and does not look again at once', () =>

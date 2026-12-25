@@ -45,7 +45,11 @@ export function Sparkle({ width, color = 'textOnPrimary' }: Props) {
   const theme = useTheme();
 
   return (
-    <Svg width={width} height={(width * SPARKLE_SIZE.height) / SPARKLE_SIZE.width} viewBox={`0 0 ${SPARKLE_SIZE.width} ${SPARKLE_SIZE.height}`}>
+    <Svg
+      width={width}
+      height={(width * SPARKLE_SIZE.height) / SPARKLE_SIZE.width}
+      viewBox={`0 0 ${SPARKLE_SIZE.width} ${SPARKLE_SIZE.height}`}
+    >
       <Path d={SPARKLE} fill={theme[color]} />
     </Svg>
   );

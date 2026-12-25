@@ -63,7 +63,8 @@ export function TodayContent({ me, daily, collection, onRefresh }: Props) {
   const top = makeTop(StreakHero);
   const smallTop = makeTop(StreakLine);
 
-  if (unrevealed) return <UnrevealedDay top={smallTop} done={daily?.completed ?? false} onRefresh={onRefresh} />;
+  if (unrevealed)
+    return <UnrevealedDay top={smallTop} done={daily?.completed ?? false} onRefresh={onRefresh} />;
 
   if (unsentDay && !daily?.completed) {
     return <WaitingDay top={smallTop} isNewDay={unsentDay < day} onRefresh={onRefresh} />;

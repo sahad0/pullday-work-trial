@@ -3,7 +3,13 @@ import { createHash } from 'node:crypto';
 import { Hono } from 'hono';
 import type { AuthEnv } from '../auth/sessions.ts';
 import {
-  findCard, toCard, toCatalogueCard, toTile, type CardRow, type CatalogueRow, type TileRow,
+  findCard,
+  toCard,
+  toCatalogueCard,
+  toTile,
+  type CardRow,
+  type CatalogueRow,
+  type TileRow,
 } from '../shared/card.ts';
 import type { Sql } from '../shared/db.ts';
 import { apiError, invalidRequest } from '../shared/errors.ts';
@@ -121,7 +127,11 @@ export function cardRoutes(sql: Sql) {
 }
 
 // The first choice is the default.
-function readChoice<T extends string>(name: string, choices: readonly T[], value: string = choices[0]): T {
+function readChoice<T extends string>(
+  name: string,
+  choices: readonly T[],
+  value: string = choices[0],
+): T {
   const choice = choices.find((known) => known === value);
   if (!choice) throw invalidRequest(`${name} must be one of: ${choices.join(', ')}.`);
   return choice;

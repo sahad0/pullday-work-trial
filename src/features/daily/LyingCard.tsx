@@ -8,7 +8,15 @@ import { CORNER_TILT } from './posterLayout';
 
 // Tilted, with a shadow darker than that of other cards, because this one lies on a strong colour. The tilt is here
 // and not around the button: openCard measures the button, and that must be straight.
-export function LyingCard({ width, height, children }: { width: number; height: number; children: ReactNode }) {
+export function LyingCard({
+  width,
+  height,
+  children,
+}: {
+  width: number;
+  height: number;
+  children: ReactNode;
+}) {
   const theme = useTheme();
 
   return (

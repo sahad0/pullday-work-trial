@@ -24,7 +24,11 @@ test('wrong cards are refused', async () => {
 });
 
 test('a card id that does not exist is refused', async () => {
-  assertError(await user.tryFinish(finishRequest(day, [...cards.slice(0, 7), 'nope'])), 422, 'cards_mismatch');
+  assertError(
+    await user.tryFinish(finishRequest(day, [...cards.slice(0, 7), 'nope'])),
+    422,
+    'cards_mismatch',
+  );
 });
 
 test('cards in the wrong order are refused', async () => {
@@ -42,7 +46,11 @@ test('7 answers are refused', async () => {
 });
 
 test('9 answers are refused', async () => {
-  assertError(await user.tryFinish(finishRequest(day, [...cards, cards[0]])), 400, 'invalid_request');
+  assertError(
+    await user.tryFinish(finishRequest(day, [...cards, cards[0]])),
+    400,
+    'invalid_request',
+  );
 });
 
 test('an unknown rarity is refused', async () => {

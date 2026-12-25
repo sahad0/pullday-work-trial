@@ -13,7 +13,14 @@ export function EmptyCard({ width, x, y, angle, screenWidth }: Props) {
   const theme = useTheme();
 
   return (
-    <View style={{ position: 'absolute', left: screenWidth / 2 + x - width / 2, top: y, transform: [{ rotate: `${angle}deg` }] }}>
+    <View
+      style={{
+        position: 'absolute',
+        left: screenWidth / 2 + x - width / 2,
+        top: y,
+        transform: [{ rotate: `${angle}deg` }],
+      }}
+    >
       <CardEdge width={width} edge="borderEdge">
         <View
           style={{

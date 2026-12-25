@@ -33,7 +33,10 @@ export type CardViewProps = {
 
 export default function CardScreen() {
   const { id, x, y, width, tilt = 0 } = useLocalSearchParams<Params>();
-  const { card, largeUrl, facts, owned, acquiredDay, request, offline } = useCard(id, x !== undefined);
+  const { card, largeUrl, facts, owned, acquiredDay, request, offline } = useCard(
+    id,
+    x !== undefined,
+  );
 
   let problem = null;
   if ((offline || request.isError) && !card) {
@@ -51,7 +54,9 @@ export default function CardScreen() {
         <StateView
           title={offline ? "You're offline." : "This card didn't load."}
           message={
-            offline ? "This card opens by itself when you're back online." : 'Something went wrong. Try again.'
+            offline
+              ? "This card opens by itself when you're back online."
+              : 'Something went wrong. Try again.'
           }
           action={{ label: 'Retry', onPress: () => request.refetch(), loading: request.isFetching }}
         />
@@ -71,7 +76,11 @@ export default function CardScreen() {
       acquiredDay={acquiredDay}
       // Only the special cards, and only when the user has one.
       shines={Boolean(card && owned && RARITY_EFFECTS[card.rarity].special)}
-      from={x === undefined ? undefined : { x: Number(x), y: Number(y), width: Number(width), tilt: Number(tilt) }}
+      from={
+        x === undefined
+          ? undefined
+          : { x: Number(x), y: Number(y), width: Number(width), tilt: Number(tilt) }
+      }
       leave={goBack}
       problem={problem}
     />

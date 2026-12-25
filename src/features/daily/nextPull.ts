@@ -19,5 +19,10 @@ export function nextPull(now: number, day: string, timeZone?: string) {
 export function nextPullWords(hours: number) {
   if (hours === 0) return { intro: 'next pull', giant: 'soon', spoken: 'Next pull soon' };
   const unit = hours === 1 ? 'hour' : 'hours';
-  return { intro: 'next pull in', giant: String(hours), unit, spoken: `Next pull in ${hours} ${unit}` };
+  return {
+    intro: 'next pull in',
+    giant: String(hours),
+    unit,
+    spoken: `Next pull in ${hours} ${unit}`,
+  };
 }

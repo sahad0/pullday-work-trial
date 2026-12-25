@@ -20,7 +20,9 @@ export function RevealPreview({ card, onClose }: Props) {
         <RevealPage
           reward={{ userId: '', day: '', streak: 0, bestStreak: 0, card }}
           beat={beat}
-          onFinish={(finished) => setBeat((current) => (current === finished ? NEXT[current] : current))}
+          onFinish={(finished) =>
+            setBeat((current) => (current === finished ? NEXT[current] : current))
+          }
           onDone={onClose}
         />
       </View>

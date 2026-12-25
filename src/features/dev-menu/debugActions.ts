@@ -35,7 +35,9 @@ async function show(me: ServerMe, forget: Forget) {
   setMe(me);
   await Promise.all([
     refreshBinder(),
-    queryClient.invalidateQueries({ predicate: ({ queryKey }) => queryKey[0] !== queryKeys.binder[0] }),
+    queryClient.invalidateQueries({
+      predicate: ({ queryKey }) => queryKey[0] !== queryKeys.binder[0],
+    }),
   ]);
 }
 

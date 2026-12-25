@@ -15,7 +15,8 @@ export function buildWeek(
 ): WeekDay[] {
   const wonOn = new Set(wonCards.map((card) => card.acquiredDay));
   const isDone = (day: string) =>
-    (lastCompletedDay !== null && day <= lastCompletedDay && wonOn.has(day)) || (day === unsentDay && day < today);
+    (lastCompletedDay !== null && day <= lastCompletedDay && wonOn.has(day)) ||
+    (day === unsentDay && day < today);
 
   return [6, 5, 4, 3, 2, 1, 0].map((daysAgo) => {
     const day = addDays(today, -daysAgo);
@@ -27,7 +28,8 @@ export function buildWeek(
 }
 
 // "Monday, Wednesday and Friday"
-const joinDays = (names: string[]) => [names.slice(0, -1).join(', '), ...names.slice(-1)].filter(Boolean).join(' and ');
+const joinDays = (names: string[]) =>
+  [names.slice(0, -1).join(', '), ...names.slice(-1)].filter(Boolean).join(' and ');
 
 // The week as one text for a screen reader.
 export function spokenWeek(week: WeekDay[]): string {

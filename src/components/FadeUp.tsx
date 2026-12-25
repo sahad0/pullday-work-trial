@@ -1,6 +1,11 @@
 import { useEffect, type ReactNode } from 'react';
 import type { ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { EASE_OUT } from '@/theme';
 

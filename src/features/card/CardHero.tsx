@@ -41,7 +41,11 @@ export function CardHero({ card, owned, largeUrl, shines, place, flight, touch }
         {/* This view does not tilt and takes the touches. Only the card inside it tilts. */}
         <View collapsable={false} accessible accessibilityRole="image" accessibilityLabel={label}>
           <Animated.View style={tiltStyle}>
-            <CardFrame width={width} colors={card ? cardColors(card.rarity, owned !== false) : EMPTY_CARD} shadow>
+            <CardFrame
+              width={width}
+              colors={card ? cardColors(card.rarity, owned !== false) : EMPTY_CARD}
+              shadow
+            >
               {card ? (
                 <CardPhoto
                   card={card}

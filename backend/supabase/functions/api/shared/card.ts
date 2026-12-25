@@ -27,7 +27,9 @@ export type CardRow = {
 export type CatalogueRow = Omit<CardRow, 'story' | 'price_history'>;
 
 // Only what one tile of the binder shows.
-export type TileRow = Pick<CardRow, 'id' | 'card_name' | 'rarity' | 'thumb_url'> & { owned: boolean };
+export type TileRow = Pick<CardRow, 'id' | 'card_name' | 'rarity' | 'thumb_url'> & {
+  owned: boolean;
+};
 
 export function toTile(row: TileRow) {
   return {

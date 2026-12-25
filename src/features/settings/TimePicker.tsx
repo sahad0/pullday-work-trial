@@ -7,7 +7,9 @@ import { Wheel } from './Wheel';
 
 const MINUTE_STEP = 5;
 const HOURS = Array.from({ length: 12 }, (_, index) => String(index + 1));
-const MINUTES = Array.from({ length: 60 / MINUTE_STEP }, (_, index) => String(index * MINUTE_STEP).padStart(2, '0'));
+const MINUTES = Array.from({ length: 60 / MINUTE_STEP }, (_, index) =>
+  String(index * MINUTE_STEP).padStart(2, '0'),
+);
 const PERIODS: Clock['period'][] = ['AM', 'PM'];
 
 type Props = { time: string; onChange: (time: string) => void };

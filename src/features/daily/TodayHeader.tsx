@@ -16,7 +16,14 @@ type Props = { day?: string; children?: ReactNode };
 export function TodayHeader({ day, children }: Props) {
   return (
     <View style={{ paddingHorizontal: TEXT_MARGIN }}>
-      <View style={{ height: LOGO_ROW, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View
+        style={{
+          height: LOGO_ROW,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
         <Logo />
         <SettingsButton />
       </View>

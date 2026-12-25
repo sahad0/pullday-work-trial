@@ -28,9 +28,14 @@ export const useDaily = () => useQuery(dailyQuery(useToday()));
 
 // What will Today show? 'pull' is the poster with the two cards. /me is enough to know, so the flight does not
 // wait for /daily. See TodayContent for the same choice with all data.
-export function expectedDay({ userId, streak, lastCompletedDay }: ServerMe): 'pull' | 'missed' | 'other' {
+export function expectedDay({
+  userId,
+  streak,
+  lastCompletedDay,
+}: ServerMe): 'pull' | 'missed' | 'other' {
   const today = getToday();
-  if (loadUnrevealed(userId) || readPending(userId).length > 0 || countAnswers(userId, today) > 0) return 'other';
+  if (loadUnrevealed(userId) || readPending(userId).length > 0 || countAnswers(userId, today) > 0)
+    return 'other';
   if (lastCompletedDay === null) return 'pull';
   if (lastCompletedDay >= today) return 'other';
   return streak > 0 ? 'pull' : 'missed';

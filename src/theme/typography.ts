@@ -8,7 +8,11 @@ export type FontWeight = 'medium' | 'bold' | 'extraBold';
 // PostScript name inside the file. iOS is not tested.
 export const fontFamily: Record<FontWeight, string> = Platform.select({
   ios: { medium: 'Poppins-Medium', bold: 'Poppins-Bold', extraBold: 'Poppins-ExtraBold' },
-  default: { medium: 'Poppins_500Medium', bold: 'Poppins_700Bold', extraBold: 'Poppins_800ExtraBold' },
+  default: {
+    medium: 'Poppins_500Medium',
+    bold: 'Poppins_700Bold',
+    extraBold: 'Poppins_800ExtraBold',
+  },
 });
 
 // maxScale is how far the phone's font size setting can enlarge the text. Big text is easy to

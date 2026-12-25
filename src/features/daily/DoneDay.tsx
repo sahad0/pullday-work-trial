@@ -19,7 +19,11 @@ export function DoneDay({ top, daily, onRefresh }: Props) {
   const hours = useNextPull(day);
 
   return (
-    <TodayLayout poster="violet" button={{ label: 'View my binder', onPress: openBinder }} onRefresh={onRefresh}>
+    <TodayLayout
+      poster="violet"
+      button={{ label: 'View my binder', onPress: openBinder }}
+      onRefresh={onRefresh}
+    >
       {top}
       <CornerPoster
         minHeight={MIN_HEIGHT}
@@ -27,7 +31,9 @@ export function DoneDay({ top, daily, onRefresh }: Props) {
         lines={(layout) => nextPullLines(layout, hours)}
         spoken={nextPullWords(hours).spoken}
         isHeader
-        corner={(width) => (reward ? <WonCorner card={reward} width={width} /> : <AllYoursCorner width={width} />)}
+        corner={(width) =>
+          reward ? <WonCorner card={reward} width={width} /> : <AllYoursCorner width={width} />
+        }
       />
     </TodayLayout>
   );

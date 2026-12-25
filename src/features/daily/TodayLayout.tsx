@@ -14,9 +14,18 @@ import type { PosterColor } from './PosterSheet';
 const GOLD: ButtonColors = { background: 'accent', edge: 'accentEdge', text: 'onAccent' };
 
 // The placeholder of the button, when it lies on a poster.
-const BONE_COLORS: Partial<Record<PosterColor, ColorName>> = { soft: 'background', yellow: 'accentSoft' };
+const BONE_COLORS: Partial<Record<PosterColor, ColorName>> = {
+  soft: 'background',
+  yellow: 'accentSoft',
+};
 
-const ON_TOP = { position: 'absolute', left: 0, right: 0, bottom: 0, pointerEvents: 'box-none' } as const;
+const ON_TOP = {
+  position: 'absolute',
+  left: 0,
+  right: 0,
+  bottom: 0,
+  pointerEvents: 'box-none',
+} as const;
 
 type Props = {
   // Without it there is a placeholder.
@@ -30,7 +39,14 @@ type Props = {
 
 // Every state of the Today screen: content on top, and one main button that never moves.
 // Content that does not fit scrolls behind the button.
-export function TodayLayout({ button, onRefresh, poster, done = poster === 'violet', buttonGroupID, children }: Props) {
+export function TodayLayout({
+  button,
+  onRefresh,
+  poster,
+  done = poster === 'violet',
+  buttonGroupID,
+  children,
+}: Props) {
   const theme = useTheme();
   const boneColor = poster && BONE_COLORS[poster];
   const [refreshing, setRefreshing] = useState(false);
@@ -48,7 +64,13 @@ export function TodayLayout({ button, onRefresh, poster, done = poster === 'viol
         <ScrollView
           contentContainerStyle={{ flexGrow: 1 }}
           refreshControl={
-            onRefresh && <RefreshControl refreshing={refreshing} onRefresh={pullToRefresh} colors={[theme.primary]} />
+            onRefresh && (
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={pullToRefresh}
+                colors={[theme.primary]}
+              />
+            )
           }
         >
           {children}
@@ -64,7 +86,12 @@ export function TodayLayout({ button, onRefresh, poster, done = poster === 'viol
           {button ? (
             <Arrive order={3.5} bone="pill" boneColor={boneColor}>
               <View testID={buttonGroupID}>
-                <Button flat testID="today-button" colors={poster === 'violet' ? GOLD : undefined} {...button} />
+                <Button
+                  flat
+                  testID="today-button"
+                  colors={poster === 'violet' ? GOLD : undefined}
+                  {...button}
+                />
               </View>
             </Arrive>
           ) : (

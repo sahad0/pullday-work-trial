@@ -10,7 +10,13 @@ import { POSTER_PART, streakLayout, streakLines } from './streakLayout';
 import type { WeekDay } from './week';
 import { WeekRow } from './WeekRow';
 
-type Props = { visible: boolean; onClose: () => void; streak: number; best: number; week?: WeekDay[] };
+type Props = {
+  visible: boolean;
+  onClose: () => void;
+  streak: number;
+  best: number;
+  week?: WeekDay[];
+};
 
 // The last 7 days, the streak of now, and the best one.
 export function StreakSheet({ visible, onClose, streak, best, week }: Props) {

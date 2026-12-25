@@ -8,7 +8,12 @@ import { POSTER_TILT } from './posterLayout';
 import { pullLines, type PullLayout } from './pullLayout';
 
 // The bars are as large as these words. The real ones are not known yet.
-const WORDS = { intro: 'your', first: 'daily', second: 'pull', text: '8 cards. 1 new collectible.' };
+const WORDS = {
+  intro: 'your',
+  first: 'daily',
+  second: 'pull',
+  text: '8 cards. 1 new collectible.',
+};
 const BELOW = 0.85; // where a BoneBar ends, and the words stand
 
 // Placeholders for the giant words of the yellow poster, in the same places.

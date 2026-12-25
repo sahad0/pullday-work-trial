@@ -41,7 +41,9 @@ export interface ServerCompleteResponse extends Omit<CompleteResponse, 'reward'>
 // ---- Binder and card details ----
 
 // One row of GET /cards?view=tile
-export type ServerTile = Pick<ServerCard, 'id' | 'cardName' | 'rarity' | 'thumbUrl'> & { owned: boolean };
+export type ServerTile = Pick<ServerCard, 'id' | 'cardName' | 'rarity' | 'thumbUrl'> & {
+  owned: boolean;
+};
 
 export interface ServerTilePage {
   items: ServerTile[];

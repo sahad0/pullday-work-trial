@@ -11,7 +11,11 @@ export type BoneShape = 'text' | 'pill';
 type BarProps = { shape?: BoneShape; corner?: number; color?: ColorName };
 
 // The bar of a placeholder, grey unless it lies on a poster. It fills its parent.
-export function BoneBar({ shape = 'text', corner = shape === 'text' ? radius.sm : radius.xl, color = 'surfaceMuted' }: BarProps) {
+export function BoneBar({
+  shape = 'text',
+  corner = shape === 'text' ? radius.sm : radius.xl,
+  color = 'surfaceMuted',
+}: BarProps) {
   const theme = useTheme();
   const landing = useLanding();
   const fade = useAnimatedStyle(() => ({ opacity: landing ? landing.bones.value : 1 }));
@@ -37,7 +41,15 @@ export function BoneBar({ shape = 'text', corner = shape === 'text' ? radius.sm 
 }
 
 // A placeholder exactly as big as what will replace it: that is inside, but not visible.
-export function Bone({ shape, color, children }: { shape?: BoneShape; color?: ColorName; children: ReactNode }) {
+export function Bone({
+  shape,
+  color,
+  children,
+}: {
+  shape?: BoneShape;
+  color?: ColorName;
+  children: ReactNode;
+}) {
   return (
     <View
       accessibilityElementsHidden

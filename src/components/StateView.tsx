@@ -17,7 +17,9 @@ type Props = {
 // Fills the screen when there is nothing to show: an error, no internet, or an empty list.
 export function StateView({ title, message, action }: Props) {
   return (
-    <View style={{ flex: 1, justifyContent: 'center', gap: spacing.lg, paddingVertical: spacing.lg }}>
+    <View
+      style={{ flex: 1, justifyContent: 'center', gap: spacing.lg, paddingVertical: spacing.lg }}
+    >
       <CardArt />
       <View style={{ gap: spacing.sm }}>
         <AppText variant="title" align="center" accessibilityRole="header">

@@ -53,7 +53,9 @@ export function Flame({ size, lit = true }: Props) {
   const coreStyle = useAnimatedStyle(() => {
     const breath = Math.sin(Math.PI * loop.value);
     const sway = Math.sin(2 * Math.PI * loop.value);
-    return { transform: [{ rotate: `${CORE_SWAY_DEG * breath}deg` }, { scaleY: 1 + CORE_SWELL * sway }] };
+    return {
+      transform: [{ rotate: `${CORE_SWAY_DEG * breath}deg` }, { scaleY: 1 + CORE_SWELL * sway }],
+    };
   });
 
   return (
@@ -64,7 +66,11 @@ export function Flame({ size, lit = true }: Props) {
   );
 }
 
-type LayerProps = { path: string; color: string; style: ComponentProps<typeof Animated.View>['style'] };
+type LayerProps = {
+  path: string;
+  color: string;
+  style: ComponentProps<typeof Animated.View>['style'];
+};
 
 // It stands on the ground: every movement starts at the middle of the bottom.
 function Layer({ path, color, style }: LayerProps) {

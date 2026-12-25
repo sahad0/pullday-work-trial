@@ -11,7 +11,12 @@ import {
 } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
-type Options = { index: number; count: number; rowHeight: number; onChange: (index: number) => void };
+type Options = {
+  index: number;
+  count: number;
+  rowHeight: number;
+  onChange: (index: number) => void;
+};
 
 const tick = () => {
   selectionAsync();

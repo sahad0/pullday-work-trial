@@ -39,7 +39,10 @@ export function useStreakAnimation(onNumberLanded: () => void) {
       opacity: Math.min(1, ignite.value * 3),
       transform: still
         ? []
-        : [{ scaleX: 0.5 + 0.5 * ignite.value + jump }, { scaleY: 0.15 + 0.85 * ignite.value + jump }],
+        : [
+            { scaleX: 0.5 + 0.5 * ignite.value + jump },
+            { scaleY: 0.15 + 0.85 * ignite.value + jump },
+          ],
     };
   });
 

@@ -45,7 +45,10 @@ export function WordFilters({ selected, counts, shown, onSelect }: Props) {
     if (lastIndex.current === index) return;
     lastIndex.current = index;
     place.value = withSpring(index, SPRING);
-    hop.value = withSequence(withTiming(1, { duration: 140, easing: EASE_OUT }), withSpring(0, SPRING));
+    hop.value = withSequence(
+      withTiming(1, { duration: 140, easing: EASE_OUT }),
+      withSpring(0, SPRING),
+    );
   }, [index, place, hop]);
 
   const cardStyle = useAnimatedStyle(() => ({
@@ -55,7 +58,11 @@ export function WordFilters({ selected, counts, shown, onSelect }: Props) {
       { rotate: `${-14 * hop.value}deg` },
     ],
   }));
-  const numbers = counts && { all: counts.total, owned: counts.owned, missing: counts.total - counts.owned };
+  const numbers = counts && {
+    all: counts.total,
+    owned: counts.owned,
+    missing: counts.total - counts.owned,
+  };
 
   return (
     <View accessibilityRole="radiogroup" style={{ marginTop: 4 * unit }}>
@@ -112,14 +119,24 @@ function Word({ name, label, count, countTestID, countLabel, unit, active, onPre
       accessibilityRole="radio"
       accessibilityLabel={count === undefined ? `${label} cards` : `${label} cards, ${count}`}
       accessibilityState={{ checked: active }}
-      style={{ height: row, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+      style={{
+        height: row,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+      }}
     >
       <Animated.View style={wordStyle}>
         {/* Already very large, so it does not grow with the font size of the phone. */}
         <AppText
           weight="extraBold"
           allowFontScaling={false}
-          style={{ fontSize: size, lineHeight: line, marginVertical: (row - line) / 2, letterSpacing: GIANT_SPACING * size }}
+          style={{
+            fontSize: size,
+            lineHeight: line,
+            marginVertical: (row - line) / 2,
+            letterSpacing: GIANT_SPACING * size,
+          }}
         >
           {label.toLowerCase()}
         </AppText>

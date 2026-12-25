@@ -17,7 +17,13 @@ type Props<Layout> = {
 
 // The huge tilted card in the lower half of the screen. It fills the room that is left, and slides up with
 // everything on it.
-export function Poster<Layout extends { edge: number }>({ color, minHeight, layout, still = false, children }: Props<Layout>) {
+export function Poster<Layout extends { edge: number }>({
+  color,
+  minHeight,
+  layout,
+  still = false,
+  children,
+}: Props<Layout>) {
   const { width } = useWindowDimensions();
   const [ref, height, onLayout] = useMeasuredHeight();
   // The soft poster has the shape of the yellow one, so it is only below that one.

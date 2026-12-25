@@ -16,7 +16,10 @@ export function MissedKey({ label, atRest }: { label: string; atRest: SharedValu
   const theme = useTheme();
 
   return (
-    <ShownAtRest atRest={atRest} style={[StyleSheet.absoluteFill, { top: KEY.lift, paddingTop: KEY.edge }]}>
+    <ShownAtRest
+      atRest={atRest}
+      style={[StyleSheet.absoluteFill, { top: KEY.lift, paddingTop: KEY.edge }]}
+    >
       <View style={[styles.flat, { borderStyle: MISSED.border, borderColor: theme[MISSED.color] }]}>
         <KeyLabel icon="close" big label={label} color="textPrimary" labelColor={MISSED.color} />
       </View>
@@ -25,5 +28,11 @@ export function MissedKey({ label, atRest }: { label: string; atRest: SharedValu
 }
 
 const styles = StyleSheet.create({
-  flat: { height: KEY.height, alignItems: 'center', justifyContent: 'center', borderRadius: KEY.radius, borderWidth: DASHES },
+  flat: {
+    height: KEY.height,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: KEY.radius,
+    borderWidth: DASHES,
+  },
 });

@@ -7,6 +7,8 @@ import type { SwipeCardState } from './useSwipeCard';
 // `answered` is how far React is. When the pile is further than that, React's result is of an older card: also 0.
 export function useAtRest({ index, wayX, wayY }: SwipeCardState, answered: number) {
   return useDerivedValue(() =>
-    index.value === answered ? interpolate(strongest(wayX.value, wayY.value), [0.05, 0.3], [1, 0], 'clamp') : 0,
+    index.value === answered
+      ? interpolate(strongest(wayX.value, wayY.value), [0.05, 0.3], [1, 0], 'clamp')
+      : 0,
   );
 }

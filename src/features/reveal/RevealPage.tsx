@@ -1,6 +1,11 @@
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { interpolate, useAnimatedStyle, useReducedMotion, useSharedValue } from 'react-native-reanimated';
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+} from 'react-native-reanimated';
 
 import { Button } from '@/components/Button';
 import { FadeUp } from '@/components/FadeUp';
@@ -59,14 +64,18 @@ export function RevealPage({ reward, beat, onFinish, onDone }: Props) {
   // The end: the card gets smaller and everything else fades, while Today appears.
   const leave = useSharedValue(0);
   useCrossing(leave, GONE, onDone);
-  const restStyle = useAnimatedStyle(() => ({ opacity: interpolate(leave.value, [0, GONE], [1, 0], 'clamp') }));
+  const restStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(leave.value, [0, GONE], [1, 0], 'clamp'),
+  }));
   const goToday = () => {
     leave.value = tween(LEAVE, 1, EASE_IN_OUT);
   };
   const shrink = 1 - WON_CARD / (CARD.size * restScale);
   const leaveStyle = useAnimatedStyle(() => ({
     opacity: interpolate(leave.value, [0, GONE, 1], [1, 1, 0]),
-    transform: still ? [] : [{ translateY: SINK * leave.value }, { scale: 1 - shrink * leave.value }],
+    transform: still
+      ? []
+      : [{ translateY: SINK * leave.value }, { scale: 1 - shrink * leave.value }],
   }));
 
   const handStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 - 0.08 * tap.value }] }));
@@ -79,15 +88,34 @@ export function RevealPage({ reward, beat, onFinish, onDone }: Props) {
   return (
     <>
       {darkAt ? (
-        <DarkStatusBar time={moment.time} darkAt={darkAt[still ? 'still' : 'play']} startsDark={revealed} leave={leave} lightAt={GONE / 2} />
+        <DarkStatusBar
+          time={moment.time}
+          darkAt={darkAt[still ? 'still' : 'play']}
+          startsDark={revealed}
+          leave={leave}
+          lightAt={GONE / 2}
+        />
       ) : null}
       <Page>
         <Animated.View style={[StyleSheet.absoluteFill, restStyle]}>
           <Animated.View style={[StyleSheet.absoluteFill, ready.wordsStyle]}>
-            <Title shown={!revealed} size={84} text="it’s here" dot={UNKNOWN} style={moment.waitingStyle} />
+            <Title
+              shown={!revealed}
+              size={84}
+              text="it’s here"
+              dot={UNKNOWN}
+              style={moment.waitingStyle}
+            />
           </Animated.View>
           {Behind ? <Behind time={moment.time} still={still} /> : null}
-          <Title shown={revealed} size={108} text="yours" color={ink} dot={RARITIES[card.rarity]} style={moment.yoursStyle} />
+          <Title
+            shown={revealed}
+            size={108}
+            text="yours"
+            color={ink}
+            dot={RARITIES[card.rarity]}
+            style={moment.yoursStyle}
+          />
           <Animated.View
             accessibilityElementsHidden={!revealed}
             importantForAccessibility={revealed ? 'auto' : 'no-hide-descendants'}
@@ -102,23 +130,37 @@ export function RevealPage({ reward, beat, onFinish, onDone }: Props) {
           </Animated.View>
         </Animated.View>
 
-        <View pointerEvents="box-none" style={middleAt(CARD.x, CARD.y, CARD.size, frameSizes(CARD.size).height, -3)}>
+        <View
+          pointerEvents="box-none"
+          style={middleAt(CARD.x, CARD.y, CARD.size, frameSizes(CARD.size).height, -3)}
+        >
           <Animated.View style={leaveStyle}>
             <Animated.View style={ready.cardStyle}>
-              <TurningCard card={card} width={CARD.size} beat={beat} moment={moment} onPress={turnOver} />
+              <TurningCard
+                card={card}
+                width={CARD.size}
+                beat={beat}
+                moment={moment}
+                onPress={turnOver}
+              />
             </Animated.View>
           </Animated.View>
         </View>
 
         {waiting ? (
-          <FadeUp delay={300} style={{ position: 'absolute', left: 226, top: 560, pointerEvents: 'none' }}>
+          <FadeUp
+            delay={300}
+            style={{ position: 'absolute', left: 226, top: 560, pointerEvents: 'none' }}
+          >
             <Animated.View style={handStyle}>
               <Hand />
             </Animated.View>
           </FadeUp>
         ) : null}
 
-        <Animated.View style={[{ position: 'absolute', left: 17, top: 786, width: 378 }, restStyle]}>
+        <Animated.View
+          style={[{ position: 'absolute', left: 17, top: 786, width: 378 }, restStyle]}
+        >
           {waiting ? (
             <FadeUp key="reveal" delay={0}>
               <Button flat testID="reveal-button" label="Reveal my card" onPress={turnOver} />
@@ -138,7 +180,9 @@ export function RevealPage({ reward, beat, onFinish, onDone }: Props) {
           ) : null}
         </Animated.View>
 
-        {beat === 'streak' ? <StreakPage reward={reward} fadeStyle={ready.streakStyle} skipped={streakSkipped} /> : null}
+        {beat === 'streak' ? (
+          <StreakPage reward={reward} fadeStyle={ready.streakStyle} skipped={streakSkipped} />
+        ) : null}
       </Page>
       {beat === 'streak' || beat === 'revealing' ? (
         <Pressable
@@ -172,7 +216,12 @@ function Title({ shown, size, text, color, dot, style }: TitleProps) {
       importantForAccessibility={shown ? 'yes' : 'no-hide-descendants'}
       style={[{ position: 'absolute', left: 0, right: 0, top: 80, height: 150 }, style]}
     >
-      <Word size={size} color={color} dot={dot} style={{ transform: [{ translateX: 24 }, { translateY: 110 }] }}>
+      <Word
+        size={size}
+        color={color}
+        dot={dot}
+        style={{ transform: [{ translateX: 24 }, { translateY: 110 }] }}
+      >
         {text}
       </Word>
     </Animated.View>

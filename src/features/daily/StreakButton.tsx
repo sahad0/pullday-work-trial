@@ -14,7 +14,13 @@ export type StreakProps = {
 };
 
 // Around the flame and the number, everywhere on Today. A tap opens the streak sheet.
-export function StreakButton({ streak, best, week, style, children }: StreakProps & { style: ViewStyle; children: ReactNode }) {
+export function StreakButton({
+  streak,
+  best,
+  week,
+  style,
+  children,
+}: StreakProps & { style: ViewStyle; children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const close = useCallback(() => setIsOpen(false), []);
   useCloseOnLeave(close);

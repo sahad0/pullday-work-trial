@@ -12,7 +12,10 @@ export function SwipeHint({ y }: { y: number }) {
 
   return (
     <Page>
-      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: y, alignItems: 'center' }}>
+      <View
+        pointerEvents="none"
+        style={{ position: 'absolute', left: 0, right: 0, top: y, alignItems: 'center' }}
+      >
         <View
           style={{
             position: 'absolute',

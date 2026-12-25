@@ -42,7 +42,12 @@ export default function TodayScreen() {
   if (me.data && loaded) {
     return (
       <LandingProvider value={landing}>
-        <TodayContent me={me.data} daily={daily.data} collection={collection.data} onRefresh={reload} />
+        <TodayContent
+          me={me.data}
+          daily={daily.data}
+          collection={collection.data}
+          onRefresh={reload}
+        />
       </LandingProvider>
     );
   }
@@ -53,14 +58,22 @@ export default function TodayScreen() {
     );
     return (
       <TodayLayout
-        button={{ label: 'Retry', onPress: reload, loading: queries.some((query) => query.isFetching) }}
+        button={{
+          label: 'Retry',
+          onPress: reload,
+          loading: queries.some((query) => query.isFetching),
+        }}
         onRefresh={reload}
       >
         <TodayHeader />
         <View style={{ flex: 1, paddingHorizontal: BUTTON_MARGIN }}>
           <StateView
             title={offline ? "Today's pull isn't loaded yet." : "Today's pull didn't load."}
-            message={offline ? "Connect to the internet to get today's cards." : 'Something went wrong. Try again.'}
+            message={
+              offline
+                ? "Connect to the internet to get today's cards."
+                : 'Something went wrong. Try again.'
+            }
           />
         </View>
       </TodayLayout>

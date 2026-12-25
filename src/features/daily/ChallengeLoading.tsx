@@ -18,7 +18,12 @@ export function ChallengeLoading({ onBack }: { onBack: () => void }) {
     <>
       <ChallengeTop total={TOTAL} onBack={onBack} />
       <Page>
-        <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={WORD_PLACE}>
+        <View
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={WORD_PLACE}
+        >
           <Big size={92}>{`${TOTAL} cards`}</Big>
         </View>
         <StillCard {...CARD_PLACE} back={WAITING_BACK} />
@@ -27,7 +32,14 @@ export function ChallengeLoading({ onBack }: { onBack: () => void }) {
           align="center"
           accessibilityLiveRegion="polite"
           maxFontSizeMultiplier={1.4}
-          style={{ position: 'absolute', left: 28, right: 28, top: KEYS_Y, fontSize: 22, lineHeight: 32 }}
+          style={{
+            position: 'absolute',
+            left: 28,
+            right: 28,
+            top: KEYS_Y,
+            fontSize: 22,
+            lineHeight: 32,
+          }}
         >
           Getting today’s cards
         </AppText>

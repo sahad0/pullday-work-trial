@@ -1,15 +1,28 @@
 // Checks every response against api/contract.ts, field by field.
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
-import { ALL_CARDS, assertOk, deckFromSpec, newEmail, newUser, noonTimezone, PASSWORD, request } from './helpers.mjs';
+import {
+  ALL_CARDS,
+  assertOk,
+  deckFromSpec,
+  newEmail,
+  newUser,
+  noonTimezone,
+  PASSWORD,
+  request,
+} from './helpers.mjs';
 
 const isText = (value) => typeof value === 'string' && value.length > 0;
 const isWhole = Number.isInteger;
 const isBoolean = (value) => typeof value === 'boolean';
 const isDay = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
-const isTime = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(value);
+const isTime = (value) =>
+  typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(value);
 const orNull = (check) => (value) => value === null || check(value);
-const oneOf = (...allowed) => (value) => allowed.includes(value);
+const oneOf =
+  (...allowed) =>
+  (value) =>
+    allowed.includes(value);
 const listOf = (check) => (value) => Array.isArray(value) && value.every(check);
 
 function assertShape(value, shape, name) {
@@ -74,7 +87,8 @@ test('sign up and log in match Session', async () => {
   const body = { email: newEmail(), password: PASSWORD, timezone: noonTimezone() };
   const signUp = assertOk(await request('POST', '/auth/signup', { body }));
   const logIn = assertOk(await request('POST', '/auth/login', { body }));
-  for (const session of [signUp, logIn]) assertShape(session, { token: isText, userId: isText }, 'session');
+  for (const session of [signUp, logIn])
+    assertShape(session, { token: isText, userId: isText }, 'session');
   assert.equal(logIn.userId, signUp.userId);
   assert.notEqual(logIn.token, signUp.token);
 });
@@ -112,7 +126,11 @@ test('/daily matches DailyChallenge with exactly 8 cards', async () => {
   assertShape(daily, { day: isDay, completed: isBoolean, serverTime: isTime }, 'daily');
   assert.equal(daily.cards.length, 8);
   daily.cards.forEach(assertCard);
-  assert.deepEqual(daily.cards.map((card) => card.id), deckFromSpec(user.userId, daily.day), 'the deck formula in SPEC.md');
+  assert.deepEqual(
+    daily.cards.map((card) => card.id),
+    deckFromSpec(user.userId, daily.day),
+    'the deck formula in SPEC.md',
+  );
   assert.equal(daily.reward, null);
   assert.deepEqual(daily.config, {
     cardsPerDay: 8,
@@ -136,7 +154,10 @@ test('/collection matches the contract', async () => {
   await fresh.finishToday();
   const { cardIds, items } = await fresh.collection();
   assert.ok(listOf(isText)(cardIds));
-  assert.deepEqual(items.map((item) => item.cardId), cardIds);
+  assert.deepEqual(
+    items.map((item) => item.cardId),
+    cardIds,
+  );
   assertShape(items[0], { cardId: isText, acquiredDay: isDay }, 'item');
 });
 

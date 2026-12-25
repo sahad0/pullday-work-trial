@@ -9,7 +9,8 @@ import { CARD_RATIO } from './BlankCard';
 import { LogoMark } from './Logo';
 import { Sparkle } from './Shapes';
 
-export type CardBackVariant = 'logo' | 'sparkle' | 'gold' | 'allYours' | 'goldStar' | 'violetStar' | 'common' | 'rare' | 'holo';
+export type CardBackVariant =
+  'logo' | 'sparkle' | 'gold' | 'allYours' | 'goldStar' | 'violetStar' | 'common' | 'rare' | 'holo';
 
 // The shapes are parts of the card's width. Some are larger than the card, and its edge crops them.
 type ArtProps = { width: number };
@@ -21,7 +22,10 @@ export const CORNER = 0.1; // the round corner of a drawn card, the same way
 
 // The violet and the gold cards belong to the brand, on sign-in, the introduction and Today. They never take
 // the colours of a rarity, also when those change.
-const VARIANTS: Record<CardBackVariant, { color: ColorName; edge: ColorName; line?: ColorName; Art: ComponentType<ArtProps> }> = {
+const VARIANTS: Record<
+  CardBackVariant,
+  { color: ColorName; edge: ColorName; line?: ColorName; Art: ComponentType<ArtProps> }
+> = {
   logo: { color: 'primary', edge: 'primaryEdge', Art: LogoArt },
   sparkle: { color: 'primary', edge: 'primaryEdge', Art: SparkleArt },
   gold: { color: 'accent', edge: 'accentEdge', Art: GoldArt },
@@ -55,7 +59,14 @@ export function CardBack({ width, variant = 'logo' }: ArtProps & { variant?: Car
       }}
     >
       <Art width={width} />
-      {line ? <View style={[StyleSheet.absoluteFill, { borderWidth: width * LINE, borderRadius: width * CORNER, borderColor: theme[line] }]} /> : null}
+      {line ? (
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            { borderWidth: width * LINE, borderRadius: width * CORNER, borderColor: theme[line] },
+          ]}
+        />
+      ) : null}
     </View>
   );
 }
@@ -86,7 +97,12 @@ function RareArt({ width }: ArtProps) {
   return <StarArt width={width} circle={rare.shine} logo={rare.mark} star={rare.mark} />;
 }
 
-function StarArt({ width, circle, logo, star }: ArtProps & { circle: ColorName; logo: ColorName; star: ColorName }) {
+function StarArt({
+  width,
+  circle,
+  logo,
+  star,
+}: ArtProps & { circle: ColorName; logo: ColorName; star: ColorName }) {
   return (
     <>
       <Circle size={width * 1.15} left={width * -0.42} top={width * -0.5} color={circle} />
@@ -135,8 +151,20 @@ function AllYoursArt({ width }: ArtProps) {
   return (
     <>
       <GoldStarArt width={width} />
-      <BigWord color="onAccent" text="all" size={width * 0.4} left={width * 0.09} baseline={width * 0.4} />
-      <BigWord color="onAccent" text="yours" size={width * 0.285} left={width * 0.09} baseline={width * 0.68} />
+      <BigWord
+        color="onAccent"
+        text="all"
+        size={width * 0.4}
+        left={width * 0.09}
+        baseline={width * 0.4}
+      />
+      <BigWord
+        color="onAccent"
+        text="yours"
+        size={width * 0.285}
+        left={width * 0.09}
+        baseline={width * 0.68}
+      />
     </>
   );
 }
@@ -161,7 +189,13 @@ function CornerStarArt({ width, circle, star }: ArtProps & { circle: ColorName; 
   );
 }
 
-type BigWordProps = { text: string; size: number; left: number; baseline: number; color: ColorName };
+type BigWordProps = {
+  text: string;
+  size: number;
+  left: number;
+  baseline: number;
+  color: ColorName;
+};
 
 // A word on a drawn card. It stands on the line `baseline`.
 export function BigWord({ text, size, left, baseline, color }: BigWordProps) {
@@ -171,7 +205,12 @@ export function BigWord({ text, size, left, baseline, color }: BigWordProps) {
         weight="extraBold"
         color={color}
         allowFontScaling={false}
-        style={{ fontSize: size, lineHeight: GIANT_LINE * size, letterSpacing: GIANT_SPACING * size, overflow: GIANT_OVERFLOW }}
+        style={{
+          fontSize: size,
+          lineHeight: GIANT_LINE * size,
+          letterSpacing: GIANT_SPACING * size,
+          overflow: GIANT_OVERFLOW,
+        }}
       >
         {text}
       </AppText>
@@ -179,20 +218,42 @@ export function BigWord({ text, size, left, baseline, color }: BigWordProps) {
   );
 }
 
-type AtProps = { left: number; top: number; transform?: ViewStyle['transform']; children: ReactNode };
+type AtProps = {
+  left: number;
+  top: number;
+  transform?: ViewStyle['transform'];
+  children: ReactNode;
+};
 
 function At({ children, ...place }: AtProps) {
   return <View style={[styles.at, place]}>{children}</View>;
 }
 
-function Circle({ size, left, top, color }: { size: number; left: number; top: number; color: ColorName }) {
+function Circle({
+  size,
+  left,
+  top,
+  color,
+}: {
+  size: number;
+  left: number;
+  top: number;
+  color: ColorName;
+}) {
   const theme = useTheme();
 
   return (
     <View
       style={[
         styles.at,
-        { left, top, width: size, height: size, borderRadius: size / 2, backgroundColor: theme[color] },
+        {
+          left,
+          top,
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: theme[color],
+        },
       ]}
     />
   );

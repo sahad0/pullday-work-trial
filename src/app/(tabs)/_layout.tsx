@@ -10,7 +10,10 @@ export default function TabLayout() {
   return (
     <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
       <Tabs.Screen name="index" options={{ title: 'Today', tabBarButtonTestID: 'tab-today' }} />
-      <Tabs.Screen name="collection" options={{ title: 'Binder', tabBarButtonTestID: 'tab-collection' }} />
+      <Tabs.Screen
+        name="collection"
+        options={{ title: 'Binder', tabBarButtonTestID: 'tab-collection' }}
+      />
     </Tabs>
   );
 }

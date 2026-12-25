@@ -3,7 +3,13 @@ import { View } from 'react-native';
 import { BestCorner } from './BestCorner';
 import { Poster } from './Poster';
 import { PullCards } from './PullCards';
-import { keepsakePlace, MIN_HEIGHT, pullLayout, type PullLayout, type PullWords } from './pullLayout';
+import {
+  keepsakePlace,
+  MIN_HEIGHT,
+  pullLayout,
+  type PullLayout,
+  type PullWords,
+} from './pullLayout';
 import { PullTitle } from './PullTitle';
 import { SoftBars } from './SoftBars';
 
@@ -21,7 +27,14 @@ export function PullPoster({ words, best, still = false }: Props) {
         <>
           {best === undefined ? <PullCards layout={layout} still={still} /> : null}
           {still ? <SoftBars layout={layout} color="accentSoft" /> : null}
-          {words ? <PullTitle layout={layout} words={words} corner={best === undefined ? 'pair' : 'keepsake'} still={still} /> : null}
+          {words ? (
+            <PullTitle
+              layout={layout}
+              words={words}
+              corner={best === undefined ? 'pair' : 'keepsake'}
+              still={still}
+            />
+          ) : null}
           {best !== undefined ? <Keepsake layout={layout} best={best} /> : null}
         </>
       )}

@@ -15,7 +15,8 @@ const ACTIONS = {
 export type ActionName = keyof typeof ACTIONS;
 
 function errorText(error: Error, name?: ActionName): string {
-  const { code, message } = error instanceof ApiError ? error : { code: 'unknown', message: error.message };
+  const { code, message } =
+    error instanceof ApiError ? error : { code: 'unknown', message: error.message };
   switch (code) {
     case 'network':
     case 'timeout':

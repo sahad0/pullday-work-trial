@@ -55,7 +55,11 @@ export default function RootLayout() {
                 {/* See-through, so the card flies above the real binder. The page fades itself in and out. */}
                 <Stack.Screen
                   name="card/[id]"
-                  options={{ presentation: 'transparentModal', animation: 'none', headerShown: false }}
+                  options={{
+                    presentation: 'transparentModal',
+                    animation: 'none',
+                    headerShown: false,
+                  }}
                 />
                 <Stack.Screen
                   name="sort"

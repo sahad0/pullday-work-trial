@@ -24,7 +24,9 @@ export function PosterWords({ lines, spoken, isHeader = false }: Props) {
           key={text}
           size={size}
           color={color}
-          style={{ transform: [{ translateX: x }, { translateY: y }, { rotate: `${POSTER_TILT}deg` }] }}
+          style={{
+            transform: [{ translateX: x }, { translateY: y }, { rotate: `${POSTER_TILT}deg` }],
+          }}
         >
           {text}
         </Word>

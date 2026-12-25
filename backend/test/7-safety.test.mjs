@@ -6,8 +6,18 @@ import { createServer } from 'node:net';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-  ALL_CARDS, assertError, assertOk, connectToDatabase, finishRequest, logIn, newEmail, newUser,
-  noonTimezone, PASSWORD, request, SUPABASE_URL,
+  ALL_CARDS,
+  assertError,
+  assertOk,
+  connectToDatabase,
+  finishRequest,
+  logIn,
+  newEmail,
+  newUser,
+  noonTimezone,
+  PASSWORD,
+  request,
+  SUPABASE_URL,
 } from './helpers.mjs';
 
 const sql = connectToDatabase();
@@ -95,7 +105,9 @@ test('one user cannot read or finish for another user', async () => {
 test('sign up refuses a short password, a bad email and an email already in use', async () => {
   const email = newEmail();
   const signUp = (changes) =>
-    request('POST', '/auth/signup', { body: { email, password: PASSWORD, timezone: noonTimezone(), ...changes } });
+    request('POST', '/auth/signup', {
+      body: { email, password: PASSWORD, timezone: noonTimezone(), ...changes },
+    });
 
   assertError(await signUp({ password: '12345' }), 400);
   assertError(await signUp({ email: 'not-an-email' }), 400);
@@ -143,8 +155,14 @@ test('a broken cursor is refused, not a server error', async () => {
   const { token } = await newUser();
   const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
   const cursors = [
-    'garbage', '%00', '{}', encode(null), encode([]), encode({ sortValue: 1, id: 2 }),
-    encode({ sortValue: 'abc', id: 'c_0001' }), encode({ sortValue: '99999999999999', id: 'c_0001' }),
+    'garbage',
+    '%00',
+    '{}',
+    encode(null),
+    encode([]),
+    encode({ sortValue: 1, id: 2 }),
+    encode({ sortValue: 'abc', id: 'c_0001' }),
+    encode({ sortValue: '99999999999999', id: 'c_0001' }),
   ];
   for (const cursor of cursors) {
     assertError(await request('GET', `/cards?sort=price&cursor=${cursor}`, { token }), 400);
@@ -154,7 +172,16 @@ test('a broken cursor is refused, not a server error', async () => {
 test('odd limits, sorts and ids never cause a server error', async () => {
   const user = await newUser();
   const { token } = user;
-  for (const query of ['limit=0', 'limit=-1', 'limit=abc', 'limit=1.5', 'limit=', 'sort=story', 'order=up', 'q=%00']) {
+  for (const query of [
+    'limit=0',
+    'limit=-1',
+    'limit=abc',
+    'limit=1.5',
+    'limit=',
+    'sort=story',
+    'order=up',
+    'q=%00',
+  ]) {
     const { status, text } = await request('GET', `/cards?${query}`, { token });
     assert.ok(status < 500, `${query} gave ${status}: ${text}`);
   }
@@ -164,15 +191,21 @@ test('odd limits, sorts and ids never cause a server error', async () => {
   assertError(await request('GET', '/cards/nope', { token }), 404, 'card_not_found');
   for (const id of ["'", '%25', '%00', '%E0%A4%A', 'x'.repeat(2000)]) {
     const { status, text } = await request('GET', `/cards/${id}`, { token });
-    assert.ok(status === 404 || status === 400, `/cards/${id.slice(0, 20)} gave ${status}: ${text}`);
+    assert.ok(
+      status === 404 || status === 400,
+      `/cards/${id.slice(0, 20)} gave ${status}: ${text}`,
+    );
   }
 });
 
 test('a missing, broken or wrongly typed body is refused, not a server error', async () => {
   const { token } = await newUser();
   const routes = [
-    ['POST', '/auth/signup'], ['POST', '/auth/login'], ['PUT', '/me/timezone'],
-    ['POST', '/daily/complete'], ['POST', '/debug/time'],
+    ['POST', '/auth/signup'],
+    ['POST', '/auth/login'],
+    ['PUT', '/me/timezone'],
+    ['POST', '/daily/complete'],
+    ['POST', '/debug/time'],
   ];
   for (const [method, path] of routes) {
     for (const rawBody of [undefined, '', '{', 'null', '[]', '"text"', '5', '{}']) {
@@ -193,8 +226,14 @@ test('a zero byte in any text field is refused, not a server error', async () =>
   const bad = 'a\u0000b';
   const good = { email: newEmail(), password: PASSWORD, timezone: noonTimezone() };
 
-  assertError(await request('POST', '/auth/signup', { body: { ...good, email: `${bad}@test.pullday.dev` } }), 400);
-  assertError(await request('POST', '/auth/signup', { body: { ...good, password: `password${bad}` } }), 400);
+  assertError(
+    await request('POST', '/auth/signup', { body: { ...good, email: `${bad}@test.pullday.dev` } }),
+    400,
+  );
+  assertError(
+    await request('POST', '/auth/signup', { body: { ...good, password: `password${bad}` } }),
+    400,
+  );
   assertError(await request('PUT', '/me/timezone', { token, body: { timezone: bad } }), 400);
   assertError(await user.tryFinish(finishRequest(day, cards, { requestId: bad })), 400);
 });
@@ -212,12 +251,19 @@ async function freePort() {
 
 async function withLocalServer(debugTools, run) {
   const port = await freePort();
-  const env = { ...process.env, PORT: String(port), DATABASE_URL: process.env.DATABASE_URL_SESSION };
+  const env = {
+    ...process.env,
+    PORT: String(port),
+    DATABASE_URL: process.env.DATABASE_URL_SESSION,
+  };
   delete env.DEBUG_TOOLS;
   if (debugTools !== undefined) env.DEBUG_TOOLS = debugTools;
 
   const folder = fileURLToPath(new URL('..', import.meta.url));
-  const server = spawn(process.execPath, ['--import', 'tsx', 'src/dev-server.ts'], { cwd: folder, env });
+  const server = spawn(process.execPath, ['--import', 'tsx', 'src/dev-server.ts'], {
+    cwd: folder,
+    env,
+  });
   let output = '';
   server.stderr.on('data', (data) => (output += data));
   try {
@@ -255,7 +301,9 @@ test('search text that looks like SQL is plain text to our server', async () => 
   const { token } = await newUser();
   await withLocalServer('0', async (baseUrl) => {
     for (const q of ["'; drop table cards; --", "' or 1=1", "' union select 1"]) {
-      const page = assertOk(await request('GET', `/cards?q=${encodeURIComponent(q)}`, { baseUrl, token }));
+      const page = assertOk(
+        await request('GET', `/cards?q=${encodeURIComponent(q)}`, { baseUrl, token }),
+      );
       assert.deepEqual(page, { items: [], nextCursor: null });
     }
     assert.equal(assertOk(await request('GET', '/cards', { baseUrl, token })).items.length, 50);
@@ -267,11 +315,14 @@ test('search text that looks like SQL is plain text to our server', async () => 
 test("tables cannot be read or written through Supabase's own API with the public key", async () => {
   const key = process.env.SUPABASE_ANON_KEY;
   const headers = { apikey: key, Authorization: `Bearer ${key}` };
-  const call = (method, path, body) => request(method, path, { baseUrl: SUPABASE_URL, headers, body });
+  const call = (method, path, body) =>
+    request(method, path, { baseUrl: SUPABASE_URL, headers, body });
   assertOk(await call('GET', '/auth/v1/settings')); // The key itself works.
 
   const schema = readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8');
-  const tables = [...schema.matchAll(/create table if not exists public\.(\w+)/g)].map((match) => match[1]);
+  const tables = [...schema.matchAll(/create table if not exists public\.(\w+)/g)].map(
+    (match) => match[1],
+  );
   assert.equal(tables.length, 6);
 
   for (const table of tables) {

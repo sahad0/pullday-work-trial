@@ -23,7 +23,16 @@ type NameProps = {
 
 // It rises from behind the card, and then the full stop drops in. Part of the picture and already very
 // large, so it does not grow with the font size of the phone.
-export function GiantName({ lines, size, baseline, label, unit, opacity, skin, flight }: NameProps) {
+export function GiantName({
+  lines,
+  size,
+  baseline,
+  label,
+  unit,
+  opacity,
+  skin,
+  flight,
+}: NameProps) {
   const theme = useTheme();
   const { progress } = flight;
   const riseStyle = useAnimatedStyle(() => {
@@ -32,16 +41,26 @@ export function GiantName({ lines, size, baseline, label, unit, opacity, skin, f
   });
   const dropStyle = useAnimatedStyle(() => {
     const shown = interpolate(progress.value, [0.8, 1], [0, 1], 'clamp');
-    return { opacity: shown, transform: [{ translateY: (shown - 1) * size * 0.9 }, { rotate: `${9 * shown}deg` }] };
+    return {
+      opacity: shown,
+      transform: [{ translateY: (shown - 1) * size * 0.9 }, { rotate: `${9 * shown}deg` }],
+    };
   });
-  const dot = { width: GIANT_DOT.width * size, height: GIANT_DOT.height * size, borderRadius: GIANT_DOT.corner * size };
+  const dot = {
+    width: GIANT_DOT.width * size,
+    height: GIANT_DOT.height * size,
+    borderRadius: GIANT_DOT.corner * size,
+  };
 
   return (
     <Animated.View
       accessible
       accessibilityRole="header"
       accessibilityLabel={label}
-      style={[{ position: 'absolute', left: 22 * unit, right: 0, top: baseline - GIANT_BASELINE * size }, riseStyle]}
+      style={[
+        { position: 'absolute', left: 22 * unit, right: 0, top: baseline - GIANT_BASELINE * size },
+        riseStyle,
+      ]}
     >
       {lines.map((line, index) => (
         <View
@@ -57,16 +76,42 @@ export function GiantName({ lines, size, baseline, label, unit, opacity, skin, f
             weight="extraBold"
             allowFontScaling={false}
             numberOfLines={1}
-            style={{ fontSize: size, lineHeight: GIANT_LINE * size, letterSpacing: GIANT_SPACING * size, opacity }}
+            style={{
+              fontSize: size,
+              lineHeight: GIANT_LINE * size,
+              letterSpacing: GIANT_SPACING * size,
+              opacity,
+            }}
           >
             {line}
           </AppText>
           {index === lines.length - 1 ? (
             <Animated.View
-              style={[{ marginLeft: DOT_GAP * size, marginBottom: (GIANT_LINE - GIANT_BASELINE) * size }, dropStyle]}
+              style={[
+                { marginLeft: DOT_GAP * size, marginBottom: (GIANT_LINE - GIANT_BASELINE) * size },
+                dropStyle,
+              ]}
             >
-              <View style={[dot, { position: 'absolute', top: GIANT_DOT.edge * size, backgroundColor: theme[skin.edge] }]} />
-              <View style={[dot, { borderWidth: GIANT_DOT.line * size, borderColor: theme[skin.line], backgroundColor: theme[skin.face] }]} />
+              <View
+                style={[
+                  dot,
+                  {
+                    position: 'absolute',
+                    top: GIANT_DOT.edge * size,
+                    backgroundColor: theme[skin.edge],
+                  },
+                ]}
+              />
+              <View
+                style={[
+                  dot,
+                  {
+                    borderWidth: GIANT_DOT.line * size,
+                    borderColor: theme[skin.line],
+                    backgroundColor: theme[skin.face],
+                  },
+                ]}
+              />
             </Animated.View>
           ) : null}
         </View>

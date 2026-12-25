@@ -137,7 +137,8 @@ async function worker(queue) {
       return;
     }
     const finished = done + failed.length;
-    if (finished % 50 === 0) console.log(`${finished} cards, ${failed.length} failed, ${seconds()} s`);
+    if (finished % 50 === 0)
+      console.log(`${finished} cards, ${failed.length} failed, ${seconds()} s`);
   }
 }
 
@@ -158,7 +159,9 @@ try {
   await Promise.all(Array.from({ length: CONCURRENCY }, () => worker(queue)));
 
   console.log(`done ${done}, failed ${failed.length}, ${seconds()} s`);
-  console.log(`downloaded ${megabytes(bytesDownloaded)} MB, uploaded ${megabytes(bytesUploaded)} MB`);
+  console.log(
+    `downloaded ${megabytes(bytesDownloaded)} MB, uploaded ${megabytes(bytesUploaded)} MB`,
+  );
   for (const line of failed.sort()) console.log(`  ${line}`);
   if (stopError) {
     console.error(`stopped early: ${stopError.message}`);

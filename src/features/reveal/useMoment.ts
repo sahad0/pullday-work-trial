@@ -1,6 +1,12 @@
 import { useEffect, useEffectEvent } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import { interpolate, useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue } from 'react-native-reanimated';
+import {
+  interpolate,
+  useAnimatedStyle,
+  useDerivedValue,
+  useReducedMotion,
+  useSharedValue,
+} from 'react-native-reanimated';
 
 import type { ServerCard } from '@/api/types';
 import { RARITY_EFFECTS } from '@/components/rarityEffects';
@@ -9,7 +15,16 @@ import { playHaptics } from '@/utils/playHaptics';
 
 import { MOMENTS } from './moments';
 import { progress, REST } from './moments/moment';
-import { LINEAR, NO_SKIP_BEFORE, SHADOW_BACK, SKIP, tween, useCrossing, WAITING_GONE, whenDone } from './timing';
+import {
+  LINEAR,
+  NO_SKIP_BEFORE,
+  SHADOW_BACK,
+  SKIP,
+  tween,
+  useCrossing,
+  WAITING_GONE,
+  whenDone,
+} from './timing';
 import type { Beat } from './useBeat';
 
 const PERSPECTIVE = 1100;
@@ -27,7 +42,8 @@ export function useMoment({ beat, card, onEnd }: Options) {
   const time = useSharedValue(beat === 'revealed' ? end : 0);
 
   const followBeat = useEffectEvent(() => {
-    if (beat === 'revealing') time.value = tween({ at: 0, duration: end }, end, LINEAR, whenDone(onEnd));
+    if (beat === 'revealing')
+      time.value = tween({ at: 0, duration: end }, end, LINEAR, whenDone(onEnd));
     // After a skip. Without a skip it is there already.
     if (beat === 'revealed' && time.value < end) time.value = tween(SKIP, end, LINEAR);
   });
@@ -78,16 +94,34 @@ export function useMoment({ beat, card, onEnd }: Options) {
   const shadowStyle = useAnimatedStyle(() => {
     const gone = progress(time.value, WAITING_GONE);
     const back = progress(time.value, { at: end - SHADOW_BACK, duration: SHADOW_BACK });
-    return { opacity: Math.max(1 - gone, back), transform: [{ scale: frame.value.turn < 0.5 ? 1 : restScale }] };
+    return {
+      opacity: Math.max(1 - gone, back),
+      transform: [{ scale: frame.value.turn < 0.5 ? 1 : restScale }],
+    };
   });
 
   // "it's here" and the card behind go away at once.
-  const waitingStyle = useAnimatedStyle(() => ({ opacity: 1 - progress(time.value, WAITING_GONE) }));
+  const waitingStyle = useAnimatedStyle(() => ({
+    opacity: 1 - progress(time.value, WAITING_GONE),
+  }));
   const nameStyle = useAnimatedStyle(() => ({ opacity: frame.value.words }));
   const yoursStyle = useAnimatedStyle(() => {
     const { words: seen, hop } = frame.value;
-    return { opacity: seen, transform: [{ translateY: interpolate(hop, [0, 1], [0, -30]) }, { rotate: `${-4 * hop}deg` }] };
+    return {
+      opacity: seen,
+      transform: [{ translateY: interpolate(hop, [0, 1], [0, -30]) }, { rotate: `${-4 * hop}deg` }],
+    };
   });
 
-  return { time, skip, shadowStyle, cardStyle, backStyle, frontStyle, waitingStyle, yoursStyle, nameStyle };
+  return {
+    time,
+    skip,
+    shadowStyle,
+    cardStyle,
+    backStyle,
+    frontStyle,
+    waitingStyle,
+    yoursStyle,
+    nameStyle,
+  };
 }

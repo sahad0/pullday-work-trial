@@ -27,7 +27,10 @@ function getFormat(timeZone?: string) {
 // What the clock on the wall shows in a timezone, counted as if it were UTC. Not with getHours() or
 // getDate(): Hermes keeps using the old timezone when the phone travels while the app is running.
 export function toWallClock(time: number, timeZone?: string): number {
-  const [year, month, day, hour, minute, second] = getFormat(timeZone).format(time).match(/\d+/g)!.map(Number);
+  const [year, month, day, hour, minute, second] = getFormat(timeZone)
+    .format(time)
+    .match(/\d+/g)!
+    .map(Number);
   return Date.UTC(year, month - 1, day, hour, minute, second);
 }
 
@@ -52,14 +55,19 @@ export function addDays(key: string, days: number): string {
 }
 
 // The moment a day starts in a timezone.
-export const startOfDay = (key: string, timeZone?: string) => fromWallClock(toUtcDate(key).getTime(), timeZone).getTime();
+export const startOfDay = (key: string, timeZone?: string) =>
+  fromWallClock(toUtcDate(key).getTime(), timeZone).getTime();
 
 // Works on the text: "2026-12-23" > "2026-12-22".
 export const laterDay = (a: string, b: string) => (a > b ? a : b);
 
 // "Dec 23"
 export function formatMonthDay(key: string): string {
-  return toUtcDate(key).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  return toUtcDate(key).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
 }
 
 // "Wednesday"

@@ -37,7 +37,10 @@ async function checkAllPages(sort, order, limit) {
   const expected = [...ALL_CARDS].sort((a, b) => sign * (COMPARE[sort](a, b) || compareIds(a, b)));
 
   assert.equal(new Set(cards.map((card) => card.id)).size, 1993, 'every card appears once');
-  assert.deepEqual(cards.map((card) => card.id), expected.map((card) => card.id));
+  assert.deepEqual(
+    cards.map((card) => card.id),
+    expected.map((card) => card.id),
+  );
 }
 
 for (const sort of Object.keys(COMPARE)) {

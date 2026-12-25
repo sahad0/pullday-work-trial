@@ -15,7 +15,8 @@ const keyFor = (userId: string) => userKey(userId, 'unrevealed');
 
 export const loadUnrevealed = (userId: string) => storage.getJson<Unrevealed>(keyFor(userId));
 
-export const saveUnrevealed = (userId: string, item: Unrevealed) => storage.setJson(keyFor(userId), item);
+export const saveUnrevealed = (userId: string, item: Unrevealed) =>
+  storage.setJson(keyFor(userId), item);
 
 export const clearUnrevealed = (userId: string) => storage.remove(keyFor(userId));
 

@@ -17,7 +17,14 @@ type Props<Layout> = {
 };
 
 // The violet poster: giant words, and one card on the corner.
-export function CornerPoster<Layout extends CornerLayout>({ minHeight, layout, lines, spoken, isHeader, corner }: Props<Layout>) {
+export function CornerPoster<Layout extends CornerLayout>({
+  minHeight,
+  layout,
+  lines,
+  spoken,
+  isHeader,
+  corner,
+}: Props<Layout>) {
   return (
     <Poster color="violet" minHeight={minHeight} layout={layout}>
       {(places) => (

@@ -28,7 +28,11 @@ export function SettingsSheet({ step, onStep }: Props) {
   const isAllowed = useIsAllowed(on);
 
   return (
-    <Sheet visible={step !== 'closed'} onClose={close} onBack={step === 'reminder' ? toMenu : close}>
+    <Sheet
+      visible={step !== 'closed'}
+      onClose={close}
+      onBack={step === 'reminder' ? toMenu : close}
+    >
       {step === 'reminder' ? (
         <>
           <SheetHeader

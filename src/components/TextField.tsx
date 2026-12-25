@@ -80,7 +80,9 @@ export function TextField({ label, error, icon, secure = false, ...rest }: Props
           <IconButton
             icon={hidden ? 'eye' : 'eyeOff'}
             onPress={toggle}
-            accessibilityLabel={hidden ? `Show ${label.toLowerCase()}` : `Hide ${label.toLowerCase()}`}
+            accessibilityLabel={
+              hidden ? `Show ${label.toLowerCase()}` : `Hide ${label.toLowerCase()}`
+            }
             color="textSecondary"
           />
         ) : null}

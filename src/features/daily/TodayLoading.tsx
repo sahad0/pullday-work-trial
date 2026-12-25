@@ -25,7 +25,11 @@ export function TodayLoading({ me, onArtLayout }: Props) {
   return (
     <TodayLayout poster={isSoft ? 'soft' : day === 'pull' ? 'yellow' : undefined}>
       <TodayHeader />
-      {me && day === 'other' ? <StreakLine streak={me.streak} /> : <StreakHero streak={me?.streak} />}
+      {me && day === 'other' ? (
+        <StreakLine streak={me.streak} />
+      ) : (
+        <StreakHero streak={me?.streak} />
+      )}
       {isSoft ? <SoftPoster /> : null}
       {day === 'pull' ? (
         <View onLayout={onArtLayout} style={{ flex: 1 }}>

@@ -20,5 +20,9 @@ export function PullTitle({ layout, words, corner, still }: Props) {
 
   // On a poster that slides up the words move with it. On one that lies still they come later.
   if (!still) return content;
-  return <Arrive order={2} style={StyleSheet.absoluteFill}>{content}</Arrive>;
+  return (
+    <Arrive order={2} style={StyleSheet.absoluteFill}>
+      {content}
+    </Arrive>
+  );
 }

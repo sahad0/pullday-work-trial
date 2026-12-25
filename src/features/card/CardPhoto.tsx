@@ -24,7 +24,10 @@ export function CardPhoto({ card, largeUrl, missing, width, onDisplay }: Props) 
   const large = usePhotoRetry(largeUrl);
   const { id, cardName, thumbUrl, rarity } = card;
   const colors = cardColors(rarity, !missing);
-  const shape = [StyleSheet.absoluteFill, { borderRadius: width * PHOTO_CORNER, borderCurve: 'continuous' }] as const;
+  const shape = [
+    StyleSheet.absoluteFill,
+    { borderRadius: width * PHOTO_CORNER, borderCurve: 'continuous' },
+  ] as const;
 
   return (
     <View>
@@ -48,7 +51,9 @@ export function CardPhoto({ card, largeUrl, missing, width, onDisplay }: Props) 
           />
         ) : null}
       </View>
-      {missing ? <View style={[shape, { backgroundColor: theme[colors.face], opacity: MISSING_VEIL }]} /> : null}
+      {missing ? (
+        <View style={[shape, { backgroundColor: theme[colors.face], opacity: MISSING_VEIL }]} />
+      ) : null}
     </View>
   );
 }

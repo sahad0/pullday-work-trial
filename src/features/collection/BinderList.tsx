@@ -32,7 +32,9 @@ export function BinderList({ binder, sizes, scrollY, header, noCards, ref }: Pro
   const { cards, query, filter } = binder;
 
   const renderItem = useCallback<ListRenderItem<BinderCard>>(
-    ({ item, index }) => <CardTile card={item} sizes={sizes} tilt={sizes.tilts[index % sizes.tilts.length]} />,
+    ({ item, index }) => (
+      <CardTile card={item} sizes={sizes} tilt={sizes.tilts[index % sizes.tilts.length]} />
+    ),
     [sizes],
   );
 
@@ -44,7 +46,12 @@ export function BinderList({ binder, sizes, scrollY, header, noCards, ref }: Pro
   let emptyContent = <SkeletonGrid sizes={sizes} />;
   if (binder.settled) {
     emptyContent = (
-      <EmptyBinder query={query} filter={filter} onClearSearch={() => binder.setText('')} noCards={noCards} />
+      <EmptyBinder
+        query={query}
+        filter={filter}
+        onClearSearch={() => binder.setText('')}
+        noCards={noCards}
+      />
     );
   } else if (binder.offline) {
     emptyContent = (
@@ -55,7 +62,11 @@ export function BinderList({ binder, sizes, scrollY, header, noCards, ref }: Pro
             ? "Search needs the internet. Your results come when you're back online."
             : "These cards are not saved on this phone. They come when you're back online."
         }
-        action={binder.paused ? undefined : { label: 'Retry', onPress: binder.retry, loading: binder.loading }}
+        action={
+          binder.paused
+            ? undefined
+            : { label: 'Retry', onPress: binder.retry, loading: binder.loading }
+        }
       />
     );
   } else if (binder.failed) {
@@ -96,7 +107,11 @@ export function BinderList({ binder, sizes, scrollY, header, noCards, ref }: Pro
       // On by default. After a new sort or search it would scroll to follow the old first card.
       maintainVisibleContentPosition={{ disabled: true }}
       refreshControl={
-        <RefreshControl refreshing={binder.refreshing} onRefresh={binder.pullToRefresh} colors={[theme.primary]} />
+        <RefreshControl
+          refreshing={binder.refreshing}
+          onRefresh={binder.pullToRefresh}
+          colors={[theme.primary]}
+        />
       }
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"

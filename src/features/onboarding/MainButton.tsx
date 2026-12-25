@@ -36,8 +36,15 @@ export function MainButton({ at, round, label, loading, onPress, testID }: Props
   };
 
   const sizeStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(at.value, [FRAME.signIn - 0.4, FRAME.signIn, FRAME.win, FRAME.win + 0.5], [0, 1, 1, 0], 'clamp'),
-    transform: [{ scale: interpolate(at.value, [FRAME.signIn, FRAME.between], [1, ROUND_SCALE], 'clamp') }],
+    opacity: interpolate(
+      at.value,
+      [FRAME.signIn - 0.4, FRAME.signIn, FRAME.win, FRAME.win + 0.5],
+      [0, 1, 1, 0],
+      'clamp',
+    ),
+    transform: [
+      { scale: interpolate(at.value, [FRAME.signIn, FRAME.between], [1, ROUND_SCALE], 'clamp') },
+    ],
   }));
   const faceStyle = useAnimatedStyle(() => ({ transform: [{ translateY: EDGE * pressed.value }] }));
   const labelStyle = useAnimatedStyle(() => ({
@@ -66,7 +73,13 @@ export function MainButton({ at, round, label, loading, onPress, testID }: Props
       <Animated.View
         needsOffscreenAlphaCompositing
         style={[
-          { position: 'absolute', right: 0, width, height: HEIGHT + EDGE, transformOrigin: 'bottom right' },
+          {
+            position: 'absolute',
+            right: 0,
+            width,
+            height: HEIGHT + EDGE,
+            transformOrigin: 'bottom right',
+          },
           sizeStyle,
         ]}
       >
@@ -79,7 +92,13 @@ export function MainButton({ at, round, label, loading, onPress, testID }: Props
               Sign in
             </AppText>
           </Animated.View>
-          <Animated.View style={[styles.center, { position: 'absolute', right: 0, width: HEIGHT, height: HEIGHT }, arrowStyle]}>
+          <Animated.View
+            style={[
+              styles.center,
+              { position: 'absolute', right: 0, width: HEIGHT, height: HEIGHT },
+              arrowStyle,
+            ]}
+          >
             <Icon name="next" color="textOnPrimary" size={26} strokeWidth={2.8} />
           </Animated.View>
         </Animated.View>
@@ -96,17 +115,26 @@ function Pill({ at, width, color, top }: PillProps) {
   const theme = useTheme();
   const bar = width - HEIGHT;
   const leftStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: interpolate(at.value, [FRAME.signIn, FRAME.between], [0, bar], 'clamp') }],
+    transform: [
+      { translateX: interpolate(at.value, [FRAME.signIn, FRAME.between], [0, bar], 'clamp') },
+    ],
   }));
   const barStyle = useAnimatedStyle(() => ({
     transform: [{ scaleX: interpolate(at.value, [FRAME.signIn, FRAME.between], [1, 0], 'clamp') }],
   }));
-  const part = { position: 'absolute', top, height: HEIGHT, backgroundColor: theme[color] } as const;
+  const part = {
+    position: 'absolute',
+    top,
+    height: HEIGHT,
+    backgroundColor: theme[color],
+  } as const;
   const circle = { ...part, width: HEIGHT, borderRadius: HEIGHT / 2 };
 
   return (
     <>
-      <Animated.View style={[part, { left: HEIGHT / 2, width: bar, transformOrigin: 'right' }, barStyle]} />
+      <Animated.View
+        style={[part, { left: HEIGHT / 2, width: bar, transformOrigin: 'right' }, barStyle]}
+      />
       <Animated.View style={[circle, { left: 0 }, leftStyle]} />
       <View style={[circle, { right: 0 }]} />
     </>

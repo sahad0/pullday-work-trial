@@ -17,7 +17,11 @@ type Props = { top: ReactNode; isNewDay: boolean; onRefresh: () => Promise<unkno
 // until the finished day is sent and its card is revealed.
 export function WaitingDay({ top, isNewDay, onRefresh }: Props) {
   // 'always': without internet it fails at once, instead of waiting for a connection.
-  const { mutate: send, isPending: isSending, error } = useMutation({ mutationFn: sendPending, networkMode: 'always' });
+  const {
+    mutate: send,
+    isPending: isSending,
+    error,
+  } = useMutation({ mutationFn: sendPending, networkMode: 'always' });
   // Joins the request that is already running, or starts one. So `error` is there only after a try that failed.
   useEffect(() => send(), [send]);
 
@@ -26,7 +30,9 @@ export function WaitingDay({ top, isNewDay, onRefresh }: Props) {
   const offlineLines = isNewDay
     ? ['Go online for your card,', 'then today’s pull']
     : ['Your card comes when', 'you’re back online'];
-  const onlineLines = error ? ['We could not', 'send it yet'] : ['Sending your day…', 'Your card comes next'];
+  const onlineLines = error
+    ? ['We could not', 'send it yet']
+    : ['Sending your day…', 'Your card comes next'];
   const [first, second] = offline ? offlineLines : onlineLines;
 
   return (

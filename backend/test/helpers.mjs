@@ -10,11 +10,17 @@ process.loadEnvFile(fileURLToPath(new URL('../.env.local', import.meta.url)));
 
 export const SUPABASE_URL = process.env.SUPABASE_URL;
 export const API_URL = process.env.API_URL || `${SUPABASE_URL}/functions/v1/api`;
-export const ALL_CARDS = JSON.parse(readFileSync(new URL('../../data/cards.json', import.meta.url), 'utf8'));
+export const ALL_CARDS = JSON.parse(
+  readFileSync(new URL('../../data/cards.json', import.meta.url), 'utf8'),
+);
 
 // ---------- requests ----------
 
-export async function request(method, path, { token, body, rawBody, headers, baseUrl = API_URL } = {}) {
+export async function request(
+  method,
+  path,
+  { token, body, rawBody, headers, baseUrl = API_URL } = {},
+) {
   const response = await fetch(baseUrl + path, {
     method,
     headers: {
@@ -35,13 +41,21 @@ export async function request(method, path, { token, body, rawBody, headers, bas
 }
 
 export function assertOk(response) {
-  assert.equal(response.status, 200, `expected 200, got ${response.status}: ${response.text.slice(0, 300)}`);
+  assert.equal(
+    response.status,
+    200,
+    `expected 200, got ${response.status}: ${response.text.slice(0, 300)}`,
+  );
   return response.body;
 }
 
 // Checks the status, the error code and the shape every error has.
 export function assertError(response, status, code) {
-  assert.equal(response.status, status, `expected ${status}, got ${response.status}: ${response.text.slice(0, 300)}`);
+  assert.equal(
+    response.status,
+    status,
+    `expected ${status}, got ${response.status}: ${response.text.slice(0, 300)}`,
+  );
   assert.equal(typeof response.body?.error?.code, 'string', 'error.code is missing');
   assert.equal(typeof response.body.error.message, 'string', 'error.message is missing');
   if (code) assert.equal(response.body.error.code, code);
@@ -67,12 +81,19 @@ export function noonTimezone(hoursEast = 0) {
 
 export async function newUser(timezone = noonTimezone()) {
   const email = newEmail();
-  const session = assertOk(await request('POST', '/auth/signup', { body: { email, password: PASSWORD, timezone } }));
+  const session = assertOk(
+    await request('POST', '/auth/signup', { body: { email, password: PASSWORD, timezone } }),
+  );
   return { email, ...actAs(session) };
 }
 
 export async function logIn(email, password, timezone) {
-  return { email, ...actAs(assertOk(await request('POST', '/auth/login', { body: { email, password, timezone } }))) };
+  return {
+    email,
+    ...actAs(
+      assertOk(await request('POST', '/auth/login', { body: { email, password, timezone } })),
+    ),
+  };
 }
 
 function actAs({ token, userId }) {
@@ -86,7 +107,8 @@ function actAs({ token, userId }) {
     collection: () => get('/collection'),
     get,
     post,
-    setTimezone: async (timezone) => assertOk(await request('PUT', '/me/timezone', { token, body: { timezone } })),
+    setTimezone: async (timezone) =>
+      assertOk(await request('PUT', '/me/timezone', { token, body: { timezone } })),
     // Returns the raw response, so a test can check a refusal.
     tryFinish: (body) => request('POST', '/daily/complete', { token, body }),
     finish: (day, cards) => post('/daily/complete', finishRequest(day, cards)),
@@ -96,7 +118,8 @@ function actAs({ token, userId }) {
     },
     // The debug route moves one day per call.
     moveDays: async (count) => {
-      for (let i = 0; i < Math.abs(count); i++) await post('/debug/time', { deltaDays: Math.sign(count) });
+      for (let i = 0; i < Math.abs(count); i++)
+        await post('/debug/time', { deltaDays: Math.sign(count) });
     },
   };
 }
@@ -120,7 +143,8 @@ export function addDays(day, count) {
 
 // The deck formula from SPEC.md. Lets a test name a day's cards without downloading them.
 export function deckFromSpec(userId, day) {
-  const rank = (id) => createHash('md5').update(`${userId}:${day}:${process.env.DECK_SECRET}:${id}`).digest('hex');
+  const rank = (id) =>
+    createHash('md5').update(`${userId}:${day}:${process.env.DECK_SECRET}:${id}`).digest('hex');
   return ALL_CARDS.map(({ id }) => ({ id, rank: rank(id) }))
     .sort((a, b) => (a.rank < b.rank ? -1 : 1))
     .slice(0, 8)

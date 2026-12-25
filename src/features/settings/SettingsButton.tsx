@@ -13,7 +13,12 @@ export function SettingsButton() {
   return (
     // So the icon lines up with the text below it.
     <View style={{ marginRight: -ICON_SPACE }}>
-      <IconButton testID="settings-button" icon="settings" accessibilityLabel="Settings" onPress={() => setStep('menu')} />
+      <IconButton
+        testID="settings-button"
+        icon="settings"
+        accessibilityLabel="Settings"
+        onPress={() => setStep('menu')}
+      />
       <SettingsSheet step={step} onStep={setStep} />
     </View>
   );

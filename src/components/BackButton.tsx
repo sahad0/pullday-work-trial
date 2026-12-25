@@ -1,5 +1,10 @@
 import { Pressable, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { EASE_OUT, MIN_TOUCH, radius, useTheme } from '@/theme';
 
@@ -37,7 +42,12 @@ export function BackButton({ onPress, accessibilityHint, testID }: Props) {
     >
       {({ pressed }) => (
         <>
-          <View style={[circle, { position: 'absolute', top: BUTTON_EDGE, backgroundColor: theme.creamEdge }]} />
+          <View
+            style={[
+              circle,
+              { position: 'absolute', top: BUTTON_EDGE, backgroundColor: theme.creamEdge },
+            ]}
+          />
           <Animated.View
             style={[
               circle,

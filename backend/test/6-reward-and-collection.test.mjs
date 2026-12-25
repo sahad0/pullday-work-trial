@@ -34,7 +34,8 @@ async function giveAllWorkingCards(user, except = []) {
 
 test('the reward is the one working card the user does not own yet', async () => {
   const user = await newUser();
-  const [{ id }] = await sql`select card_id as id from card_images where image_ok order by random() limit 1`;
+  const [{ id }] =
+    await sql`select card_id as id from card_images where image_ok order by random() limit 1`;
   await giveAllWorkingCards(user, [id]);
 
   assert.equal((await user.finishToday()).reward.id, id);

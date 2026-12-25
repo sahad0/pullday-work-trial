@@ -99,7 +99,11 @@ async function sendOne(userId: string, item: PendingCompletion) {
 }
 
 // Puts the answer of the server on every screen, and saves it on the phone.
-async function showFinishedDay(userId: string, day: string, { reward, streak }: ServerCompleteResponse) {
+async function showFinishedDay(
+  userId: string,
+  day: string,
+  { reward, streak }: ServerCompleteResponse,
+) {
   const thisDay = {
     queryKey: queryKeys.allDaily,
     predicate: (query: Query) => (query.state.data as ServerDaily | undefined)?.day === day,
@@ -114,7 +118,13 @@ async function showFinishedDay(userId: string, day: string, { reward, streak }: 
   const bestStreak = Math.max(streak, me.bestStreak);
   if (reward) {
     // A late finish can come back with a broken streak. Then there is no streak to celebrate, only the card.
-    saveUnrevealed(userId, { day, card: reward, streak, bestStreak, beat: streak > 0 ? 'streak' : 'ready' });
+    saveUnrevealed(userId, {
+      day,
+      card: reward,
+      streak,
+      bestStreak,
+      beat: streak > 0 ? 'streak' : 'ready',
+    });
   }
 
   const finish = (daily: ServerDaily): ServerDaily => ({ ...daily, completed: true, reward });

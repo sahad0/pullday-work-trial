@@ -13,8 +13,7 @@ type SavedMe = { user: ServerMe; savedAt: number };
 type Arrival = 'flying' | 'landed';
 
 type SessionState =
-  | { status: 'signedOut' }
-  | ({ status: 'signedIn'; token: string; arrival?: Arrival } & SavedMe);
+  { status: 'signedOut' } | ({ status: 'signedIn'; token: string; arrival?: Arrival } & SavedMe);
 
 const ME_KEY = 'me';
 // Saved on the phone too, so the introduction also stays away offline, before the server knows.
@@ -101,7 +100,12 @@ export async function saveSession(token: string, user: ServerMe) {
   await tokenStorage.set(token);
   const saved: SavedMe = { user, savedAt: Date.now() };
   storage.setJson(ME_KEY, saved);
-  setState({ status: 'signedIn', token, ...saved, arrival: isOnboarded(user) ? 'flying' : undefined });
+  setState({
+    status: 'signedIn',
+    token,
+    ...saved,
+    arrival: isOnboarded(user) ? 'flying' : undefined,
+  });
 }
 
 export function updateUser(user: ServerMe) {

@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { addDays, assertError, assertOk, connectToDatabase, deckFromSpec, finishRequest, newUser } from './helpers.mjs';
+import {
+  addDays,
+  assertError,
+  assertOk,
+  connectToDatabase,
+  deckFromSpec,
+  finishRequest,
+  newUser,
+} from './helpers.mjs';
 
 const sql = connectToDatabase();
 after(() => sql.end());
@@ -20,14 +28,21 @@ test('GET /daily gives and notes only today', async () => {
   assert.equal(daily.day, (await user.me()).today);
   assert.equal(daily.next, undefined);
   const issues = await sql`select day::text from daily_issues where user_id = ${user.userId}`;
-  assert.deepEqual(issues.map((issue) => issue.day), [daily.day]);
+  assert.deepEqual(
+    issues.map((issue) => issue.day),
+    [daily.day],
+  );
 });
 
 test('a day in the future is refused', async () => {
   const user = await newUser();
   const tomorrow = tomorrowOf(user, (await user.daily()).day);
 
-  assertError(await user.tryFinish(finishRequest(tomorrow.day, tomorrow.cards)), 422, 'day_in_future');
+  assertError(
+    await user.tryFinish(finishRequest(tomorrow.day, tomorrow.cards)),
+    422,
+    'day_in_future',
+  );
   assert.deepEqual((await user.collection()).cardIds, []);
 });
 
@@ -82,7 +97,10 @@ for (const age of [1, 2, 5, 30]) {
     assert.equal(again.alreadyCompleted, true);
     assert.deepEqual(again.reward, result.reward);
     const { items } = await user.collection();
-    assert.deepEqual(items.map((item) => [item.cardId, item.acquiredDay]), [[result.reward.id, day]]);
+    assert.deepEqual(
+      items.map((item) => [item.cardId, item.acquiredDay]),
+      [[result.reward.id, day]],
+    );
   });
 }
 
@@ -90,7 +108,11 @@ test('an old day whose cards were never downloaded is refused', async () => {
   const user = await newUser();
   const day = addDays((await user.daily()).day, -10);
 
-  assertError(await user.tryFinish(finishRequest(day, deckFromSpec(user.userId, day))), 422, 'not_issued');
+  assertError(
+    await user.tryFinish(finishRequest(day, deckFromSpec(user.userId, day))),
+    422,
+    'not_issued',
+  );
 });
 
 test('a day whose cards were never downloaded is refused', async () => {
@@ -138,10 +160,14 @@ test('cards used after midnight cannot then finish the day they came from', asyn
   await user.moveDays(1);
   await user.finish(addDays(first.day, 1), first.cards);
 
-  assertError(await user.tryFinish(finishRequest(first.day, first.cards)), 422, 'deck_already_used');
+  assertError(
+    await user.tryFinish(finishRequest(first.day, first.cards)),
+    422,
+    'deck_already_used',
+  );
 });
 
-test("cards from two days ago cannot finish today", async () => {
+test('cards from two days ago cannot finish today', async () => {
   const user = await newUser();
   const { day, cards } = await user.daily();
   await user.moveDays(2);
@@ -157,13 +183,18 @@ test("yesterday's offline finish arrives today: it counts once for yesterday, an
   // The app can ask for the new cards before or after it sends the old finish.
   const today = await user.daily();
 
-  const [one, two] = (await Promise.all([user.tryFinish(body), user.tryFinish(body)])).map(assertOk);
+  const [one, two] = (await Promise.all([user.tryFinish(body), user.tryFinish(body)])).map(
+    assertOk,
+  );
   assert.deepEqual([one.alreadyCompleted, two.alreadyCompleted].sort(), [false, true]);
   assert.deepEqual(one.reward, two.reward);
 
   assert.equal((await user.finish(today.day, today.cards)).streak, 2);
   const { items } = await user.collection();
-  assert.deepEqual(items.map((item) => item.acquiredDay), [today.day, yesterday.day]);
+  assert.deepEqual(
+    items.map((item) => item.acquiredDay),
+    [today.day, yesterday.day],
+  );
 });
 
 test('moving the day forward and back gives the same day and cards, and it can still be finished', async () => {
@@ -183,13 +214,25 @@ test('moving the day forward and back gives the same day and cards, and it can s
   assert.equal(result.alreadyCompleted, false);
   assert.equal(result.streak, 1);
   const { items } = await user.collection();
-  assert.deepEqual(items.map((item) => [item.cardId, item.acquiredDay]), [[result.reward.id, before.day]]);
+  assert.deepEqual(
+    items.map((item) => [item.cardId, item.acquiredDay]),
+    [[result.reward.id, before.day]],
+  );
 });
 
 test('the day is refused when it is not a real date', async () => {
   const user = await newUser();
   const { cards } = await user.daily();
-  for (const day of ['0000-01-01', '2026-02-30', '2026-13-01', '22-12-2026', '2026-12-22T00:00:00Z', '', null, 20261222]) {
+  for (const day of [
+    '0000-01-01',
+    '2026-02-30',
+    '2026-13-01',
+    '22-12-2026',
+    '2026-12-22T00:00:00Z',
+    '',
+    null,
+    20261222,
+  ]) {
     assertError(await user.tryFinish(finishRequest(day, cards)), 400, 'invalid_request');
   }
 });

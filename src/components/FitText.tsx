@@ -38,13 +38,25 @@ export function fitText(text: string, width: number, size: number, maxLines?: nu
   const longest = Math.max(...parts.flatMap((part) => part.split(' ')).map(wordWidth));
   let fitted = Math.min(size, width / longest);
   while (maxLines && countLines(parts, width / fitted) > maxLines) fitted *= 0.95;
-  return { text: parts.join(INVISIBLE_BREAK), size: fitted, lines: countLines(parts, width / fitted) };
+  return {
+    text: parts.join(INVISIBLE_BREAK),
+    size: fitted,
+    lines: countLines(parts, width / fitted),
+  };
 }
 
 type Props = AppTextProps & { children: string; width: number; maxLines?: number };
 
 // Text that gets smaller until it fits.
-export function FitText({ children, width, maxLines, variant = 'body', maxFontSizeMultiplier, style, ...rest }: Props) {
+export function FitText({
+  children,
+  width,
+  maxLines,
+  variant = 'body',
+  maxFontSizeMultiplier,
+  style,
+  ...rest
+}: Props) {
   const { fontScale } = useWindowDimensions();
   const { fontSize, lineHeight } = typography[variant];
   const maxScale = maxFontSizeMultiplier ?? typography[variant].maxScale;

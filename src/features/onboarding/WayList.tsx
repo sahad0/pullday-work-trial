@@ -29,7 +29,9 @@ export function WayList({ at, x, y }: Way & { at: SharedValue<number> }) {
 }
 
 function Row({ grade: { rarity, arrow }, top, x, y }: Way & { grade: Grade; top: number }) {
-  const style = useAnimatedStyle(() => ({ opacity: GREY + (1 - GREY) * strengthOf(rarity, x.value, y.value) }));
+  const style = useAnimatedStyle(() => ({
+    opacity: GREY + (1 - GREY) * strengthOf(rarity, x.value, y.value),
+  }));
 
   return (
     <Animated.View style={[{ position: 'absolute', top }, style]}>

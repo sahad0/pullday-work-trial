@@ -33,7 +33,11 @@ import { Word } from './Word';
 // Cards 3 to 8 of the grid. The first two are the violet and the gold card.
 const EXTRA_BACKS: CardBackVariant[] = ['logo', 'sparkle', 'gold', 'logo', 'sparkle', 'gold'];
 // Made once: a new list or object would start every movement on the screen again.
-const EXTRAS = EXTRA_BACKS.map((back, index) => ({ back, poses: extraCard(index + 2), lag: 0.03 * index }));
+const EXTRAS = EXTRA_BACKS.map((back, index) => ({
+  back,
+  poses: extraCard(index + 2),
+  lag: 0.03 * index,
+}));
 const DONE_MARKS = [doneMark(0), doneMark(1)];
 const EMPTY_FACE = { color: 'border' } as const;
 const FACE_1 = { color: 'primary', number: 1 } as const;
@@ -64,10 +68,18 @@ export function Picture({ at, winning, swipe, dayInTitle, home }: Props) {
 
   return (
     <>
-      <Word size={158} style={puStyle}>pu</Word>
-      <Word size={158} style={dayStyle}>day</Word>
-      <Word size={158} style={dotStyle} color="primary">.</Word>
-      <Word size={104} style={eightStyle}>8 a</Word>
+      <Word size={158} style={puStyle}>
+        pu
+      </Word>
+      <Word size={158} style={dayStyle}>
+        day
+      </Word>
+      <Word size={158} style={dotStyle} color="primary">
+        .
+      </Word>
+      <Word size={104} style={eightStyle}>
+        8 a
+      </Word>
       <WayList at={at} x={swipe.x} y={swipe.y} />
       <Animated.View style={[{ position: 'absolute', left: 28, top: 628, width: 370 }, winStyle]}>
         <AppText
@@ -110,7 +122,14 @@ export function Picture({ at, winning, swipe, dayInTitle, home }: Props) {
       />
       <FlyingCard at={at} poses={THIRD_WIN} width={166} plain={FACE_3} />
 
-      <FlyingCard at={at} poses={VIOLET} home={home.violet} width={232} back="sparkle" innerStyle={swipe.cardStyle}>
+      <FlyingCard
+        at={at}
+        poses={VIOLET}
+        home={home.violet}
+        width={232}
+        back="sparkle"
+        innerStyle={swipe.cardStyle}
+      >
         <Animated.View style={[HAND_PLACE, swipe.handStyle]}>
           <Hand />
         </Animated.View>

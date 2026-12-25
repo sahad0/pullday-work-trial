@@ -66,7 +66,9 @@ async function assertStartingState(kind, user) {
   assert.equal(me.todayCompleted, daysAgo === 0);
   assert.equal(me.debugOffsetDays, 0);
   assert.equal(me.onboarded, kind !== 'new', 'onboarded');
-  const localDay = new Intl.DateTimeFormat('en-CA', { timeZone: me.timezone }).format(new Date(me.serverTime));
+  const localDay = new Intl.DateTimeFormat('en-CA', { timeZone: me.timezone }).format(
+    new Date(me.serverTime),
+  );
   assert.equal(me.today, localDay);
 
   const { cardIds, items } = await user.collection();
@@ -76,7 +78,10 @@ async function assertStartingState(kind, user) {
   else if (cards > 0) {
     // One card for each finished day, with no gaps.
     const days = Array.from({ length: cards }, (_, i) => addDays(me.lastCompletedDay, -i));
-    assert.deepEqual(items.map((item) => item.acquiredDay), days);
+    assert.deepEqual(
+      items.map((item) => item.acquiredDay),
+      days,
+    );
   }
 
   const daily = await user.daily();
@@ -129,7 +134,9 @@ test('missed cannot finish yesterday afterwards: its cards were never sent, so t
   const yesterday = addDays(today, -1);
 
   // The right cards for yesterday, so the refusal is only about the download.
-  const response = await user.tryFinish(finishRequest(yesterday, deckFromSpec(user.userId, yesterday)));
+  const response = await user.tryFinish(
+    finishRequest(yesterday, deckFromSpec(user.userId, yesterday)),
+  );
 
   assertError(response, 422, 'not_issued');
   await assertStartingState('missed', user);
@@ -221,7 +228,9 @@ test('the binder pages through the 300 cards of the collector', async () => {
   const found = [];
   let cursor = '';
   do {
-    const page = await user.get(`/cards?view=tile&filter=owned&sort=acquired&order=desc&limit=60&cursor=${cursor}`);
+    const page = await user.get(
+      `/cards?view=tile&filter=owned&sort=acquired&order=desc&limit=60&cursor=${cursor}`,
+    );
     assert.deepEqual(page.counts, { matching: 300, owned: 300, total: ALL_CARDS.length });
     assert.ok(page.items.every((card) => card.owned));
     found.push(...page.items.map((card) => card.id));

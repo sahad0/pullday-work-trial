@@ -7,7 +7,13 @@ import { FRAME, FRAMES, type Pose } from './frames';
 // scaled and faded. With `lag` it stays a little behind between two frames, and still arrives on time.
 // Not before the "between" frame: there the six extra cards must stay hidden behind the other two.
 // `home` is the pose of the first frame. Most elements are not in that picture, and stay as when signing in.
-export function usePose(at: SharedValue<number>, steps: Pose[], drawnSize: number, lag = 0, home = steps[0]) {
+export function usePose(
+  at: SharedValue<number>,
+  steps: Pose[],
+  drawnSize: number,
+  lag = 0,
+  home = steps[0],
+) {
   // Kept, because new lists would start the movement again on every render.
   const { x, y, size, rotate, opacity } = useMemo(() => {
     const poses = [home, ...steps];

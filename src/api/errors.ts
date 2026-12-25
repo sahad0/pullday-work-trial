@@ -11,7 +11,8 @@ export class ApiError extends Error {
 }
 
 // The phone can have a timezone name that the server does not have.
-export const isUnknownTimezone = (error: unknown) => error instanceof ApiError && error.code === 'invalid_timezone';
+export const isUnknownTimezone = (error: unknown) =>
+  error instanceof ApiError && error.code === 'invalid_timezone';
 
 // Also for an answer that is not from our server: the sign-in page of a public wifi, or a wrong address.
 export const unreachable = () => new ApiError('network', 'Could not reach the server.', 0);
@@ -26,5 +27,9 @@ export function toApiError(error: unknown): ApiError {
 
   // The body may be a web page instead of our error shape, for example from a firewall.
   const { status, data } = error.response;
-  return new ApiError(data?.error?.code ?? 'unknown', data?.error?.message ?? error.message, status);
+  return new ApiError(
+    data?.error?.code ?? 'unknown',
+    data?.error?.message ?? error.message,
+    status,
+  );
 }

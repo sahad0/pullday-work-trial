@@ -19,15 +19,25 @@ const keyFor = (userId: string, day: string) => userKey(userId, `answers:${day}`
 
 const read = (userId: string, day: string) => storage.getJson<Progress>(keyFor(userId, day));
 
-const newRequestId = (day: string) => `${day}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+const newRequestId = (day: string) =>
+  `${day}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 
 export const countAnswers = (userId: string, day: string) => read(userId, day)?.answers.length ?? 0;
 
 // The one guard against grading a card twice: only the next unanswered card can be saved.
 // Returns false when the answer was ignored. The last answer also puts the day in the list to send.
-export function saveAnswer(userId: string, day: string, index: number, answer: Answer, total: number): boolean {
+export function saveAnswer(
+  userId: string,
+  day: string,
+  index: number,
+  answer: Answer,
+  total: number,
+): boolean {
   if (index !== countAnswers(userId, day)) return false;
-  const { answers: earlier, requestId } = read(userId, day) ?? { answers: [], requestId: newRequestId(day) };
+  const { answers: earlier, requestId } = read(userId, day) ?? {
+    answers: [],
+    requestId: newRequestId(day),
+  };
   const answers = [...earlier, answer];
 
   // First the list: if the app is killed between these two lines, the day still counts as finished.

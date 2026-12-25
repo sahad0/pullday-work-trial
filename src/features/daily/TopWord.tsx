@@ -17,17 +17,36 @@ const NO_RARITY = { face: 'border', edge: 'borderEdge' } as const;
 const WORD_SIZE: Record<Rarity, number> = { common: 80, holo: 132, rare: 132 };
 const ANSWER_SIZE: Record<Rarity, number> = { common: 60, holo: 94, rare: 94 };
 
-export const WORD_PLACE = { position: 'absolute', left: 0, right: 0, top: 100, height: 140 } as const;
+export const WORD_PLACE = {
+  position: 'absolute',
+  left: 0,
+  right: 0,
+  top: 100,
+  height: 140,
+} as const;
 
-type Props = { isLast: boolean; result: Result | null; atRest: SharedValue<number>; swipe: SwipeCardState };
+type Props = {
+  isLast: boolean;
+  result: Result | null;
+  atRest: SharedValue<number>;
+  swipe: SwipeCardState;
+};
 
 // The question, or the answer to the last card. While the card moves, the way it goes takes its place.
 export function TopWord({ isLast, result, atRest, swipe }: Props) {
-  let word = isLast ? <Big size={92}>last one</Big> : <Big size={112} dot={NO_RARITY}>guess</Big>;
+  let word = isLast ? (
+    <Big size={92}>last one</Big>
+  ) : (
+    <Big size={112} dot={NO_RARITY}>
+      guess
+    </Big>
+  );
   if (result) {
     const { rarity } = result.card;
     word = result.correct ? (
-      <Big size={132} dot={RARITIES[rarity]}>yes</Big>
+      <Big size={132} dot={RARITIES[rarity]}>
+        yes
+      </Big>
     ) : (
       <Big size={ANSWER_SIZE[rarity]}>{`it’s ${rarity}`}</Big>
     );
@@ -53,16 +72,37 @@ export function TopWord({ isLast, result, atRest, swipe }: Props) {
   );
 }
 
-function WayWord({ rarity, swipe: { wayX: x, wayY: y } }: { rarity: Rarity; swipe: SwipeCardState }) {
-  const style = useAnimatedStyle(() => ({ opacity: interpolate(strengthOf(rarity, x.value, y.value), [0.3, 0.6], [0, 1], 'clamp') }));
+function WayWord({
+  rarity,
+  swipe: { wayX: x, wayY: y },
+}: {
+  rarity: Rarity;
+  swipe: SwipeCardState;
+}) {
+  const style = useAnimatedStyle(() => ({
+    opacity: interpolate(strengthOf(rarity, x.value, y.value), [0.3, 0.6], [0, 1], 'clamp'),
+  }));
   return (
-    <Animated.View importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, style]}>
-      <Big size={WORD_SIZE[rarity]} dot={RARITIES[rarity]}>{rarity}</Big>
+    <Animated.View
+      importantForAccessibility="no-hide-descendants"
+      style={[StyleSheet.absoluteFill, style]}
+    >
+      <Big size={WORD_SIZE[rarity]} dot={RARITIES[rarity]}>
+        {rarity}
+      </Big>
     </Animated.View>
   );
 }
 
-export function Big({ size, dot, children }: { size: number; dot?: typeof NO_RARITY | (typeof RARITIES)[Rarity]; children: string }) {
+export function Big({
+  size,
+  dot,
+  children,
+}: {
+  size: number;
+  dot?: typeof NO_RARITY | (typeof RARITIES)[Rarity];
+  children: string;
+}) {
   return (
     <Word size={size} dot={dot} style={{ transform: [{ translateX: 24 }, { translateY: 112 }] }}>
       {children}

@@ -32,7 +32,12 @@ export default function WelcomeScreen() {
   const film = useFilm();
   const { step, at, veil } = film;
   const fit = usePageFit(at);
-  const swipe = useSwipe({ at, active: step === 2, pageScale: fit.scale, onSwiped: film.nextAfterSwipe });
+  const swipe = useSwipe({
+    at,
+    active: step === 2,
+    pageScale: fit.scale,
+    onSwiped: film.nextAfterSwipe,
+  });
   const title = useTodayTitle(fit.toPage);
   const { entering, flyToToday } = film;
   const home = useHome(entering, fit.toPage);
@@ -57,7 +62,10 @@ export default function WelcomeScreen() {
   });
 
   return (
-    <View testID={signingIn ? undefined : 'onboarding-screen'} style={{ flex: 1, backgroundColor: theme.background }}>
+    <View
+      testID={signingIn ? undefined : 'onboarding-screen'}
+      style={{ flex: 1, backgroundColor: theme.background }}
+    >
       {/* Fades as one flat picture. Otherwise what lies behind a card shows through it. */}
       <Animated.View
         needsOffscreenAlphaCompositing
@@ -80,8 +88,16 @@ export default function WelcomeScreen() {
           >
             <View importantForAccessibility="no-hide-descendants" style={fit.page}>
               <Animated.View style={fit.pictureStyle}>
-                <Picture at={at} winning={step === 3} swipe={swipe} dayInTitle={title.day} home={home} />
-                {signingIn ? <Pressable {...devMenuHold} style={{ position: 'absolute', ...PICTURE }} /> : null}
+                <Picture
+                  at={at}
+                  winning={step === 3}
+                  swipe={swipe}
+                  dayInTitle={title.day}
+                  home={home}
+                />
+                {signingIn ? (
+                  <Pressable {...devMenuHold} style={{ position: 'absolute', ...PICTURE }} />
+                ) : null}
               </Animated.View>
             </View>
             <Animated.View
@@ -121,7 +137,12 @@ export default function WelcomeScreen() {
         )}
 
         {home.user ? (
-          <TodayCopy shown={film.todayCopy} me={home.user} onLayout={home.onLayout} onArtLayout={home.onArtLayout} />
+          <TodayCopy
+            shown={film.todayCopy}
+            me={home.user}
+            onLayout={home.onLayout}
+            onArtLayout={home.onArtLayout}
+          />
         ) : null}
       </Animated.View>
     </View>

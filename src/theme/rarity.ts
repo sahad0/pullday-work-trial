@@ -25,13 +25,49 @@ type RarityFacts = CardSkin & {
 // reveal all read them here. TypeScript shows an error when a rarity is added to the API contract without them.
 // The button of a common card is violet, like its star: its own near white cannot be seen on the page.
 export const RARITIES: Record<Rarity, RarityFacts> = {
-  common: { label: 'Common', face: 'cream', edge: 'creamEdge', line: 'creamEdge', text: 'textPrimary', back: 'common', shine: 'creamTint', mark: 'primary', button: { background: 'primary', edge: 'primaryEdge', text: 'textOnPrimary' } },
-  rare: { label: 'Rare', face: 'orange', edge: 'orangeEdge', line: 'orange', text: 'textPrimary', back: 'rare', shine: 'orangeTint', mark: 'cream', button: { background: 'orange', edge: 'orangeEdge', text: 'textPrimary' } },
-  holo: { label: 'Holo', face: 'accent', edge: 'accentEdge', line: 'accent', text: 'textPrimary', back: 'holo', shine: 'accentTint', mark: 'primary', button: { background: 'accent', edge: 'accentEdge', text: 'textPrimary' } },
+  common: {
+    label: 'Common',
+    face: 'cream',
+    edge: 'creamEdge',
+    line: 'creamEdge',
+    text: 'textPrimary',
+    back: 'common',
+    shine: 'creamTint',
+    mark: 'primary',
+    button: { background: 'primary', edge: 'primaryEdge', text: 'textOnPrimary' },
+  },
+  rare: {
+    label: 'Rare',
+    face: 'orange',
+    edge: 'orangeEdge',
+    line: 'orange',
+    text: 'textPrimary',
+    back: 'rare',
+    shine: 'orangeTint',
+    mark: 'cream',
+    button: { background: 'orange', edge: 'orangeEdge', text: 'textPrimary' },
+  },
+  holo: {
+    label: 'Holo',
+    face: 'accent',
+    edge: 'accentEdge',
+    line: 'accent',
+    text: 'textPrimary',
+    back: 'holo',
+    shine: 'accentTint',
+    mark: 'primary',
+    button: { background: 'accent', edge: 'accentEdge', text: 'textPrimary' },
+  },
 };
 
 // An empty place for a card, and every card the user does not have.
-export const EMPTY_CARD: CardSkin = { face: 'border', edge: 'borderEdge', line: 'border', text: 'textPrimary', back: null };
+export const EMPTY_CARD: CardSkin = {
+  face: 'border',
+  edge: 'borderEdge',
+  line: 'border',
+  text: 'textPrimary',
+  back: null,
+};
 
 // How strong the layer is over the photo of a card the user does not have.
 export const MISSING_VEIL = 0.68;

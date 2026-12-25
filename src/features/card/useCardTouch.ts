@@ -1,11 +1,6 @@
 import { useEffect } from 'react';
 import { usePanGesture } from 'react-native-gesture-handler';
-import {
-  Easing,
-  useReducedMotion,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import { Easing, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { CARD_RATIO } from '@/components/BlankCard';
 import { useCardLean } from '@/components/useCardLean';

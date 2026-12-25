@@ -10,7 +10,8 @@ import { BlankCard, CARD_RATIO, PHOTO_CORNER } from './BlankCard';
 import { usePhotoRetry } from './usePhotoRetry';
 
 type Props = {
-  card: Pick<ServerCard, 'id' | 'cardName' | 'thumbUrl'> & Partial<Pick<ServerCard, 'largeUrl' | 'placeholder'>>;
+  card: Pick<ServerCard, 'id' | 'cardName' | 'thumbUrl'> &
+    Partial<Pick<ServerCard, 'largeUrl' | 'placeholder'>>;
   width: number;
   size?: 'thumb' | 'large';
   decorative?: boolean; // the parent already says the name to a screen reader
@@ -20,7 +21,14 @@ type Props = {
 };
 
 // The space never changes when a photo is slow or broken: something is always behind it.
-export function CardImage({ card, width, size = 'thumb', decorative = false, onDisplay, fallback }: Props) {
+export function CardImage({
+  card,
+  width,
+  size = 'thumb',
+  decorative = false,
+  onDisplay,
+  fallback,
+}: Props) {
   const large = size === 'large';
   const url = large ? card.largeUrl : card.thumbUrl;
   const { showPhoto, onError } = usePhotoRetry(url);
@@ -33,7 +41,13 @@ export function CardImage({ card, width, size = 'thumb', decorative = false, onD
       accessibilityLabel={decorative ? undefined : formatCardName(card.cardName)}
       style={{ width, aspectRatio: CARD_RATIO }}
     >
-      {fallback === undefined ? <Behind width={width} blank={large || !showPhoto} name={large && !showPhoto ? formatCardName(card.cardName) : undefined} /> : null}
+      {fallback === undefined ? (
+        <Behind
+          width={width}
+          blank={large || !showPhoto}
+          name={large && !showPhoto ? formatCardName(card.cardName) : undefined}
+        />
+      ) : null}
       {fallback !== undefined && !showPhoto ? fallback : null}
       {showPhoto ? (
         <Image
@@ -62,7 +76,11 @@ function Behind({ width, blank, name }: { width: number; blank: boolean; name?: 
     <View
       style={[
         StyleSheet.absoluteFill,
-        { borderRadius: width * PHOTO_CORNER, borderCurve: 'continuous', backgroundColor: theme.violet },
+        {
+          borderRadius: width * PHOTO_CORNER,
+          borderCurve: 'continuous',
+          backgroundColor: theme.violet,
+        },
       ]}
     />
   );

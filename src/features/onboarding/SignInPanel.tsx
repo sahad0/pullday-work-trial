@@ -31,14 +31,22 @@ export function SignInPanel({ at, step, bottom, style, onLayout, onNext }: Props
   const login = useLogin();
   const signingIn = step === 0;
   const formFade = useAnimatedStyle(() => ({
-    opacity: interpolate(at.value, [FRAME.signIn - 0.4, FRAME.signIn, FRAME.signIn + 0.7], [0, 1, 0], 'clamp'),
+    opacity: interpolate(
+      at.value,
+      [FRAME.signIn - 0.4, FRAME.signIn, FRAME.signIn + 0.7],
+      [0, 1, 0],
+      'clamp',
+    ),
   }));
 
   return (
     <Animated.View
       onLayout={onLayout}
       pointerEvents="box-none"
-      style={[{ position: 'absolute', bottom, left: spacing.xl, right: spacing.xl, gap: spacing.md }, style]}
+      style={[
+        { position: 'absolute', bottom, left: spacing.xl, right: spacing.xl, gap: spacing.md },
+        style,
+      ]}
     >
       {/* Still there for step 1, to fade out. */}
       {step < 2 ? (

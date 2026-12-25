@@ -1,5 +1,11 @@
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+  type SharedValue,
+} from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Icon } from '@/components/Icon';
@@ -61,7 +67,11 @@ export function BinderBar({
 
   return (
     <View style={{ height: MIN_TOUCH }}>
-      <View style={styles.row} importantForAccessibility={compact ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={compact}>
+      <View
+        style={styles.row}
+        importantForAccessibility={compact ? 'no-hide-descendants' : 'auto'}
+        accessibilityElementsHidden={compact}
+      >
         <View style={{ flex: 1 }}>
           <Logo maxScale={1.05} />
         </View>
@@ -73,7 +83,12 @@ export function BinderBar({
         pointerEvents={compact ? 'auto' : 'none'}
         importantForAccessibility={compact ? 'auto' : 'no-hide-descendants'}
         accessibilityElementsHidden={!compact}
-        style={[StyleSheet.absoluteFill, styles.row, { backgroundColor: theme.background }, filtersStyle]}
+        style={[
+          StyleSheet.absoluteFill,
+          styles.row,
+          { backgroundColor: theme.background },
+          filtersStyle,
+        ]}
       >
         <CompactFilters selected={filter} counts={counts} shown={compact} onSelect={onSelect} />
         <SortButton />
@@ -93,10 +108,23 @@ export function BinderBar({
 
 function SortButton() {
   const { sort } = useSort();
-  return <IconButton testID="binder-sort" icon="sort" accessibilityLabel={`Sort. Now by ${sort.label}`} onPress={openSort} />;
+  return (
+    <IconButton
+      testID="binder-sort"
+      icon="sort"
+      accessibilityLabel={`Sort. Now by ${sort.label}`}
+      onPress={openSort}
+    />
+  );
 }
 
-function SearchButton({ onPress, testID = 'binder-search-open' }: { onPress: () => void; testID?: string }) {
+function SearchButton({
+  onPress,
+  testID = 'binder-search-open',
+}: {
+  onPress: () => void;
+  testID?: string;
+}) {
   const theme = useTheme();
 
   return (

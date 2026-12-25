@@ -75,11 +75,17 @@ function Foil({ width, lean }: LayerProps) {
     opacity: 0.25 + 0.75 * Math.min(1, Math.abs(lean.value) * 1.4),
     transform: [{ translateX: lean.value * width * 0.7 }, { rotate: '20deg' }],
   }));
-  const bands = [accent, mint, violet].map((color) => `${color}00, ${color}80, ${color}00`).join(', ');
+  const bands = [accent, mint, violet]
+    .map((color) => `${color}00, ${color}80, ${color}00`)
+    .join(', ');
 
   return (
     <Animated.View
-      style={[SLANTED, { left: '-25%', width: '150%', backgroundImage: `linear-gradient(90deg, ${bands})` }, style]}
+      style={[
+        SLANTED,
+        { left: '-25%', width: '150%', backgroundImage: `linear-gradient(90deg, ${bands})` },
+        style,
+      ]}
     />
   );
 }

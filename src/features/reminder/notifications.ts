@@ -40,7 +40,11 @@ async function replaceAll(planned: PlannedNotification[]) {
   for (const { at, title, body } of planned) {
     await Notifications.scheduleNotificationAsync({
       content: { title, body },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: at,
+        channelId: CHANNEL,
+      },
     });
   }
 }

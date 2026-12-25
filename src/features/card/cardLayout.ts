@@ -37,7 +37,10 @@ export function cardLayout(name: string, { screenWidth, screenHeight, insets, fo
   // In a very short window this is below 0.
   const room = wordsTop - factsBottom - 30 * unit;
   const whole = frameSizes(1);
-  const frameWidth = Math.max(SMALLEST_SIZE, Math.min(296 * unit, room / (whole.height + whole.depth)));
+  const frameWidth = Math.max(
+    SMALLEST_SIZE,
+    Math.min(296 * unit, room / (whole.height + whole.depth)),
+  );
   const { height, margin, photoWidth } = frameSizes(frameWidth);
 
   return {

@@ -19,7 +19,9 @@ export function useReminder() {
     turnOn: async () => {
       if (!userId || isTurningOn.current) return;
       isTurningOn.current = true;
-      await askPermission().catch((error) => console.warn('The permission could not be asked.', error));
+      await askPermission().catch((error) =>
+        console.warn('The permission could not be asked.', error),
+      );
       isTurningOn.current = false;
       changeReminder(userId, { on: true });
     },

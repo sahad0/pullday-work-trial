@@ -72,7 +72,13 @@ export function MissingFacts({ offline, unit }: { offline: boolean; unit: number
           </AppText>
         ))}
       </View>
-      <AppText testID="card-facts-missing" variant="label" weight="medium" color="textSecondary" accessibilityLiveRegion="polite">
+      <AppText
+        testID="card-facts-missing"
+        variant="label"
+        weight="medium"
+        color="textSecondary"
+        accessibilityLiveRegion="polite"
+      >
         {offline
           ? "You're offline. These load when you're back."
           : "These didn't load. Open the card again to retry."}
@@ -87,7 +93,11 @@ type FactProps = { label: string; value: string; color: ColorName; long?: boolea
 // A screen reader still says all of it.
 function Fact({ label, value, color, long = false }: FactProps) {
   return (
-    <View accessible accessibilityLabel={`${label}, ${value}`} style={{ flexShrink: label === 'Set' ? 1 : 0 }}>
+    <View
+      accessible
+      accessibilityLabel={`${label}, ${value}`}
+      style={{ flexShrink: label === 'Set' ? 1 : 0 }}
+    >
       <AppText variant="label" weight="medium" color="textFaded">
         {label}
       </AppText>
@@ -95,7 +105,11 @@ function Fact({ label, value, color, long = false }: FactProps) {
         variant={long ? 'label' : 'heading'}
         color={color}
         numberOfLines={long ? 2 : 1}
-        style={long ? { fontSize: typography.body.fontSize, marginTop: SET_DROP, paddingRight: DOTS_ROOM } : undefined}
+        style={
+          long
+            ? { fontSize: typography.body.fontSize, marginTop: SET_DROP, paddingRight: DOTS_ROOM }
+            : undefined
+        }
       >
         {value}
       </AppText>

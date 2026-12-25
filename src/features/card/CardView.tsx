@@ -39,7 +39,11 @@ export function CardView({
   let rotation = card?.rarity === 'common' ? -3 : 3;
   if (owned === false) rotation = 0;
   const flight = useCardFlight({ from, to: layout.photo, rotation, leave });
-  const touch = useCardTouch({ width: layout.photo.width, ready: flight.landed && !flight.inFlight, shines });
+  const touch = useCardTouch({
+    width: layout.photo.width,
+    ready: flight.landed && !flight.inFlight,
+    shines,
+  });
   const opacity = owned === false ? FADED : 1;
 
   let note = 'win it in a pull';
@@ -59,11 +63,19 @@ export function CardView({
       ) : null}
       {card && (facts || factsFailed) ? (
         <Animated.View
-          style={[{ position: 'absolute', left: 28 * unit, right: 24 * unit, top: layout.factsTop }, flight.factsStyle]}
+          style={[
+            { position: 'absolute', left: 28 * unit, right: 24 * unit, top: layout.factsTop },
+            flight.factsStyle,
+          ]}
         >
           <FadeUp delay={0}>
             {facts ? (
-              <CardFacts facts={facts} muted={owned === false} unit={unit} fontScale={layout.fontScale} />
+              <CardFacts
+                facts={facts}
+                muted={owned === false}
+                unit={unit}
+                fontScale={layout.fontScale}
+              />
             ) : (
               <MissingFacts offline={offline} unit={unit} />
             )}
@@ -82,11 +94,29 @@ export function CardView({
       {card ? (
         <Animated.View
           accessible
-          accessibilityLabel={owned === undefined ? RARITIES[card.rarity].label : `${RARITIES[card.rarity].label}. ${owned ? `In your binder. ${note}` : `Not in your binder yet. ${note}`}`}
-          style={[{ position: 'absolute', left: 30 * unit, right: 24 * unit, top: words.top }, flight.wordsStyle]}
+          accessibilityLabel={
+            owned === undefined
+              ? RARITIES[card.rarity].label
+              : `${RARITIES[card.rarity].label}. ${owned ? `In your binder. ${note}` : `Not in your binder yet. ${note}`}`
+          }
+          style={[
+            { position: 'absolute', left: 30 * unit, right: 24 * unit, top: words.top },
+            flight.wordsStyle,
+          ]}
         >
-          <View style={{ height: words.rarityHeight, flexDirection: 'row', alignItems: 'center', gap: 26 * unit }}>
-            <MiniCard width={36 * unit} colors={cardColors(card.rarity, owned !== false)} checked={owned} />
+          <View
+            style={{
+              height: words.rarityHeight,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 26 * unit,
+            }}
+          >
+            <MiniCard
+              width={36 * unit}
+              colors={cardColors(card.rarity, owned !== false)}
+              checked={owned}
+            />
             <AppText
               weight="extraBold"
               allowFontScaling={false}

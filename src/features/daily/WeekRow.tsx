@@ -10,7 +10,9 @@ import { useLanding } from './landing';
 import { spokenWeek, type WeekDay } from './week';
 
 // Seven hidden days, so the space is already right while the data loads.
-const BLANK_WEEK: { day?: string; status: WeekDay['status'] }[] = Array(7).fill({ status: 'empty' });
+const BLANK_WEEK: { day?: string; status: WeekDay['status'] }[] = Array(7).fill({
+  status: 'empty',
+});
 
 const KEY_WIDTHS = { large: scale(34), small: scale(21) };
 

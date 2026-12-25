@@ -1,6 +1,11 @@
 import { memo, type ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
-import Animated, { interpolate, useAnimatedStyle, type AnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+  type AnimatedStyle,
+  type SharedValue,
+} from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
 import { CARD_RATIO } from '@/components/BlankCard';
@@ -26,13 +31,27 @@ type Props = {
 
 // A thick card that moves through its poses. When it has a picture and a plain face, the picture is on
 // top and fades away.
-export const FlyingCard = memo(function FlyingCard({ at, poses, width, back, plain, plainAt = 0, lag, home, innerStyle, children }: Props) {
+export const FlyingCard = memo(function FlyingCard({
+  at,
+  poses,
+  width,
+  back,
+  plain,
+  plainAt = 0,
+  lag,
+  home,
+  innerStyle,
+  children,
+}: Props) {
   const poseStyle = usePose(at, poses, width, lag, home);
   const height = width / CARD_RATIO;
 
   return (
     <Animated.View
-      style={[{ position: 'absolute', left: -width / 2, top: -height / 2, width, height }, poseStyle]}
+      style={[
+        { position: 'absolute', left: -width / 2, top: -height / 2, width, height },
+        poseStyle,
+      ]}
     >
       <Animated.View style={innerStyle}>
         {plain && back ? (
@@ -48,7 +67,12 @@ export const FlyingCard = memo(function FlyingCard({ at, poses, width, back, pla
   );
 });
 
-type TwoFacesProps = { at: SharedValue<number>; plainAt: number; plain: ReactNode; children: ReactNode };
+type TwoFacesProps = {
+  at: SharedValue<number>;
+  plainAt: number;
+  plain: ReactNode;
+  children: ReactNode;
+};
 
 // The picture (`children`) fades away from the plain face below it.
 function TwoFaces({ at, plainAt, plain, children }: TwoFacesProps) {

@@ -1,0 +1,29 @@
+# What .gitignore lists is skipped too: Prettier reads that file by itself.
+
+# Dependencies and lock files
+node_modules/
+yarn.lock
+package-lock.json
+
+# Generated
+.expo/
+dist/
+/android/
+/ios/
+expo-env.d.ts
+
+# Data and pictures
+/data/
+/assets/
+
+# Documents are laid out by hand
+*.md
+
+# The performance script and its results
+/perf/
+
+# One-time script that builds data/cards.json
+/scripts/
+
+# The original API contract, kept exactly as it was given
+/src/api/contract.ts

@@ -7,7 +7,10 @@ export type KeyLook = 'question' | 'win' | 'missed' | 'answer' | 'pale';
 
 // What a key says about the last card: the right guess, the wrong guess, the true answer after a wrong guess, or
 // a key that had no part in it.
-export function lookOf(key: Rarity, result: { guess: Rarity; card: { rarity: Rarity } } | null): KeyLook {
+export function lookOf(
+  key: Rarity,
+  result: { guess: Rarity; card: { rarity: Rarity } } | null,
+): KeyLook {
   if (!result) return 'question';
   const isGuess = result.guess === key;
   if (result.card.rarity === key) return isGuess ? 'win' : 'answer';

@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
-import { useKeyboardHandler, useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
+import {
+  useKeyboardHandler,
+  useReanimatedKeyboardAnimation,
+} from 'react-native-keyboard-controller';
 import {
   interpolate,
   useAnimatedStyle,
@@ -45,17 +48,27 @@ export function usePageFit(at: SharedValue<number>) {
     },
     [],
   );
-  const lift = useDerivedValue(() => Math.max(0, room.value - formBottom) * keyboard.progress.value);
+  const lift = useDerivedValue(
+    () => Math.max(0, room.value - formBottom) * keyboard.progress.value,
+  );
   const formStyle = useAnimatedStyle(() => ({
     // Never higher than the space above the keyboard. The fields scroll when they do not fit.
-    maxHeight: screenHeight - insets.top - Math.max(formBottom, keyboardOpen.value ? room.value : 0),
+    maxHeight:
+      screenHeight - insets.top - Math.max(formBottom, keyboardOpen.value ? room.value : 0),
     transform: [{ translateY: -lift.value }],
   }));
 
   // The word stays above the form. It moves up first, and gets smaller when it reaches the top.
-  const formTop = useDerivedValue(() => withTiming(screenHeight - formBottom - formHeight, { duration: 200 }));
+  const formTop = useDerivedValue(() =>
+    withTiming(screenHeight - formBottom - formHeight, { duration: 200 }),
+  );
   const shrinkStyle = useAnimatedStyle(() => {
-    const signingIn = interpolate(at.value, [FRAME.home, FRAME.signIn, FRAME.between], [0, 1, 0], 'clamp');
+    const signingIn = interpolate(
+      at.value,
+      [FRAME.home, FRAME.signIn, FRAME.between],
+      [0, 1, 0],
+      'clamp',
+    );
     const lowest = (formTop.value - lift.value - spacing.lg - top) / scale;
     const highest = (insets.top + spacing.sm - top) / scale;
     const size = Math.max(0, Math.min(1, (lowest - highest) / PICTURE.height));
@@ -71,7 +84,14 @@ export function usePageFit(at: SharedValue<number>) {
 
   return {
     // The two views of the picture: the page, and inside it what the keyboard makes smaller.
-    page: { ...PAGE, position: 'absolute', left, top, transformOrigin: 'top left', transform: [{ scale }] } as const,
+    page: {
+      ...PAGE,
+      position: 'absolute',
+      left,
+      top,
+      transformOrigin: 'top left',
+      transform: [{ scale }],
+    } as const,
     pictureStyle: [{ flex: 1, transformOrigin: origin }, shrinkStyle],
     formBottom,
     formStyle,

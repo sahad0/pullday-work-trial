@@ -1,6 +1,10 @@
 import { useImperativeHandle, type ComponentRef, type Ref } from 'react';
 import type { ScrollView, ScrollViewProps } from 'react-native';
-import Animated, { useAnimatedRef, useScrollOffset, type SharedValue } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedRef,
+  useScrollOffset,
+  type SharedValue,
+} from 'react-native-reanimated';
 
 type Instance = ComponentRef<typeof ScrollView>;
 type Props = Omit<ScrollViewProps, 'ref'> & { ref?: Ref<Instance>; scrollY: SharedValue<number> };

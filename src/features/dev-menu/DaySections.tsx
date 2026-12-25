@@ -13,7 +13,10 @@ const PHONE_LOSS =
   'A finish that waits is sent first. Then this phone deletes half-done swipes, a won card not revealed yet, and a finish that could not be sent.';
 
 const RESETS = {
-  resetToday: { title: 'Reset today?', message: `Deletes today’s finish and its card on the server. ${PHONE_LOSS}` },
+  resetToday: {
+    title: 'Reset today?',
+    message: `Deletes today’s finish and its card on the server. ${PHONE_LOSS}`,
+  },
   resetAccount: {
     title: 'Reset account?',
     message: `Deletes every finished day and won card on the server, and sets the day back to normal. ${PHONE_LOSS}`,
@@ -44,7 +47,13 @@ export function DaySections({ action, signedIn }: Props) {
 
   return (
     <>
-      <Section title="Time" note={signInFirst ?? 'Moves the day of this account. A finish that waits is sent first. Swipes and won cards on this phone stay.'}>
+      <Section
+        title="Time"
+        note={
+          signInFirst ??
+          'Moves the day of this account. A finish that waits is sent first. Swipes and won cards on this phone stay.'
+        }
+      >
         <View style={{ flexDirection: 'row', gap: spacing.md }}>
           <View style={{ flex: 1 }}>
             <Button
@@ -69,7 +78,12 @@ export function DaySections({ action, signedIn }: Props) {
       </Section>
 
       <Section title="Today" note={signInFirst}>
-        <Button {...button('resetToday')} testID="dev-reset-today" label="Reset today" onPress={() => ask('resetToday')} />
+        <Button
+          {...button('resetToday')}
+          testID="dev-reset-today"
+          label="Reset today"
+          onPress={() => ask('resetToday')}
+        />
         <Button
           {...button('resetAccount')}
           testID="dev-reset-account"

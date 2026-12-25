@@ -8,7 +8,12 @@ export function ActionResult({ section, done, error }: Props) {
   if (error) return <ErrorPill testID={`dev-error-${section}`} message={error} />;
   if (!done) return null;
   return (
-    <AppText testID={`dev-done-${section}`} variant="label" color="success" accessibilityLiveRegion="polite">
+    <AppText
+      testID={`dev-done-${section}`}
+      variant="label"
+      color="success"
+      accessibilityLiveRegion="polite"
+    >
       {done}
     </AppText>
   );

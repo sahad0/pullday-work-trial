@@ -33,7 +33,12 @@ export function Sorting({ cards, answered, result, isFirstTime, swipe }: Props) 
   return (
     <>
       <Page>
-        <TopWord isLast={answered === cards.length - 1} result={result} atRest={atRest} swipe={swipe} />
+        <TopWord
+          isLast={answered === cards.length - 1}
+          result={result}
+          atRest={atRest}
+          swipe={swipe}
+        />
         {card ? null : <EightInGrid rarities={cards.map(({ rarity }) => rarity)} arrive />}
       </Page>
       {card ? <SwipeDeck cards={cards} top={answered} swipe={swipe} /> : null}
@@ -53,7 +58,11 @@ export function Sorting({ cards, answered, result, isFirstTime, swipe }: Props) 
         ))}
         {/* After the keys, so it lies on top of them. A new one for each card, so it pops in each time. */}
         {result?.correct ? (
-          <KeyStar key={result.card.id} keyX={keyX(GRADES.findIndex(({ rarity }) => rarity === result.guess))} atRest={atRest} />
+          <KeyStar
+            key={result.card.id}
+            keyX={keyX(GRADES.findIndex(({ rarity }) => rarity === result.guess))}
+            atRest={atRest}
+          />
         ) : null}
       </Page>
       {isFirstTime ? <SwipeHint y={CARD_PLACE.y + 216} /> : null}

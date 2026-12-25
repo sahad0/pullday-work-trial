@@ -27,7 +27,14 @@ export function FirstCard({ sizes }: { sizes: TileSizes }) {
             </View>
           ))}
         </View>
-        <View style={{ position: 'absolute', left: 39 * unit, top: 3 * unit, transform: [{ rotate: '-9deg' }] }}>
+        <View
+          style={{
+            position: 'absolute',
+            left: 39 * unit,
+            top: 3 * unit,
+            transform: [{ rotate: '-9deg' }],
+          }}
+        >
           <ThickCard width={150 * unit} back="gold" />
         </View>
         <View style={{ position: 'absolute', left: 136 * unit, top: 182 * unit }}>
@@ -37,7 +44,12 @@ export function FirstCard({ sizes }: { sizes: TileSizes }) {
       <AppText variant="title" accessibilityRole="header" style={{ marginLeft: HEADER_SIDE }}>
         Win your first card
       </AppText>
-      <Button flat label="Start daily pull" icon="next" onPress={() => router.navigate('/challenge')} />
+      <Button
+        flat
+        label="Start daily pull"
+        icon="next"
+        onPress={() => router.navigate('/challenge')}
+      />
     </View>
   );
 }

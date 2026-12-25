@@ -13,11 +13,13 @@ export type PendingCompletion = CompleteRequest & { deckDay: string };
 // Only signing out removes it.
 const keyFor = (userId: string) => userKey(userId, 'pending');
 
-export const readPending = (userId: string) => storage.getJson<PendingCompletion[]>(keyFor(userId)) ?? [];
+export const readPending = (userId: string) =>
+  storage.getJson<PendingCompletion[]>(keyFor(userId)) ?? [];
 
 const save = (userId: string, list: PendingCompletion[]) => storage.setJson(keyFor(userId), list);
 
-export const addPending = (userId: string, item: PendingCompletion) => save(userId, [...readPending(userId), item]);
+export const addPending = (userId: string, item: PendingCompletion) =>
+  save(userId, [...readPending(userId), item]);
 
 export const removePending = (userId: string, requestId: string) =>
   save(
@@ -47,7 +49,8 @@ export const useIsPending = (userId: string, day: string): boolean =>
 // the next finish is sent.
 const refusedKey = (userId: string) => userKey(userId, 'refusedOn');
 
-export const markRefused = (userId: string, today: string) => storage.setString(refusedKey(userId), today);
+export const markRefused = (userId: string, today: string) =>
+  storage.setString(refusedKey(userId), today);
 
 export const clearRefused = (userId: string) => storage.remove(refusedKey(userId));
 

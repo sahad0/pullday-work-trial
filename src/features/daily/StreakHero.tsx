@@ -27,7 +27,9 @@ export function StreakHero({ streak, best, week }: StreakProps) {
   // From 100 on the digits stand closer together, and the number gets smaller until it fits beside the flame.
   const isLong = text.length > 2;
   const largest = FULL.fontSize * Math.min(fontScale, FULL.maxScale);
-  const size = isLong ? fitLine(text, largest, width - LEFT - FLAME - GAP - TEXT_MARGIN) : FULL.fontSize;
+  const size = isLong
+    ? fitLine(text, largest, width - LEFT - FLAME - GAP - TEXT_MARGIN)
+    : FULL.fontSize;
   const shrink = size / FULL.fontSize;
   const lineHeight = FULL.lineHeight * shrink;
   const labelUp = LABEL_UP * shrink - (text.length > 3 ? COMMA : 0);
@@ -54,14 +56,21 @@ export function StreakHero({ streak, best, week }: StreakProps) {
         <Flame size={FLAME} />
         {/* The label stays where it is. A smaller number comes down to it. */}
         <View style={{ marginTop: FULL.lineHeight - LABEL_UP - (lineHeight - labelUp) }}>
-          {streak === undefined ? <Bone>{number}</Bone> : <StreakNumber streak={streak}>{number}</StreakNumber>}
+          {streak === undefined ? (
+            <Bone>{number}</Bone>
+          ) : (
+            <StreakNumber streak={streak}>{number}</StreakNumber>
+          )}
           <AppText variant="subhead" weight="bold" style={{ marginTop: -labelUp }}>
             day streak
           </AppText>
         </View>
       </StreakButton>
 
-      <WeekRow week={week} style={{ marginTop: spacing.md, paddingLeft: scale(45), paddingRight: scale(37) }} />
+      <WeekRow
+        week={week}
+        style={{ marginTop: spacing.md, paddingLeft: scale(45), paddingRight: scale(37) }}
+      />
     </View>
   );
 }

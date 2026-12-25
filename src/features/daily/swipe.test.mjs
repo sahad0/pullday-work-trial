@@ -26,7 +26,11 @@ function sharedValue(value) {
   };
   return shared;
 }
-const animate = (animatesTo, options, callback) => ({ animatesTo, duration: options.duration, callback });
+const animate = (animatesTo, options, callback) => ({
+  animatesTo,
+  duration: options.duration,
+  callback,
+});
 function land() {
   for (const [shared, { animatesTo, callback }] of [...animations]) {
     if (!animations.delete(shared)) continue;
@@ -55,7 +59,10 @@ globalThis.stubs = {
     withTiming: animate,
   },
   'react-native-safe-area-context': { useSafeAreaFrame: () => SCREEN },
-  'react-native-worklets': { scheduleOnRN: (run, ...args) => run(...args), scheduleOnUI: (run, ...args) => run(...args) },
+  'react-native-worklets': {
+    scheduleOnRN: (run, ...args) => run(...args),
+    scheduleOnUI: (run, ...args) => run(...args),
+  },
   './useCardPlace': { useCardPlace: () => CARD },
   './layout': { PILE_SIZE },
 };
@@ -76,12 +83,26 @@ function open({ total = 8, reducedMotion = false, busy = false } = {}) {
   globalThis.reducedMotion = reducedMotion;
   animations.clear();
   const graded = [];
-  const swipe = startSwiping({ cardIndex: 0, total, nudge: false, onGraded: (index, guess) => graded.push([index, guess]) });
-  const draw = () => globalThis.tellPile(graded.length, Math.min(graded.length + PILE_SIZE, total) - 1);
+  const swipe = startSwiping({
+    cardIndex: 0,
+    total,
+    nudge: false,
+    onGraded: (index, guess) => graded.push([index, guess]),
+  });
+  const draw = () =>
+    globalThis.tellPile(graded.length, Math.min(graded.length + PILE_SIZE, total) - 1);
   // A finger goes down in the middle of the screen or at `from`, moves by dx and dy, and lets go.
-  const drag = (dx, dy, { from = CARD, speed = 0, canceled = false, fingers = 1, activeAt = from } = {}) => {
+  const drag = (
+    dx,
+    dy,
+    { from = CARD, speed = 0, canceled = false, fingers = 1, activeAt = from } = {},
+  ) => {
     swipe.gesture.onBegin({ absoluteX: from.x, absoluteY: from.y });
-    swipe.gesture.onActivate({ absoluteX: activeAt.x, absoluteY: activeAt.y, numberOfPointers: fingers });
+    swipe.gesture.onActivate({
+      absoluteX: activeAt.x,
+      absoluteY: activeAt.y,
+      numberOfPointers: fingers,
+    });
     swipe.gesture.onUpdate({ translationX: dx, translationY: dy });
     swipe.gesture.onDeactivate({ canceled, velocityX: speed, velocityY: 0 });
     swipe.gesture.onFinalize({ canceled });
@@ -110,7 +131,12 @@ test('left, right, left, up without waiting grades four cards, each once and in 
   drag(LEFT, 0, { from: NEXT_TO_RIGHT });
   drag(0, -150, { from: NEXT_TO_LEFT });
   land();
-  assert.deepEqual(graded, [[0, 'common'], [1, 'rare'], [2, 'common'], [3, 'holo']]);
+  assert.deepEqual(graded, [
+    [0, 'common'],
+    [1, 'rare'],
+    [2, 'common'],
+    [3, 'holo'],
+  ]);
 });
 
 test('a tilted card: its swung-out lower part is on it, the empty space beside that is not', () => {
@@ -137,7 +163,10 @@ for (const reducedMotion of [false, true]) {
     assert.deepEqual(graded, [[0, 'common']]);
     assert.equal(swipe.index.value, 1);
     land();
-    assert.deepEqual(graded, [[0, 'common'], [1, 'rare']]);
+    assert.deepEqual(graded, [
+      [0, 'common'],
+      [1, 'rare'],
+    ]);
     assert.equal(swipe.index.value, 2);
   });
 
@@ -184,7 +213,11 @@ test('React is behind: three drawn cards are graded, a fourth touch does nothing
   drag(LEFT, 0, { from: NEXT_TO_RIGHT });
   drag(RIGHT, 0, { from: NEXT_TO_LEFT });
   land();
-  const three = [[0, 'common'], [1, 'rare'], [2, 'common']];
+  const three = [
+    [0, 'common'],
+    [1, 'rare'],
+    [2, 'common'],
+  ];
   assert.deepEqual(graded, three);
   draw();
   assert.equal(swipe.index.value, 3);

@@ -50,7 +50,13 @@ export function Sheet({ visible, onClose, onBack = onClose, art, children }: Pro
           }}
         >
           <ScrollView alwaysBounceVertical={false} style={{ flexGrow: 0 }}>
-            <View style={{ gap: spacing.lg, padding: spacing.xl, paddingBottom: art ? 0 : insets.bottom + spacing.lg }}>
+            <View
+              style={{
+                gap: spacing.lg,
+                padding: spacing.xl,
+                paddingBottom: art ? 0 : insets.bottom + spacing.lg,
+              }}
+            >
               {children}
             </View>
             {art}

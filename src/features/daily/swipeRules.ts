@@ -41,7 +41,12 @@ export function strongest(x: number, y: number): number {
 
 // Is a touch on the card? `x` and `y` count from the middle of the card, and `angle` is its tilt in degrees.
 // The touch is turned back by the tilt, so it can be compared with a card that stands straight.
-export function isOnCard(x: number, y: number, angle: number, card: { width: number; height: number }): boolean {
+export function isOnCard(
+  x: number,
+  y: number,
+  angle: number,
+  card: { width: number; height: number },
+): boolean {
   'worklet';
   const turn = (angle * Math.PI) / 180;
   const straightX = x * Math.cos(turn) + y * Math.sin(turn);
@@ -49,15 +54,22 @@ export function isOnCard(x: number, y: number, angle: number, card: { width: num
   return Math.abs(straightX) <= card.width / 2 && Math.abs(straightY) <= card.height / 2;
 }
 
-export function gradeOnRelease(x: number, y: number, velocityX: number, velocityY: number): Rarity | null {
+export function gradeOnRelease(
+  x: number,
+  y: number,
+  velocityX: number,
+  velocityY: number,
+): Rarity | null {
   'worklet';
   // Dragged far enough, unless the finger was flicking the card back.
   const side = directionOf(x, y);
-  if (side && strengthOf(side, x, y) === 1 && along(side, velocityX, velocityY) > -FLICK_SPEED) return side;
+  if (side && strengthOf(side, x, y) === 1 && along(side, velocityX, velocityY) > -FLICK_SPEED)
+    return side;
 
   // A short flick counts too, but not one that only brings the card back to the middle.
   const flick = directionOf(velocityX, velocityY);
-  if (flick && along(flick, velocityX, velocityY) > FLICK_SPEED && along(flick, x, y) > 0) return flick;
+  if (flick && along(flick, velocityX, velocityY) > FLICK_SPEED && along(flick, x, y) > 0)
+    return flick;
 
   return null;
 }

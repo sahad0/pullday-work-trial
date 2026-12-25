@@ -19,7 +19,12 @@ export function usePage() {
 
   return useMemo(() => {
     // From a place on the screen to a place on the page.
-    const toPage = ({ x, y, size, ...rest }: Pose): Pose => ({ ...rest, x: (x - left) / scale, y: (y - top) / scale, size: size / scale });
+    const toPage = ({ x, y, size, ...rest }: Pose): Pose => ({
+      ...rest,
+      x: (x - left) / scale,
+      y: (y - top) / scale,
+      size: size / scale,
+    });
     return { scale, left, top, toPage };
   }, [scale, left, top]);
 }
@@ -30,14 +35,31 @@ export function Page({ children, from = 0 }: { children: ReactNode; from?: numbe
   const { scale, left, top } = usePage();
 
   return (
-    <View pointerEvents="box-none" style={{ width: PAGE.width, height: PAGE.height - from, position: 'absolute', left, top: top + from * scale, transformOrigin: 'top left', transform: [{ scale }] }}>
+    <View
+      pointerEvents="box-none"
+      style={{
+        width: PAGE.width,
+        height: PAGE.height - from,
+        position: 'absolute',
+        left,
+        top: top + from * scale,
+        transformOrigin: 'top left',
+        transform: [{ scale }],
+      }}
+    >
       {children}
     </View>
   );
 }
 
 // A view with its middle at x, y.
-export const middleAt = (x: number, y: number, width: number, height: number, rotate = 0): ViewStyle => ({
+export const middleAt = (
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  rotate = 0,
+): ViewStyle => ({
   position: 'absolute',
   left: x - width / 2,
   top: y - height / 2,

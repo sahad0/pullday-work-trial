@@ -29,7 +29,9 @@ const openReward = () => router.replace('/reveal');
 // So the phone never has two cards to reveal. Asked once, because this challenge itself becomes a finished day.
 export default function ChallengeScreen() {
   const { data: me } = useMe();
-  const [mustWait] = useState(() => me && (readPending(me.userId).length > 0 || loadUnrevealed(me.userId)));
+  const [mustWait] = useState(
+    () => me && (readPending(me.userId).length > 0 || loadUnrevealed(me.userId)),
+  );
 
   return mustWait ? <BackToToday /> : <OpenChallenge />;
 }
@@ -53,7 +55,11 @@ function OpenChallenge() {
       <View style={{ flex: 1, paddingHorizontal: BUTTON_MARGIN }}>
         <StateView
           title={offline ? "Today's cards aren't here yet." : "Today's cards didn't load."}
-          message={offline ? 'Connect to the internet to get them.' : 'Your progress is saved. Go back and try again.'}
+          message={
+            offline
+              ? 'Connect to the internet to get them.'
+              : 'Your progress is saved. Go back and try again.'
+          }
           action={{ label: 'Back to Today', onPress: openToday }}
         />
       </View>
@@ -63,10 +69,21 @@ function OpenChallenge() {
   return <Screen padded={false}>{content}</Screen>;
 }
 
-function Challenge({ userId, daily: { day, cards, completed } }: { userId: string; daily: ServerDaily }) {
+function Challenge({
+  userId,
+  daily: { day, cards, completed },
+}: {
+  userId: string;
+  daily: ServerDaily;
+}) {
   const { answered, result, isFirstTime, recordGrade } = useChallenge(userId, day, cards);
   const total = cards.length;
-  const swipe = useSwipeCard({ cardIndex: answered, total, nudge: isFirstTime, onGraded: recordGrade });
+  const swipe = useSwipeCard({
+    cardIndex: answered,
+    total,
+    nudge: isFirstTime,
+    onGraded: recordGrade,
+  });
 
   // The server would refuse these cards, so they are closed. useToday also looks when the app is opened again.
   // Not after the last card: that finished day is already saved with its own day, and only has to be sent.
@@ -84,17 +101,19 @@ function Challenge({ userId, daily: { day, cards, completed } }: { userId: strin
 
   return (
     <>
-      <ChallengeTop
-        done={rarities.slice(0, answered)}
-        total={total}
-        onBack={openToday}
-      />
+      <ChallengeTop done={rarities.slice(0, answered)} total={total} onBack={openToday} />
       {allSorted ? (
         <FinishDay userId={userId} day={day} onFinished={openReward}>
           <AllSorted rarities={rarities} />
         </FinishDay>
       ) : (
-        <Sorting cards={cards} answered={answered} result={result} isFirstTime={isFirstTime} swipe={swipe} />
+        <Sorting
+          cards={cards}
+          answered={answered}
+          result={result}
+          isFirstTime={isFirstTime}
+          swipe={swipe}
+        />
       )}
     </>
   );

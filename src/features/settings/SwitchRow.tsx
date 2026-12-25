@@ -34,7 +34,11 @@ export function SwitchRow({ label, text, on, onChange, testID }: Props) {
         <AppText variant="heading">{label}</AppText>
         <AppText color="textSecondary">{text}</AppText>
       </View>
-      <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
         <Switch
           value={on}
           thumbColor={theme.surface}

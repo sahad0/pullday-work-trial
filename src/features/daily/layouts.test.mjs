@@ -18,7 +18,10 @@ const STUBS = {
   './CardFacts': 'export const factsHeight = () => 70',
   './GiantName': 'export const LINE_STEP = 0.976; export const DOT_GAP = 0.05',
 };
-const script = (code) => ({ url: `data:text/javascript,${encodeURIComponent(code)}`, shortCircuit: true });
+const script = (code) => ({
+  url: `data:text/javascript,${encodeURIComponent(code)}`,
+  shortCircuit: true,
+});
 
 // Every start width gets its own copy of the files: "?360" is part of their address.
 const src = new URL('../../', import.meta.url);
@@ -28,9 +31,12 @@ registerHooks({
     if (STUBS[name]) return script(STUBS[name]);
     if (name === 'react-native') {
       const width = search.slice(1);
-      return script(`export const Dimensions = { get: () => ({ width: ${width}, height: 2 * ${width} }) }`);
+      return script(
+        `export const Dimensions = { get: () => ({ width: ${width}, height: 2 * ${width} }) }`,
+      );
     }
-    if (name.startsWith('@/')) return next(new URL(`${name.slice(2)}.ts${search}`, src).href, context);
+    if (name.startsWith('@/'))
+      return next(new URL(`${name.slice(2)}.ts${search}`, src).href, context);
     if (name.startsWith('./') && !name.includes('.ts')) return next(`${name}.ts${search}`, context);
     return next(name, context);
   },
@@ -38,7 +44,9 @@ registerHooks({
 
 for (const start of START_WIDTHS) {
   const [pull, done, big, streak, small] = await Promise.all(
-    ['pullLayout', 'doneLayout', 'bigCardLayout', 'streakLayout', 'streakLineLayout'].map((file) => import(`./${file}.ts?${start}`)),
+    ['pullLayout', 'doneLayout', 'bigCardLayout', 'streakLayout', 'streakLineLayout'].map(
+      (file) => import(`./${file}.ts?${start}`),
+    ),
   );
 
   const { compactSize } = await import(`../collection/compactLayout.ts?${start}`);
@@ -50,14 +58,22 @@ for (const start of START_WIDTHS) {
       for (const width of WIDTHS)
         for (const height of HEIGHTS)
           for (const size of sizesOf(width, height))
-            assert.ok(Number.isFinite(size) && size > 0, `${size} in a window of ${width} x ${height}`);
+            assert.ok(
+              Number.isFinite(size) && size > 0,
+              `${size} in a window of ${width} x ${height}`,
+            );
     });
   const sizes = (lines) => lines.map(({ size }) => size);
 
   check('yellow poster', (width, height) => {
     const layout = pull.pullLayout(width, height);
     const words = (intro, first, second, corner) => {
-      const { title, text } = pull.pullLines(layout, { intro, first, second, text: '8 cards. 1 new collectible.' }, corner, 2);
+      const { title, text } = pull.pullLines(
+        layout,
+        { intro, first, second, text: '8 cards. 1 new collectible.' },
+        corner,
+        2,
+      );
       return sizes([...title, text]);
     };
     return [
@@ -71,22 +87,33 @@ for (const start of START_WIDTHS) {
 
   check('finished day', (width, height) => {
     const layout = done.doneLayout(width, height - 72);
-    return [layout.corner.width, ...[0, 1, 8, 24].flatMap((hours) => sizes(done.nextPullLines(layout, hours)))];
+    return [
+      layout.corner.width,
+      ...[0, 1, 8, 24].flatMap((hours) => sizes(done.nextPullLines(layout, hours))),
+    ];
   });
 
   check('card not revealed, day not sent', (width, height) =>
     [false, true].flatMap((hasText) => {
       const layout = big.bigCardLayout(width, height, hasText);
-      return [layout.corner.width, ...sizes(big.flipLines(layout)), ...sizes(big.savedLines(layout, 'one', 'two'))];
+      return [
+        layout.corner.width,
+        ...sizes(big.flipLines(layout)),
+        ...sizes(big.savedLines(layout, 'one', 'two')),
+      ];
     }),
   );
 
   check('streak sheet', (width, height) =>
-    [0, 12, 1234].flatMap((days) => sizes(streak.streakLines(streak.streakLayout(width, height, 48), days))),
+    [0, 12, 1234].flatMap((days) =>
+      sizes(streak.streakLines(streak.streakLayout(width, height, 48), days)),
+    ),
   );
 
   // This one crashed: the number had less than no room beside the week.
-  check('streak line', (width) => [0, 1, 13, 365, 12345].map((days) => small.streakLineLayout(width, days).size));
+  check('streak line', (width) =>
+    [0, 1, 13, 365, 12345].map((days) => small.streakLineLayout(width, days).size),
+  );
 
   // Below about 235 there is no room left for the words beside the buttons.
   check('small filters of the binder', (width) => [compactSize(width)]);
@@ -94,7 +121,12 @@ for (const start of START_WIDTHS) {
   // In a short window the name, the facts and the words already need more than the whole height.
   check('page of a card', (screenWidth, screenHeight) =>
     ['Pikachu', 'Dark Magician Girl the Dragon Knight'].flatMap((name) => {
-      const layout = cardLayout(name, { screenWidth, screenHeight, insets: { top: 24, bottom: 24 }, fontScale: 1 });
+      const layout = cardLayout(name, {
+        screenWidth,
+        screenHeight,
+        insets: { top: 24, bottom: 24 },
+        fontScale: 1,
+      });
       return [layout.photo.width, layout.name.size];
     }),
   );

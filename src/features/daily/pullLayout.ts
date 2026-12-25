@@ -5,15 +5,37 @@ import { giantWidth } from '@/utils/giantText';
 import { DESIGN_WIDTH, scale } from '@/utils/scale';
 
 import { TEXT_MARGIN } from './layout';
-import { buttonTop, edgeRise, LARGEST, line, SLOPE, SMALLEST_UNIT, WORD_GAP, type Line } from './posterLayout';
+import {
+  buttonTop,
+  edgeRise,
+  LARGEST,
+  line,
+  SLOPE,
+  SMALLEST_UNIT,
+  WORD_GAP,
+  type Line,
+} from './posterLayout';
 
 export const MIN_HEIGHT = scale(212); // Below this Today scrolls.
 
 // The words from the bottom up: the space above the button, how far each line is above the small text, and
 // how high all lines are together.
-const TALL = { below: 15, text: 21, second: { size: 96, up: 54 }, first: { size: 78, up: 150 }, intro: { size: 29, up: 219 }, height: 239 };
+const TALL = {
+  below: 15,
+  text: 21,
+  second: { size: 96, up: 54 },
+  first: { size: 78, up: 150 },
+  intro: { size: 29, up: 219 },
+  height: 239,
+};
 // With little room the two giant words share one line.
-const SHORT = { below: 12, text: 19, giant: { size: 56, up: 31 }, intro: { size: 20, up: 80 }, height: 94 };
+const SHORT = {
+  below: 12,
+  text: 19,
+  giant: { size: 56, up: 31 },
+  intro: { size: 20, up: 80 },
+  height: 94,
+};
 // The "y" of "your" hangs down to the left end of the first giant word. A word that starts with a tall letter,
 // like "first", is only so large that it stays below that tail.
 const STARTS_TALL = /^[bfhkl]/;
@@ -48,11 +70,15 @@ export function pullLayout(screenWidth: number, height: number) {
   const largest = Math.min(LARGEST, screenWidth / DESIGN_WIDTH);
   const rise = edgeRise(screenWidth);
 
-  const tallUnit = Math.min(largest, (floor - rise) / (CARDS_ABOVE + SPACE + TALL.height + TALL.below));
+  const tallUnit = Math.min(
+    largest,
+    (floor - rise) / (CARDS_ABOVE + SPACE + TALL.height + TALL.below),
+  );
   const short = tallUnit < SMALLEST;
   const words = short ? SHORT : TALL;
   // In the short layout the right end of the edge is at the very top.
-  const shortUnit = (floor - rise - (screenWidth / 2) * SLOPE) / (SPACE + SHORT.height + SHORT.below);
+  const shortUnit =
+    (floor - rise - (screenWidth / 2) * SLOPE) / (SPACE + SHORT.height + SHORT.below);
   const unit = short ? Math.max(SMALLEST_UNIT, Math.min(largest, shortUnit)) : tallUnit;
   const base = floor - words.below * unit; // the line the small text stands on
 
@@ -68,7 +94,10 @@ export function pullLayout(screenWidth: number, height: number) {
 }
 
 // The place of a card. x is the distance of its middle from the middle of the screen, y is its top.
-function cardPlace({ short, screenWidth, floor, edge, cardUnit }: PullLayout, card: { width: number; middle: number; above: number }) {
+function cardPlace(
+  { short, screenWidth, floor, edge, cardUnit }: PullLayout,
+  card: { width: number; middle: number; above: number },
+) {
   const width = card.width * cardUnit;
   return {
     width,
@@ -117,17 +146,30 @@ export function pullLines(
       : Infinity;
   const title: Line[] = [];
 
-  if (intro) title.push(line(intro, sizes.intro.size * unit, base - sizes.intro.up * unit, 'onAccent'));
+  if (intro)
+    title.push(line(intro, sizes.intro.size * unit, base - sizes.intro.up * unit, 'onAccent'));
   if (short) {
     const { size: largest, up } = SHORT.giant;
     const start = giantWidth(first) + WORD_GAP; // of the second word
-    const size = Math.min(Math.min(largest, belowTail(up)) * unit, room / (start + giantWidth(second)));
+    const size = Math.min(
+      Math.min(largest, belowTail(up)) * unit,
+      room / (start + giantWidth(second)),
+    );
     const y = base - up * unit;
-    title.push(line(first, size, y, 'onAccent'), line(second, size, y - start * size * SLOPE, 'primary', TEXT_MARGIN + start * size));
+    title.push(
+      line(first, size, y, 'onAccent'),
+      line(second, size, y - start * size * SLOPE, 'primary', TEXT_MARGIN + start * size),
+    );
   } else {
     const fit = (word: string, { size, up }: { size: number; up: number }) =>
       [word, Math.min(size * unit, room / giantWidth(word)), base - up * unit] as const;
-    title.push(line(...fit(first, { ...TALL.first, size: Math.min(TALL.first.size, belowTail(TALL.first.up)) }), 'onAccent'), line(...fit(second, TALL.second), 'primary'));
+    title.push(
+      line(
+        ...fit(first, { ...TALL.first, size: Math.min(TALL.first.size, belowTail(TALL.first.up)) }),
+        'onAccent',
+      ),
+      line(...fit(second, TALL.second), 'primary'),
+    );
   }
 
   const textSize = sizes.text * unit * Math.min(fontScale, TEXT_GROWTH);

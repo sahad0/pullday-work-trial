@@ -7,7 +7,16 @@ import { PAGE } from '@/features/onboarding/frames';
 import { RARITIES, useTheme } from '@/theme';
 
 import { HOLO, STILL } from '../timing';
-import { easeIn, easeInOut, easeOut, progress, REST, type BehindProps, type Frame, type Moment } from './moment';
+import {
+  easeIn,
+  easeInOut,
+  easeOut,
+  progress,
+  REST,
+  type BehindProps,
+  type Frame,
+  type Moment,
+} from './moment';
 
 const COLOR = RARITIES.holo.mark; // of the star, and of the page it becomes
 const HELD_SCALE = 1.15; // while the page is still
@@ -20,7 +29,10 @@ function play(ms: number): Frame {
   const turned = progress(ms, HOLO.turn);
   return {
     ...REST,
-    scale: 1 + (HELD_SCALE - 1) * easeOut(progress(ms, HOLO.closer)) - (HELD_SCALE - REST_SCALE) * easeInOut(turned),
+    scale:
+      1 +
+      (HELD_SCALE - 1) * easeOut(progress(ms, HOLO.closer)) -
+      (HELD_SCALE - REST_SCALE) * easeInOut(turned),
     turn: easeInOut(turned),
     words: progress(ms, HOLO.words),
   };
@@ -38,10 +50,15 @@ function StarPage({ time, still }: BehindProps) {
     const seen = !still && time.value > 0 && time.value < HOLO.page.at + HOLO.page.duration;
     return {
       opacity: seen ? 1 : 0,
-      transform: [{ rotate: `${STAR.turns * grown}deg` }, { scale: STAR.from + (STAR.to - STAR.from) * grown }],
+      transform: [
+        { rotate: `${STAR.turns * grown}deg` },
+        { scale: STAR.from + (STAR.to - STAR.from) * grown },
+      ],
     };
   });
-  const pageStyle = useAnimatedStyle(() => ({ opacity: progress(time.value, still ? STILL.holoPage : HOLO.page) }));
+  const pageStyle = useAnimatedStyle(() => ({
+    opacity: progress(time.value, still ? STILL.holoPage : HOLO.page),
+  }));
 
   return (
     <>
@@ -49,7 +66,17 @@ function StarPage({ time, still }: BehindProps) {
         <Sparkle width={STAR.width} color={COLOR} />
       </Animated.View>
       {/* Larger than the page of the drawing, so it covers every shape of screen. */}
-      <Animated.View style={[{ position: 'absolute', left: -PAGE.width, top: -PAGE.height, backgroundColor: theme[COLOR] }, pageStyle]}>
+      <Animated.View
+        style={[
+          {
+            position: 'absolute',
+            left: -PAGE.width,
+            top: -PAGE.height,
+            backgroundColor: theme[COLOR],
+          },
+          pageStyle,
+        ]}
+      >
         <View style={{ width: PAGE.width * 3, height: PAGE.height * 3 }} />
       </Animated.View>
     </>

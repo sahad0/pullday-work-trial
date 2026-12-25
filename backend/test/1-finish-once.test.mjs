@@ -37,7 +37,9 @@ test('ten copies of one finish sent at the same moment count once', async () => 
   const { day, cards } = await user.daily();
   const body = finishRequest(day, cards);
 
-  const results = (await Promise.all(Array.from({ length: 10 }, () => user.tryFinish(body)))).map(assertOk);
+  const results = (await Promise.all(Array.from({ length: 10 }, () => user.tryFinish(body)))).map(
+    assertOk,
+  );
 
   assert.equal(results.filter((result) => !result.alreadyCompleted).length, 1);
   assert.equal((await user.collection()).cardIds.length, 1);
@@ -63,7 +65,9 @@ test('a request ID reused for a different day is refused', async () => {
   await user.moveDays(1);
   const next = await user.daily();
 
-  const response = await user.tryFinish(finishRequest(next.day, next.cards, { requestId: body.requestId }));
+  const response = await user.tryFinish(
+    finishRequest(next.day, next.cards, { requestId: body.requestId }),
+  );
 
   assertError(response, 409, 'request_id_reused');
   assert.equal((await user.me()).todayCompleted, false);
@@ -89,7 +93,9 @@ test('two users can use the same request ID', async () => {
   const requestId = `shared-${a.userId}`;
 
   const first = assertOk(await a.tryFinish(finishRequest(dailyA.day, dailyA.cards, { requestId })));
-  const second = assertOk(await b.tryFinish(finishRequest(dailyB.day, dailyB.cards, { requestId })));
+  const second = assertOk(
+    await b.tryFinish(finishRequest(dailyB.day, dailyB.cards, { requestId })),
+  );
 
   assert.equal(first.alreadyCompleted, false);
   assert.equal(second.alreadyCompleted, false);

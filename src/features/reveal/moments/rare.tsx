@@ -5,7 +5,17 @@ import { middleAt } from '@/features/onboarding/Page';
 import { useTheme } from '@/theme';
 
 import { RARE, STILL } from '../timing';
-import { bump, easeIn, easeInOut, easeOut, progress, REST, type BehindProps, type Frame, type Moment } from './moment';
+import {
+  bump,
+  easeIn,
+  easeInOut,
+  easeOut,
+  progress,
+  REST,
+  type BehindProps,
+  type Frame,
+  type Moment,
+} from './moment';
 
 const LIFT = { y: -64, scale: 0.24 };
 

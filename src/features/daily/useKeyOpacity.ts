@@ -1,5 +1,11 @@
 import { useEffect } from 'react';
-import { ReduceMotion, useDerivedValue, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import {
+  ReduceMotion,
+  useDerivedValue,
+  useSharedValue,
+  withTiming,
+  type SharedValue,
+} from 'react-native-reanimated';
 
 import type { Rarity } from '@/api/contract';
 
@@ -17,11 +23,22 @@ type Options = {
 };
 
 // How visible one of the three buttons is. While the card moves, the other two get pale.
-export function useKeyOpacity({ rarity, x, y, index, answered, hasResult, resting, faded }: Options) {
+export function useKeyOpacity({
+  rarity,
+  x,
+  y,
+  index,
+  answered,
+  hasResult,
+  resting,
+  faded,
+}: Options) {
   const rest = useSharedValue(resting);
   useEffect(() => {
     // The answer is there at once. After it, everything comes back softly.
-    rest.value = hasResult ? resting : withTiming(1, { duration: 180, reduceMotion: ReduceMotion.Never });
+    rest.value = hasResult
+      ? resting
+      : withTiming(1, { duration: 180, reduceMotion: ReduceMotion.Never });
   }, [rest, hasResult, resting]);
 
   const opacity = useDerivedValue(() => {

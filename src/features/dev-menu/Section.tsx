@@ -10,7 +10,14 @@ export function Section({ title, note, children }: Props) {
   const theme = useTheme();
 
   return (
-    <View style={{ gap: spacing.sm, paddingTop: spacing.md, borderTopWidth: 1, borderColor: theme.border }}>
+    <View
+      style={{
+        gap: spacing.sm,
+        paddingTop: spacing.md,
+        borderTopWidth: 1,
+        borderColor: theme.border,
+      }}
+    >
       <AppText variant="heading" accessibilityRole="header">
         {title}
       </AppText>

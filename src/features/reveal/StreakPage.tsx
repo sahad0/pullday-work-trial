@@ -41,7 +41,9 @@ export function StreakPage({ reward, fadeStyle, skipped }: Props) {
   const size = SIZES[Math.min(SIZES.length, text.length) - 1];
   // The number of yesterday is on the screen too, and its digits can be wider.
   const numberSize =
-    text.length > 2 ? Math.min(...[before, text].map((n) => fitLine(n, size.number, RIGHT_EDGE - size.x))) : size.number;
+    text.length > 2
+      ? Math.min(...[before, text].map((n) => fitLine(n, size.number, RIGHT_EDGE - size.x)))
+      : size.number;
 
   const celebrate = () => {
     if (skipped.current) return; // The number still lands while it fades away.
@@ -57,19 +59,42 @@ export function StreakPage({ reward, fadeStyle, skipped }: Props) {
       importantForAccessibility="no-hide-descendants"
       style={[StyleSheet.absoluteFill, fadeStyle]}
     >
-      <Animated.View style={[{ position: 'absolute', left: 30, top: GROUND - flameHeight(size.flame), transformOrigin: '50% 100%' }, igniteStyle]}>
+      <Animated.View
+        style={[
+          {
+            position: 'absolute',
+            left: 30,
+            top: GROUND - flameHeight(size.flame),
+            transformOrigin: '50% 100%',
+          },
+          igniteStyle,
+        ]}
+      >
         <Flame size={size.flame} />
       </Animated.View>
-      <Animated.View style={[{ position: 'absolute', left: size.x, top: GROUND - 23 - numberSize * 0.95 }, numberStyle]}>
+      <Animated.View
+        style={[
+          { position: 'absolute', left: size.x, top: GROUND - 23 - numberSize * 0.95 },
+          numberStyle,
+        ]}
+      >
         <RollNumber from={before} to={text} size={numberSize} onLanded={land} />
       </Animated.View>
-      <Animated.View style={[{ position: 'absolute', left: 28, top: 506, transformOrigin: 'left' }, labelStyle]}>
+      <Animated.View
+        style={[{ position: 'absolute', left: 28, top: 506, transformOrigin: 'left' }, labelStyle]}
+      >
         <Word size={word.length > 10 ? 48 : 68} style={{}}>
           {word}
         </Word>
       </Animated.View>
       {week?.map(({ day, status }, index) => (
-        <DayCard key={day} day={day} done={status === 'done'} x={58 + index * 49.3} today={index === week.length - 1 ? today : undefined} />
+        <DayCard
+          key={day}
+          day={day}
+          done={status === 'done'}
+          x={58 + index * 49.3}
+          today={index === week.length - 1 ? today : undefined}
+        />
       ))}
     </Animated.View>
   );
@@ -78,26 +103,59 @@ export function StreakPage({ reward, fadeStyle, skipped }: Props) {
 const DAY = { width: 30, y: 638 };
 
 // A tiny card for each of the last 7 days. The gold one is today, and it lands after the number.
-function DayCard({ day, done, x, today }: { day: string; done: boolean; x: number; today?: SharedValue<number> }) {
+function DayCard({
+  day,
+  done,
+  x,
+  today,
+}: {
+  day: string;
+  done: boolean;
+  x: number;
+  today?: SharedValue<number>;
+}) {
   const theme = useTheme();
-  const [face, edge, text] = today ? (['accent', 'accentEdge', 'onAccent'] as const) : (['primary', 'primaryEdge', 'textOnPrimary'] as const);
+  const [face, edge, text] = today
+    ? (['accent', 'accentEdge', 'onAccent'] as const)
+    : (['primary', 'primaryEdge', 'textOnPrimary'] as const);
   const style = useAnimatedStyle(() => {
     const shown = today ? today.value : 1;
     return { opacity: Math.min(1, shown), transform: [{ translateY: -14 * (1 - shown) }] };
   });
-  const shape = { ...StyleSheet.absoluteFill, borderRadius: 3, alignItems: 'center', justifyContent: 'center' } as const;
+  const shape = {
+    ...StyleSheet.absoluteFill,
+    borderRadius: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+  } as const;
 
   return (
     <>
       <View style={{ position: 'absolute', left: x - 24, top: 582, width: 48 }}>
-        <AppText weight="extraBold" align="center" maxFontSizeMultiplier={1.3} style={{ fontSize: 16, lineHeight: 24 }}>
+        <AppText
+          weight="extraBold"
+          align="center"
+          maxFontSizeMultiplier={1.3}
+          style={{ fontSize: 16, lineHeight: 24 }}
+        >
           {weekdayLetter(day)}
         </AppText>
       </View>
       <View style={middleAt(x, DAY.y, DAY.width, DAY.width / CARD_RATIO)}>
-        <View style={[shape, { backgroundColor: theme.border, boxShadow: `0px 3px 0px ${theme.borderEdge}` }]} />
+        <View
+          style={[
+            shape,
+            { backgroundColor: theme.border, boxShadow: `0px 3px 0px ${theme.borderEdge}` },
+          ]}
+        />
         {done ? (
-          <Animated.View style={[shape, { backgroundColor: theme[face], boxShadow: `0px 3px 0px ${theme[edge]}` }, style]}>
+          <Animated.View
+            style={[
+              shape,
+              { backgroundColor: theme[face], boxShadow: `0px 3px 0px ${theme[edge]}` },
+              style,
+            ]}
+          >
             <Icon name="check" size={19} strokeWidth={3.6} color={text} />
           </Animated.View>
         ) : null}

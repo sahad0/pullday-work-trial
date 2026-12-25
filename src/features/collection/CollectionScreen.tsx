@@ -1,7 +1,12 @@
 import type { FlashListRef } from '@shopify/flash-list';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -136,7 +141,11 @@ export default function CollectionScreen() {
         />
         <Animated.View
           pointerEvents={waiting ? 'auto' : 'none'}
-          style={[StyleSheet.absoluteFill, { paddingHorizontal: GRID_SIDE, backgroundColor: theme.background }, coverStyle]}
+          style={[
+            StyleSheet.absoluteFill,
+            { paddingHorizontal: GRID_SIDE, backgroundColor: theme.background },
+            coverStyle,
+          ]}
         >
           {waiting ? <SkeletonGrid sizes={sizes} /> : null}
         </Animated.View>

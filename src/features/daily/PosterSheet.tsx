@@ -16,7 +16,15 @@ export type PosterColor = keyof typeof COLORS;
 
 // The tilted shape of a poster. Much larger than the screen, so only its top edge is seen. It turns around
 // the middle of that edge.
-export function PosterSheet({ color, edge, height }: { color: PosterColor; edge: number; height: number }) {
+export function PosterSheet({
+  color,
+  edge,
+  height,
+}: {
+  color: PosterColor;
+  edge: number;
+  height: number;
+}) {
   const theme = useTheme();
   const { width } = useWindowDimensions();
   const { face, circle } = COLORS[color];

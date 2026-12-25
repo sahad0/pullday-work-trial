@@ -18,7 +18,10 @@ export function Logo({ maxScale }: { maxScale?: number }) {
     >
       <LogoMark width={scale(29)} color="primary" fill={theme.surface} />
       <AppText variant="subhead" maxFontSizeMultiplier={maxScale ?? typography.subhead.maxScale}>
-        pullday<AppText variant="subhead" color="primary">.</AppText>
+        pullday
+        <AppText variant="subhead" color="primary">
+          .
+        </AppText>
       </AppText>
     </View>
   );

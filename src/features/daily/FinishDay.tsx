@@ -41,7 +41,14 @@ export function FinishDay({ userId, day, onFinished, children }: Props) {
   const top = page.top + MARK.y * page.scale + MIN_TOUCH / 2 - insets.top;
 
   return (
-    <ScrollView style={{ marginTop: top }} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: BUTTON_MARGIN, paddingVertical: spacing.lg }}>
+    <ScrollView
+      style={{ marginTop: top }}
+      contentContainerStyle={{
+        flexGrow: 1,
+        paddingHorizontal: BUTTON_MARGIN,
+        paddingVertical: spacing.lg,
+      }}
+    >
       <StateView
         title="Your 8 answers are safe."
         message={

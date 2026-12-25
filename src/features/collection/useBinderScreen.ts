@@ -18,7 +18,8 @@ export function useBinderScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   const binder = useBinder({ q: query, filter, sort });
-  const { data, isPlaceholderData, isPaused, isFetching, hasNextPage, isFetchNextPageError } = binder;
+  const { data, isPlaceholderData, isPaused, isFetching, hasNextPage, isFetchNextPageError } =
+    binder;
   const offline = useIsOffline(binder.error);
   // While a new search loads, the old cards stay. Offline it cannot load, so they would be wrong.
   const cards = data && !(isPlaceholderData && isPaused) ? data.cards : [];

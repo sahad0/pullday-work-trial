@@ -16,7 +16,12 @@ export const findTappedCard = (id: string) => (tapped?.id === id ? tapped : unde
 
 // Opens the page of a card and tells it where the small picture is, so the card can fly from there.
 // `tilt` is how the picture lies on its tile, in degrees.
-export function openCard(card: BinderCard, tile: HostInstance | null, sizes: PictureSizes, tilt: number) {
+export function openCard(
+  card: BinderCard,
+  tile: HostInstance | null,
+  sizes: PictureSizes,
+  tilt: number,
+) {
   // A quick second tap, on this tile or the one beside it, must not open a second page.
   // Not Date.now(): that goes back when the phone's clock is set back, and then no card would open.
   const now = performance.now();

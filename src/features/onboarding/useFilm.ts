@@ -45,7 +45,11 @@ export function useFilm() {
     moving.current = false;
   };
 
-  const playTo = (frame: number, duration: number, easing: EasingFunction | EasingFunctionFactory) => {
+  const playTo = (
+    frame: number,
+    duration: number,
+    easing: EasingFunction | EasingFunctionFactory,
+  ) => {
     'worklet';
     // Not finished means that a newer move took over.
     if (!reducedMotion) {
@@ -134,5 +138,15 @@ export function useFilm() {
     playTo(FRAME.win, STEP_MS, EASE_OUT);
   };
 
-  return { step, at, veil, todayCopy, flyToToday, entering: status === 'flying', next, nextAfterSwipe, skip: completeOnboarding };
+  return {
+    step,
+    at,
+    veil,
+    todayCopy,
+    flyToToday,
+    entering: status === 'flying',
+    next,
+    nextAfterSwipe,
+    skip: completeOnboarding,
+  };
 }

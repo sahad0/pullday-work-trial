@@ -28,10 +28,16 @@ export function ChallengeTop({ done, total, onBack }: Props) {
           { transform: [{ scale: 1 / scale }] },
         ]}
       >
-        <BackButton testID="challenge-back" accessibilityHint="Goes to Today. Your progress is saved" onPress={onBack} />
+        <BackButton
+          testID="challenge-back"
+          accessibilityHint="Goes to Today. Your progress is saved"
+          onPress={onBack}
+        />
       </View>
       <Marks x={90} total={total} done={done ?? []} />
-      <View style={{ position: 'absolute', right: 26, top: 60, height: 40, justifyContent: 'center' }}>
+      <View
+        style={{ position: 'absolute', right: 26, top: 60, height: 40, justifyContent: 'center' }}
+      >
         {done ? (
           <AppText
             testID="swipe-progress"

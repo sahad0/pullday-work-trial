@@ -29,7 +29,12 @@ export function Wheel({ label, spokenValue, rows, index, onChange, testID }: Pro
   const { lineHeight, maxScale } = typography[TEXT];
   // Whole numbers, so the wheel stops exactly on a row.
   const rowHeight = Math.ceil(lineHeight * Math.min(fontScale, maxScale));
-  const { ref, position, start, onScroll } = useWheel({ index, count: rows.length, rowHeight, onChange });
+  const { ref, position, start, onScroll } = useWheel({
+    index,
+    count: rows.length,
+    rowHeight,
+    onChange,
+  });
 
   const handleAction = ({ nativeEvent }: AccessibilityActionEvent) => {
     const next = index + (nativeEvent.actionName === 'increment' ? 1 : -1);
@@ -73,13 +78,23 @@ export function Wheel({ label, spokenValue, rows, index, onChange, testID }: Pro
 }
 
 // Big and dark in the middle, small and faded next to it.
-function Row({ text, row, position }: { text: string; row: number; position: SharedValue<number> }) {
+function Row({
+  text,
+  row,
+  position,
+}: {
+  text: string;
+  row: number;
+  position: SharedValue<number>;
+}) {
   const reducedMotion = useReducedMotion();
   const animatedStyle = useAnimatedStyle(() => {
     const distance = Math.abs(position.value - row);
     return {
       opacity: interpolate(distance, [0, 1], [1, 0.25], Extrapolation.CLAMP),
-      transform: [{ scale: reducedMotion ? 1 : interpolate(distance, [0, 1], [1, 0.6], Extrapolation.CLAMP) }],
+      transform: [
+        { scale: reducedMotion ? 1 : interpolate(distance, [0, 1], [1, 0.6], Extrapolation.CLAMP) },
+      ],
     };
   });
 

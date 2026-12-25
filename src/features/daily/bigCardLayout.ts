@@ -21,7 +21,12 @@ export function bigCardLayout(screenWidth: number, height: number, hasText: bool
   const floor = buttonTop(Math.max(height, MIN_HEIGHT));
   // The text goes up to the right, below the card.
   const cardFloor = hasText ? floor - SMALL.room - edgeRise(screenWidth) * 1.6 : floor;
-  const fitted = Math.min(LARGEST, screenWidth / DESIGN_WIDTH, floor / HEIGHT, cardFloor / CARD_BOTTOM);
+  const fitted = Math.min(
+    LARGEST,
+    screenWidth / DESIGN_WIDTH,
+    floor / HEIGHT,
+    cardFloor / CARD_BOTTOM,
+  );
   const unit = Math.max(SMALLEST_UNIT, fitted);
   const top = Math.min(floor - HEIGHT * unit, cardFloor - CARD_BOTTOM * unit); // the space that is left, above it all
   const width = CARD.width * unit;
@@ -30,7 +35,11 @@ export function bigCardLayout(screenWidth: number, height: number, hasText: bool
     floor,
     unit,
     edge: top + EDGE * unit,
-    corner: { left: screenWidth - CARD.middle * unit - width / 2, top: top + CARD.top * unit, width },
+    corner: {
+      left: screenWidth - CARD.middle * unit - width / 2,
+      top: top + CARD.top * unit,
+      width,
+    },
   };
 }
 

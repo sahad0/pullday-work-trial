@@ -24,16 +24,25 @@ export function CardPage({ id, flight, problem, children }: Props) {
       style={[{ flex: 1, paddingTop: insets.top }, flight.pageStyle]}
     >
       <Animated.View
-        style={[StyleSheet.absoluteFill, { backgroundColor: theme.background }, flight.backgroundStyle]}
+        style={[
+          StyleSheet.absoluteFill,
+          { backgroundColor: theme.background },
+          flight.backgroundStyle,
+        ]}
       />
       {/* The highest layer, so nothing that is decoration covers the button. */}
       <Animated.View
-        style={[{ zIndex: 2, alignSelf: 'flex-start', marginLeft: spacing.xl }, flight.backgroundStyle]}
+        style={[
+          { zIndex: 2, alignSelf: 'flex-start', marginLeft: spacing.xl },
+          flight.backgroundStyle,
+        ]}
       >
         <BackButton testID="card-back" onPress={flight.close} />
       </Animated.View>
       {problem ? (
-        <View style={{ flex: 1, paddingHorizontal: spacing.xl, paddingBottom: insets.bottom }}>{problem}</View>
+        <View style={{ flex: 1, paddingHorizontal: spacing.xl, paddingBottom: insets.bottom }}>
+          {problem}
+        </View>
       ) : (
         children
       )}

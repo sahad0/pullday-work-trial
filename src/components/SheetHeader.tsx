@@ -18,15 +18,29 @@ export function SheetHeader({ title, back, closeTestID, onClose }: Props) {
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       {back ? (
         <View style={{ marginLeft: -ICON_SPACE }}>
-          <IconButton testID={back.testID} icon="arrowLeft" accessibilityLabel={back.label} onPress={back.onPress} />
+          <IconButton
+            testID={back.testID}
+            icon="arrowLeft"
+            accessibilityLabel={back.label}
+            onPress={back.onPress}
+          />
         </View>
       ) : null}
       {/* The padding: without it Android cuts the tail of the "g". */}
-      <AppText variant="title" accessibilityRole="header" style={{ flex: 1, paddingBottom: spacing.xs }}>
+      <AppText
+        variant="title"
+        accessibilityRole="header"
+        style={{ flex: 1, paddingBottom: spacing.xs }}
+      >
         {title}
       </AppText>
       <View style={{ marginRight: -ICON_SPACE }}>
-        <IconButton testID={closeTestID} icon="close" accessibilityLabel="Close" onPress={onClose} />
+        <IconButton
+          testID={closeTestID}
+          icon="close"
+          accessibilityLabel="Close"
+          onPress={onClose}
+        />
       </View>
     </View>
   );

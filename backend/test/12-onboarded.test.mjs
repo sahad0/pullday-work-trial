@@ -20,7 +20,10 @@ test('POST /me/onboarded sets it, twice is fine, and it stays after signing in a
 
 test('it can only set true, and only for the signed-in user', async () => {
   const [a, b] = await Promise.all([newUser(), newUser()]);
-  assert.equal((await a.post('/me/onboarded', { onboarded: false, userId: b.userId })).onboarded, true);
+  assert.equal(
+    (await a.post('/me/onboarded', { onboarded: false, userId: b.userId })).onboarded,
+    true,
+  );
   assert.equal((await b.me()).onboarded, false);
 });
 

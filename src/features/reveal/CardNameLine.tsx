@@ -12,8 +12,24 @@ export function CardNameLine({ name, middle, width, color }: Props) {
   const variant = text.length > 14 ? 'title' : 'headline';
 
   return (
-    <View style={{ position: 'absolute', left: 28, top: middle - 50, width, height: 100, justifyContent: 'center' }}>
-      <FitText variant={variant} color={color} width={width} maxLines={2} maxFontSizeMultiplier={1.1} accessibilityRole="header">
+    <View
+      style={{
+        position: 'absolute',
+        left: 28,
+        top: middle - 50,
+        width,
+        height: 100,
+        justifyContent: 'center',
+      }}
+    >
+      <FitText
+        variant={variant}
+        color={color}
+        width={width}
+        maxLines={2}
+        maxFontSizeMultiplier={1.1}
+        accessibilityRole="header"
+      >
         {text}
       </FitText>
     </View>

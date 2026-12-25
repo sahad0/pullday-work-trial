@@ -1,7 +1,12 @@
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { EASE_OUT, radius, spacing, useTheme, type ButtonColors } from '@/theme';
 
@@ -55,7 +60,8 @@ export function Button({
   const blocked = disabled || loading;
 
   const moveTo = (value: number) => {
-    if (raised && !reducedMotion) offset.value = withTiming(value, { duration: 80, easing: EASE_OUT });
+    if (raised && !reducedMotion)
+      offset.value = withTiming(value, { duration: 80, easing: EASE_OUT });
   };
 
   const handlePress = () => {

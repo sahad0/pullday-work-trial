@@ -20,7 +20,8 @@ export function useReadyAnimation(beat: Beat, onArrived: () => void) {
   const breath = useLoop(beat === 'ready', LOOP.breath, READY.card.duration);
 
   const arrive = (delay: number) => {
-    const later = ({ at, duration }: { at: number; duration: number }) => tween({ at: delay + at, duration });
+    const later = ({ at, duration }: { at: number; duration: number }) =>
+      tween({ at: delay + at, duration });
     streakGone.value = later(READY.streakGone);
     card.value = later(READY.card);
     words.value = later(READY.words);

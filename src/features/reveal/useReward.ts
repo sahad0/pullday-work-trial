@@ -8,7 +8,14 @@ import { buildWeek, type WeekDay } from '@/features/daily/week';
 
 import { loadUnrevealed } from './unrevealed';
 
-export type Reward = { userId: string; day: string; streak: number; bestStreak: number; week?: WeekDay[]; card: ServerCard };
+export type Reward = {
+  userId: string;
+  day: string;
+  streak: number;
+  bestStreak: number;
+  week?: WeekDay[];
+  card: ServerCard;
+};
 
 type RewardState =
   | { status: 'nothing' } // no card waits to be revealed

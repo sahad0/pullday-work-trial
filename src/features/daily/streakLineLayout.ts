@@ -29,6 +29,9 @@ export function streakLineLayout(screenWidth: number, streak: number) {
     left: NUMBER.left,
     ground,
     // In a narrow window the week starts further to the left.
-    week: { left: Math.min(NUMBER.left, screenWidth - TEXT_MARGIN - WEEK), top: ground + ABOVE.gap },
+    week: {
+      left: Math.min(NUMBER.left, screenWidth - TEXT_MARGIN - WEEK),
+      top: ground + ABOVE.gap,
+    },
   };
 }

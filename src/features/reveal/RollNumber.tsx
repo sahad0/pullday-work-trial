@@ -1,6 +1,12 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
-import Animated, { interpolate, useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue } from 'react-native-reanimated';
+import Animated, {
+  interpolate,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+} from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
 import { GIANT_SPACING, giantWidth } from '@/utils/giantText';
@@ -71,12 +77,19 @@ function Digit({ from, to, size, isTight, isLast, onLanded }: DigitProps) {
   // digit, as in "11 0". So its box gets narrower while it rolls.
   const narrows = to === '1' && changes && from !== ' ' && !isLast;
   const widths = [from, to].map((digit) => (giantWidth(digit) - GIANT_SPACING) * size);
-  const boxStyle = useAnimatedStyle(() => (narrows ? { width: interpolate(roll.value, [0, 1], widths, 'clamp') } : {}));
+  const boxStyle = useAnimatedStyle(() =>
+    narrows ? { width: interpolate(roll.value, [0, 1], widths, 'clamp') } : {},
+  );
   const inner = narrows && { width: size };
   const text = { fontSize: size, lineHeight: line, letterSpacing: GIANT_SPACING * size };
 
   return (
-    <Animated.View style={[{ height: line, overflow: 'hidden', marginRight: isTight ? GIANT_SPACING * size : 0 }, boxStyle]}>
+    <Animated.View
+      style={[
+        { height: line, overflow: 'hidden', marginRight: isTight ? GIANT_SPACING * size : 0 },
+        boxStyle,
+      ]}
+    >
       <Animated.View style={[inner, oldStyle]}>
         <AppText weight="extraBold" allowFontScaling={false} style={text}>
           {changes ? from : ' '}

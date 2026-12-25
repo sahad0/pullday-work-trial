@@ -11,13 +11,17 @@ registerHooks({
 });
 const { buildWeek, spokenWeek } = await import('./week.ts');
 
-const wonCards = ['2026-12-23', '2026-12-22'].map((acquiredDay) => ({ cardId: acquiredDay, acquiredDay }));
+const wonCards = ['2026-12-23', '2026-12-22'].map((acquiredDay) => ({
+  cardId: acquiredDay,
+  acquiredDay,
+}));
 const lastDays = (today, unsentDay) =>
   buildWeek(today, '2026-12-23', wonCards, unsentDay)
     .slice(-3)
     .map(({ status }) => status);
 
-test('a missed day ends the streak', () => assert.deepEqual(lastDays('2026-12-25'), ['done', 'missed', 'today']));
+test('a missed day ends the streak', () =>
+  assert.deepEqual(lastDays('2026-12-25'), ['done', 'missed', 'today']));
 
 test('a finished day that is not sent yet does not look missed the next day', () =>
   assert.deepEqual(lastDays('2026-12-25', '2026-12-24'), ['done', 'done', 'today']));
@@ -28,7 +32,8 @@ test('on the day itself it waits for the server', () =>
 test('a day missed after the unsent day is still missed', () =>
   assert.deepEqual(lastDays('2026-12-26', '2026-12-24'), ['done', 'missed', 'today']));
 
-const spoken = (statuses) => spokenWeek(statuses.map((status, index) => ({ day: `2026-12-${20 + index}`, status })));
+const spoken = (statuses) =>
+  spokenWeek(statuses.map((status, index) => ({ day: `2026-12-${20 + index}`, status })));
 
 test('a week without a missed day is one short text', () =>
   assert.equal(

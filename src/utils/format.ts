@@ -3,7 +3,21 @@ export function formatGrade(grader: string, grade: number): string {
 }
 
 // Names come in capitals. These parts are abbreviations and keep them.
-const KEEP_CAPITALS = new Set(['EX', 'GX', 'LV', 'XY', 'VMAX', 'VSTAR', 'UNION', 'TM', 'SS', 'GL', 'FB', 'PP', 'AZ']);
+const KEEP_CAPITALS = new Set([
+  'EX',
+  'GX',
+  'LV',
+  'XY',
+  'VMAX',
+  'VSTAR',
+  'UNION',
+  'TM',
+  'SS',
+  'GL',
+  'FB',
+  'PP',
+  'AZ',
+]);
 
 // "OP11 HOP'S 1ST" becomes "OP11 Hop's 1st".
 function formatTitle(text: string, isCode = (word: string) => KEEP_CAPITALS.has(word)): string {
@@ -46,7 +60,8 @@ export function formatSetName(name: string): string {
   const codes = new Set((short.match(LANGUAGE_CODE) ?? []).flatMap((code) => code.split(' ')));
   return formatTitle(
     short,
-    (word) => KEEP_CAPITALS.has(word) || SET_CODES.has(word) || codes.has(word) || !/[AEIOUY]/.test(word),
+    (word) =>
+      KEEP_CAPITALS.has(word) || SET_CODES.has(word) || codes.has(word) || !/[AEIOUY]/.test(word),
   );
 }
 

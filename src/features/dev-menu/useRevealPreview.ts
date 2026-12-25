@@ -11,7 +11,8 @@ const SAMPLES = { q: 'charizard', limit: 40 }; // Every rarity is among these.
 async function findSample(rarity: Rarity): Promise<ServerCard> {
   const cards = await queryClient.fetchQuery({
     queryKey: ['revealSamples'],
-    queryFn: async () => (await api.get<{ items: ServerCard[] }>('/cards', { params: SAMPLES })).data.items,
+    queryFn: async () =>
+      (await api.get<{ items: ServerCard[] }>('/cards', { params: SAMPLES })).data.items,
     staleTime: Infinity,
     networkMode: 'always',
   });

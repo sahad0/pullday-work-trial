@@ -34,7 +34,11 @@ function UserRows({ user }: { user: ServerMe }) {
     <>
       <Row label="Day on the server" value={user.today} testID="dev-today" />
       <Row label="Day in the app" value={today} testID="dev-app-today" />
-      <Row label="Days moved" value={offset > 0 ? `+${offset}` : String(offset)} testID="dev-offset" />
+      <Row
+        label="Days moved"
+        value={offset > 0 ? `+${offset}` : String(offset)}
+        testID="dev-offset"
+      />
       <Row label="Finishes not sent" value={String(unsent)} />
     </>
   );

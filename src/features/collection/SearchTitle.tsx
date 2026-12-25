@@ -34,7 +34,8 @@ export function SearchTitle({ text, onChangeText, filter, matching }: Props) {
   const size = Math.max(SMALLEST * unit, (width - spacing.xl * 2 - SIDE) / widest);
 
   let result = ' ';
-  if (text.trim() && matching !== undefined) result = `${formatCount(matching)} ${matching === 1 ? 'card' : 'cards'}${WHERE[filter]}`;
+  if (text.trim() && matching !== undefined)
+    result = `${formatCount(matching)} ${matching === 1 ? 'card' : 'cards'}${WHERE[filter]}`;
 
   return (
     <View>

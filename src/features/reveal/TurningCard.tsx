@@ -15,7 +15,13 @@ import type { Beat } from './useBeat';
 import type { useMoment } from './useMoment';
 import { useCardTilt } from './useCardTilt';
 
-type Props = { card: ServerCard; width: number; beat: Beat; moment: ReturnType<typeof useMoment>; onPress: () => void };
+type Props = {
+  card: ServerCard;
+  width: number;
+  beat: Beat;
+  moment: ReturnType<typeof useMoment>;
+  onPress: () => void;
+};
 
 // One card with two sides. Its front is in the colour of its rarity. Face up it leans to the finger. The front is there
 // from the start, so its photo is loaded before the turn.
@@ -41,7 +47,9 @@ export function TurningCard({ card, width, beat, moment, onPress }: Props) {
         >
           <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
             <Animated.View style={tiltStyle}>
-              <Animated.View style={[StyleSheet.absoluteFill, { alignItems: 'center' }, moment.shadowStyle]}>
+              <Animated.View
+                style={[StyleSheet.absoluteFill, { alignItems: 'center' }, moment.shadowStyle]}
+              >
                 <CardShadow width={backWidth} height={height} />
               </Animated.View>
               <Animated.View style={moment.cardStyle}>
@@ -50,7 +58,9 @@ export function TurningCard({ card, width, beat, moment, onPress }: Props) {
                     <CardEffects rarity={card.rarity} width={photoWidth} lean={lean} sheen={none} />
                   </HeldCard>
                 </Animated.View>
-                <Animated.View style={[StyleSheet.absoluteFill, { alignItems: 'center' }, moment.backStyle]}>
+                <Animated.View
+                  style={[StyleSheet.absoluteFill, { alignItems: 'center' }, moment.backStyle]}
+                >
                   <ThickCard width={backWidth} back={WAITING_BACK} shadow={false} />
                 </Animated.View>
               </Animated.View>

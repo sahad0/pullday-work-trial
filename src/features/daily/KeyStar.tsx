@@ -12,7 +12,12 @@ import { ShownAtRest } from './ShownAtRest';
 // In the units of the star's own drawing, see SPARKLE_SIZE.
 const LINE = 5;
 const EDGE = 3;
-const BOX = { x: -LINE / 2, y: -LINE / 2, width: SPARKLE_SIZE.width + LINE, height: SPARKLE_SIZE.height + LINE + EDGE };
+const BOX = {
+  x: -LINE / 2,
+  y: -LINE / 2,
+  width: SPARKLE_SIZE.width + LINE,
+  height: SPARKLE_SIZE.height + LINE + EDGE,
+};
 const SCALE = 1.35;
 const TILT = 12;
 
@@ -25,10 +30,19 @@ export function KeyStar({ keyX, atRest }: { keyX: number; atRest: SharedValue<nu
   const height = BOX.height * SCALE;
 
   return (
-    <ShownAtRest atRest={atRest} style={middleAt(keyX + KEY.width - 10, 4 - KEY.lift, width, height, TILT)}>
+    <ShownAtRest
+      atRest={atRest}
+      style={middleAt(keyX + KEY.width - 10, 4 - KEY.lift, width, height, TILT)}
+    >
       <PopIn>
         <Svg width={width} height={height} viewBox={`${BOX.x} ${BOX.y} ${BOX.width} ${BOX.height}`}>
-          <Path d={SPARKLE} y={EDGE} fill={theme.primaryEdge} stroke={theme.primaryEdge} {...line} />
+          <Path
+            d={SPARKLE}
+            y={EDGE}
+            fill={theme.primaryEdge}
+            stroke={theme.primaryEdge}
+            {...line}
+          />
           <Path d={SPARKLE} fill={theme.primary} stroke={theme.primary} {...line} />
           <Path d={SPARKLE} fill={theme.accent} />
         </Svg>

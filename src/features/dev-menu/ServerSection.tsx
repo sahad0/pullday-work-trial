@@ -39,7 +39,10 @@ export function ServerSection({ server, disabled }: Props) {
         disabled={disabled || server.isDefault}
         onPress={server.backToDefault}
       />
-      <ActionResult section="server" done={server.changed ? 'Done. Close the menu and sign in.' : undefined} />
+      <ActionResult
+        section="server"
+        done={server.changed ? 'Done. Close the menu and sign in.' : undefined}
+      />
       <ConfirmSheet
         visible={server.isAsking}
         title="Change server?"

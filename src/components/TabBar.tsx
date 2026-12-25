@@ -20,7 +20,11 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
         const focused = state.index === index;
 
         const onPress = () => {
-          const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+          const event = emitter.emit({
+            type: 'tabPress',
+            target: route.key,
+            canPreventDefault: true,
+          });
           if (!focused && !event.defaultPrevented) navigateToTab(route.key);
         };
 
@@ -77,7 +81,13 @@ function Bar({ bottom, children }: { bottom: number; children: ReactNode }) {
   );
 }
 
-type TabProps = { icon: IconName; title?: string; focused: boolean; testID?: string; onPress?: () => void };
+type TabProps = {
+  icon: IconName;
+  title?: string;
+  focused: boolean;
+  testID?: string;
+  onPress?: () => void;
+};
 
 function Tab({ icon, title, focused, testID, onPress }: TabProps) {
   const theme = useTheme();

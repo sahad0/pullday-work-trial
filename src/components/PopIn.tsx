@@ -1,6 +1,11 @@
 import { useEffect, type ReactNode } from 'react';
 import type { ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withSpring,
+} from 'react-native-reanimated';
 
 import { splashLeft } from '@/utils/splashLeft';
 
@@ -13,7 +18,10 @@ export function PopIn({ delay = 0, style, children }: Props) {
   const shown = useSharedValue(0);
 
   useEffect(() => {
-    shown.value = withDelay(splashLeft() + delay, withSpring(1, { duration: 400, dampingRatio: 0.5 }));
+    shown.value = withDelay(
+      splashLeft() + delay,
+      withSpring(1, { duration: 400, dampingRatio: 0.5 }),
+    );
   }, [shown, delay]);
 
   const animatedStyle = useAnimatedStyle(() => ({

@@ -59,8 +59,12 @@ export function useSwipe({ at, active, pageScale, onSwiped }: Options) {
     throwY.value = 0;
   }, [active, dragX, dragY, held, throwX, throwY]);
 
-  const handX = useDerivedValue(() => soften(interpolate(loop.value, TIMES, HAND_X)) * (1 - held.value));
-  const handY = useDerivedValue(() => soften(interpolate(loop.value, TIMES, HAND_Y)) * (1 - held.value));
+  const handX = useDerivedValue(
+    () => soften(interpolate(loop.value, TIMES, HAND_X)) * (1 - held.value),
+  );
+  const handY = useDerivedValue(
+    () => soften(interpolate(loop.value, TIMES, HAND_Y)) * (1 - held.value),
+  );
 
   const letGo = () => {
     'worklet';
@@ -109,7 +113,14 @@ export function useSwipe({ at, active, pageScale, onSwiped }: Options) {
   });
 
   const handStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(at.value, [FRAME.swipe - 0.4, FRAME.swipe, FRAME.swipe + 0.3], [0, 1, 0], 'clamp') * (1 - held.value),
+    opacity:
+      interpolate(
+        at.value,
+        [FRAME.swipe - 0.4, FRAME.swipe, FRAME.swipe + 0.3],
+        [0, 1, 0],
+        'clamp',
+      ) *
+      (1 - held.value),
   }));
 
   // Where the card goes, for the list of words. A full reach of the hand counts as a full swipe.

@@ -14,7 +14,8 @@ export const SORTS = [
 ] as const;
 
 // What a screen reader says for the element with the test ID of the count. The screen itself shows less.
-export const ownedCountLabel = (counts?: Counts) => counts && `${counts.owned} / ${counts.total} owned`;
+export const ownedCountLabel = (counts?: Counts) =>
+  counts && `${counts.owned} / ${counts.total} owned`;
 
 export type Counts = { owned: number; total: number };
 export type Filter = (typeof FILTERS)[number]['key'];

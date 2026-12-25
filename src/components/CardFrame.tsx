@@ -88,7 +88,11 @@ export function FrameBack({ width, back }: { width: number; back: CardSkin['back
         borderRadius: corner,
       }}
     >
-      {back ? <CardBack width={width} variant={back} /> : <LogoMark width={width * 0.5} color="textPrimary" />}
+      {back ? (
+        <CardBack width={width} variant={back} />
+      ) : (
+        <LogoMark width={width * 0.5} color="textPrimary" />
+      )}
     </View>
   );
 }

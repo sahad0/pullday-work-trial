@@ -42,13 +42,26 @@ export function DayKey({ letter, status, isToday, order, width }: Props) {
   // Not with maxFontSizeMultiplier: on Android the line still grows with the whole font size of the phone, gets
   // higher than the key, and pushes the letter down.
   const fontSize = width * KEY.letter * Math.min(fontScale, LETTER_GROWTH);
-  const shape = { height: width * KEY.height, borderRadius: keyCorner(width), borderCurve: 'continuous' } as const;
+  const shape = {
+    height: width * KEY.height,
+    borderRadius: keyCorner(width),
+    borderCurve: 'continuous',
+  } as const;
   const edge = width * KEY.edge;
 
   return (
     <PopIn delay={order * POP_STEP_MS} style={{ width, height: keyHeight(width) }}>
       {look.edge ? (
-        <View style={{ ...shape, position: 'absolute', top: edge, left: 0, right: 0, backgroundColor: theme[look.edge] }} />
+        <View
+          style={{
+            ...shape,
+            position: 'absolute',
+            top: edge,
+            left: 0,
+            right: 0,
+            backgroundColor: theme[look.edge],
+          }}
+        />
       ) : null}
       <View
         style={{

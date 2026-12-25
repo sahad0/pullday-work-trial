@@ -21,7 +21,8 @@ export function getProgress(phoneDay: string, user: User, unsent: Unsent[]) {
   // The day of the server never goes back, so after a flight west it can be ahead of the phone.
   const day = laterDay(phoneDay, user.today);
   const lastDone = user.lastCompletedDay ?? '';
-  const todayDone = lastDone >= day || unsent.some((item) => item.day === day || item.deckDay === day);
+  const todayDone =
+    lastDone >= day || unsent.some((item) => item.day === day || item.deckDay === day);
   // The saved streak is old after a missed day, and it does not count a day that is not sent yet.
   const isKnown = unsent.length === 0 && lastDone >= addDays(day, -1);
 
@@ -30,7 +31,12 @@ export function getProgress(phoneDay: string, user: User, unsent: Unsent[]) {
 
 // The next days that are not finished, at the chosen time of the phone. Today only when it is still to come.
 // `time` is "20:00".
-export function nextReminders(now: Date, time: string, todayDone: boolean, timeZone?: string): NextReminder[] {
+export function nextReminders(
+  now: Date,
+  time: string,
+  todayDone: boolean,
+  timeZone?: string,
+): NextReminder[] {
   const [hour, minute] = time.split(':').map(Number);
   const wallNow = toWallClock(now.getTime(), timeZone);
   const midnight = wallNow - (wallNow % DAY);
@@ -49,6 +55,9 @@ export function nextReminders(now: Date, time: string, todayDone: boolean, timeZ
 
 // `streak` is 0 when there is none, or when it is not known.
 export function reminderText(cards: number, streak: number) {
-  const body = streak > 0 ? `${cards} cards today. Keep your ${formatCount(streak)}-day streak.` : `${cards} cards today.`;
+  const body =
+    streak > 0
+      ? `${cards} cards today. Keep your ${formatCount(streak)}-day streak.`
+      : `${cards} cards today.`;
   return { title: 'Your pull is waiting', body };
 }
