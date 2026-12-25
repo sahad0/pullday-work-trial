@@ -15,11 +15,11 @@ Every requirement in the brief, where it is answered, and its state. Section num
 | The reward is saved exactly once, even if the app is killed during the reveal | Section 4 | Done |
 | Reduced motion is respected | Read at app start (section 10) | Done |
 | The whole catalogue, cards not owned greyed out, search and sort, a tap opens details | Binder and Card page | Done |
-| About 2,000 cards, smooth on a cheap Android, also flung hard and stopped | Section 1; `perf/RESULTS.md`, "Collection" | Measured on the emulator: 3.2% janky frames, 14.7% in the starter. Not measured on a real phone |
+| About 2,000 cards, smooth on a cheap Android, also flung hard and stopped | Section 1; `perf/RESULTS.md`, "Collection" | Measured on the emulator: 3.2% janky frames, 11.5% in the starter. Not measured on a real phone |
 | A failed photo shows a placeholder | Section 1 | Done |
 | The day is the user's local day | Section 3 | Done |
 | Changing the phone's clock does not change the streak | Section 3 | Done online; offline gaps in section 10 |
-| The whole challenge works offline and counts once, for the day it was done | Section 3 | Done |
+| The whole challenge works offline and counts once, for the day it was done | Section 3 | Done. Known issue: after airplane mode on mobile data, the emulator needs an app restart before it is sent (section 10) |
 | Whether the reward shows offline is our call | Section 3: only after the server answers | Done |
 | Kill, background and phone call resume | Section 3 | Done, except a half-done challenge after midnight (section 10) |
 | A lost network answer still gives exactly one finish | Section 4 | Done |

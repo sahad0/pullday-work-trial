@@ -150,7 +150,7 @@ src/
 | 3 | Development build | The app opens on the emulator (done) and on the phone (not yet) | [ ] |
 | 4 | Folders moved to `src/` | Typecheck clean, every old screen still opens, test IDs unchanged | [x] |
 | 5 | Theme | Colours, spacing, radius and type in one place; no hex value in a screen | [x] |
-| 6 | Fonts | Loaded before the splash screen hides; no flash of the system font | [x] |
+| 6 | Fonts | Built into the app with the `expo-font` plugin; no flash of the system font | [x] |
 | 7 | `AppText` and scaling | Looks right at 360 dp and 412 dp wide, and at the largest font size | [x] |
 | 8 | Shared components | Button, Screen, Icon button, with press feedback and 48 dp touch targets | [x] |
 | 9 | API layer | Axios client, token, errors, query client; `/health` and `/me` work | [x] |
@@ -216,11 +216,11 @@ From the independent review of the server and offline code, 24 Dec 2026. This ta
 | F6 | A timezone name the JavaScript engine does not know could crash Today | Fixed, 24 Dec 2026 | The app then uses the engine's own timezone. Tested in code |
 | F7 | A late answer for one user could cancel the first requests of the next user | Fixed, 24 Dec 2026 | The app checks who is signed in before it cancels anything. Tested in code |
 | F8 | The server does not say `no-store` on its answers | Open, later | The app already asks for it, which covers Android. The header from the server is the complete fix and matters for iOS. It is a server change |
-| L1 | The big flame moves all the time, so Today is redrawn all the time (43-70% of one core in the development build) | Open | Decide from release-build numbers. Idea: one breath, then a rest. `withDelay` is not a free rest, it still runs every frame, so a rest needs a JavaScript timer |
-| L2 | The settings sheet does not stop the flame behind it. It is an RN `Modal`, so the screen keeps its focus | Open | Decide from release-build numbers |
-| L3 | The flame may twitch when its loop is stopped near the end of a breath (at about 0.9) | Open | Decide from release-build numbers, together with L1. Found by reading the code, not seen |
-| L4 | The Reanimated flag `ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS` could make every animation cheaper | Open, last resort | Decide from release-build numbers. It needs a new native build and a full test of all touches again |
-| L5 | Ten old reveal files are not reachable: `RevealScene`, `Backdrop`, `RevealCard`, `RevealWords`, `RollingNumber`, `Sparkles`, `Stage`, `StreakBeat`, `WeekRow`, `useRevealAnimation` | Open | Delete them with the reveal commit, after the owner has picked a look |
+| L1 | The big flame moves all the time, so Today is redrawn all the time (43-70% of one core in the development build) | Open, not changed | Today was not measured on its own in the release build. Idea: one breath, then a rest. `withDelay` is not a free rest, it still runs every frame, so a rest needs a JavaScript timer |
+| L2 | The settings sheet does not stop the flame behind it. It is an RN `Modal`, so the screen keeps its focus | Open, not changed | Goes together with L1 |
+| L3 | The flame may twitch when its loop is stopped near the end of a breath (at about 0.9) | Open, not changed | Goes together with L1. Found by reading the code, not seen |
+| L4 | The Reanimated flag `ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS` could make every animation cheaper | Not used, 25 Dec 2026 | Its docs warn that a button inside a moving view can lose its press, and we have those: `perf/TESTING.md`, R9 |
+| L5 | Ten old reveal files are not reachable: `RevealScene`, `Backdrop`, `RevealCard`, `RevealWords`, `RollingNumber`, `Sparkles`, `Stage`, `StreakBeat`, `WeekRow`, `useRevealAnimation` | Deleted | They are not in the repo any more. Today has its own `WeekRow` |
 
 ## Look picks and change requests
 
@@ -259,7 +259,7 @@ From the independent reviews of 24 Dec 2026, one per category, after the looks w
 | W-S3 | With reduced motion, a touch just after the fade can grade the next card by accident | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
 | W-S4 | A double tap on "Reveal my card" skips the whole reveal | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
 | W-S5 | The offline message after card 8 does not fit on a small phone at the largest font | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
-| W-S7 | The holo reveal had 9.7% janky frames in the debug build | Two cheap code steps done, small gain; the real number comes from the release build | Debug numbers are inflated |
+| W-S7 | The holo reveal had 9.7% janky frames in the debug build | Measured on the release build, 25 Dec 2026: 1.71% (1.69-2.86) in the holo preview, last build `pullday-release-final4.apk` | Debug numbers are inflated |
 | W-small | Hint hand after a button press, screen reader order and next card's name, iOS screen reader hiding, back button size, one colour and one number outside their one place | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
 
 W = Swipe and Reveal.

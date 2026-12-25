@@ -6,6 +6,8 @@ Many numbers here are from separate, smaller tests: the crash counts, the splash
 
 States: **Fixed and checked**, **Fixed, check open**, **Open**, **Accepted**.
 
+In P1 and in the fix list (R1 to R11), "final build" means the build of commit `6471dbc`. The app changed after that: see S1, I1, D1 and "Code review after release testing". The last build is named in "Full device pass on the release build".
+
 ## The test setup
 
 | | |
@@ -43,7 +45,7 @@ How to create the same emulator: see [`README.md`](README.md) in this folder.
 
 - **Cause:** the throw after release was started from the JS thread.
 - **Fix:** the throw starts on the UI thread; JS only changes the step afterwards.
-- **State:** Fixed and checked on the development build (`c82ce68`). Release build check is open.
+- **State:** Fixed and checked on the development build (`c82ce68`). On the release build the introduction works by finger and by key. The case with JS busy was only checked on the development build.
 
 ### A3. "Block JS" started too early to test anything
 
@@ -86,26 +88,62 @@ How to create the same emulator: see [`README.md`](README.md) in this folder.
 - **What was seen:** in 1 of 14 starts signed in and 1 of 14 signed out, the whole screen turned near-white (`#F9F9F9`) for one recorded frame. Then the splash came back and faded. No wrong screen was shown and nothing jumped.
 - **Cause:** when Android hands the splash over to the app, there can be a moment when neither the splash nor the first screen is drawn. Then the colour of the window shows. The splash is cream, but the window had the near-white colour of the Android theme. It is not a re-render.
 - **Fix:** `"backgroundColor": "#FCF5EA"` in `app.json`, so the window is cream too.
-- **Checked:** 28 more recorded starts, 14 and 14: no near-white frame. The same empty moment happened once, signed out, and it was cream. These recordings were made on a build that also had the R7 setting. The final build does not have that setting, and it also has `duration: 0` (below). For the cold start time, see P1.
+- **Checked:** 28 more recorded starts, 14 and 14: no near-white frame. The same empty moment happened once, signed out, and it was cream. These recordings were made on a build that also had the R7 setting. The app does not have that setting now, and it also has `duration: 0` (below). For the cold start time, see P1.
 - **A second flicker, found later:** in some starts the first screen (mostly Today) is there for one or two recorded frames, sometimes up to four. Then the full splash comes back, and only then it goes away. This is probably what was first seen by hand.
-- **Likely cause, not proven:** `expo-splash-screen` always sets an exit listener. Android 12 and newer then hands a copy of the splash to the app, and the first screen can be seen before that copy is there.
+- **Cause, proven on the emulator (Android 14):** `expo-splash-screen` always sets an exit listener (`SplashScreenManager.kt`, line 44). Android 12 and newer then gives the app a copy of the splash and hides its own. We recorded Android's window layers in 10 starts. In the 3 starts with the flicker, Android's own splash was hidden 60 to 80 ms before the app's frame with the copy came. In that time the first screen shows. Then the copy comes: that is the splash that "comes back".
 - **An overlap, on every start:** the logo faded for 400 ms on top of the first screen while Today's cards were already moving in.
-- **What we tried:** every recording was checked frame by frame. This is a second, separate set of recordings, also for the "before" build: 15 starts, not the 28 above.
+- **What we tried first:** every recording was checked frame by frame. This is a second, separate set of recordings, also for the "before" build: 15 starts, not the 28 above.
 
 | Build | Splash came back, signed in | Splash came back, signed out |
 |---|---|---|
 | 400 ms fade (the default, before) | 3 of 10 | 0 of 5 |
 | 150 ms fade | 5 of 10 | 0 of 5 |
-| No fade, `duration: 0` (chosen) | 0 of 10, then 4 of 20 on the final build: 4 of 30 | 1 of 10 |
+| No fade, `duration: 0` (chosen at first) | 0 of 10, then 4 of 20 on a later build: 4 of 30 | 1 of 10 |
 | Hide after the first layout and one more frame, 150 ms fade | 5 of 10 | not recorded |
 | Hide after the first layout and one more frame, no fade | 2 of 10 | not recorded |
 | Test only: Today without its entrance animations, 150 ms fade | 2 of 10 | not recorded |
 | Test only: Android removes the splash itself | 0 of 10 | not recorded |
 
-- **Chosen:** `SplashScreen.setOptions({ duration: 0 })`. The logo no longer lies on top of moving cards. When the splash does come back, it is there for one recorded frame and does not fade after that. The price: the logo is cut off instead of fading, and in some starts the plain cream screen is empty for about 0.2 to 0.3 seconds before the first screen comes.
-- **Not a proven fix for the splash that comes back:** the count looks lower than with a fade, but the builds ran on different boots and the numbers are small. The first 10 starts showed 0, the next 20 showed 4.
-- **Not chosen:** one native line in `MainActivity` that clears the exit listener, so Android removes the splash itself. It would need a second plugin of our own that works around a library, and the status bar icons were almost invisible for about 0.3 to 0.5 seconds. Its 0 of 10 is also too few starts to call it a fix.
-- **State:** The white frame and the overlap are fixed, commit `80c3122`. The splash that comes back is **still open**.
+- **Fix:** Android removes its own splash, so there is no copy. `plugins/with-system-splash-exit.js` clears the listener in `MainActivity` on Android 12 and newer. The newest version of the library for SDK 58 has no option for this. Expo added one in SDK 59 ([PR 55193](https://github.com/expo/expo/pull/55193)). `duration: 0` stays for Android 11 and older.
+- **Status bar icons:** while its splash goes away, Android takes their colour from the splash theme, and the default is white. The plugin sets dark icons there. After that they never turned light again when the splash left. They are still light for the first moment of the splash. Known, accepted.
+- **Counts:** before and after were recorded in turns on one boot, and a script checked every frame. "All changes" also has the native fonts (R4), I1, and the session that is read before the first render. Its last 21 signed-in starts were recorded after the others, not in turns.
+
+| Splash came back | Signed in | Signed out |
+|---|---|---|
+| Before | 11 of 30 | 0 of 15 |
+| Only this fix | 0 of 40 | 0 of 20 |
+| Before, second boot | 5 of 20 | 0 of 10 |
+| All changes | 0 of 40 | 0 of 20 |
+| All changes and the entrance below (the next build) | 0 of 32 | 0 of 10 |
+
+- **Counted again later:** 0 of 40 in the full device pass (four sets of 10 starts), and 0 of 10 on the last build.
+- **No white frame** in any start of the table. Signed out, the flicker was not seen before the fix either, so those rows prove no gain.
+- **The price, a plain cream moment:** Android fades the logo out first and then shows the app. In some starts the screen is plain cream in between. Only this fix: 11 of 40 signed in (longest 300 ms), 14 of 20 signed out (352 ms). Before: 2 of 30 (490 ms) and 0 of 15. All changes, signed in: 2 of the first 19 starts (403 ms), and 8 of the later 21, on a slowed emulator (728 ms). Signed out: 1 of 20 (425 ms). With the entrance below: 1 of 32 signed in (165 ms), 2 of 10 signed out (631 ms). Known, accepted by the owner.
+- **The entrance of Today played below the splash:** on an unfinished day it was already over when the splash was gone. Android's fade takes a fixed 349 ms, and the app gets no signal at its end without the listener. So on Android 12 and newer the entrances wait until 450 ms after the first render (`src/utils/splashLeft.ts`). Anything shown later does not wait.
+- **The price of the wait:** the first screen is complete later. On an unplayed day, each build after its own cold boot, it was there after 1373 ms (1081-1586) on the build of `6471dbc` and after 1720 ms (1523-2090) on the last build: about 350 ms later. First frame: 568 and 699 ms. The last build has the other changes of the start too, so the wait may not be all of it. In the official run the last build needed 1883 ms, on a finished day.
+- **Its limit:** the 450 ms are Android's 349 ms and about 100 ms from the first render to the first frame. The 100 ms are an estimate. On a slow phone the entrance can still start under the fade.
+
+| Build with the entrance wait | Starts | First moving part, after the logo is gone |
+|---|---|---|
+| Finished day | 22 | 100 to 200 ms, median about 140 ms |
+| Missed day, not finished | 10 | 133 to 449 ms, median 334 ms |
+
+- In none of the 32 starts did anything move while the logo was visible. The missed day waits longer than needed in half of the starts. The reason is not known. Coming back to Today and the arrival after signing in looked the same as before, one recording each.
+- **State:** Fixed on the emulator. Not tested: a real phone, arm64, Android 13 and older, iOS.
+
+### I1. The won card was blurred before its photo came
+
+- **What was seen:** on every cold start of a finished day, the won card on Today showed its blurred placeholder first.
+- **Cause, from reading the code, not measured by itself:** the app loaded today's eight large photos again at every online start. On Android, `Image.prefetch` of `expo-image` uses Glide, and Glide reads photos from the disk on one thread (`GlideExecutor`). The small photo of the won card waited behind the eight large ones.
+- **Fix:** `usePhotosReady` loads no photos when the day is finished.
+- **Checked:** online cold starts, account `done@pullday.test`, build with all changes of S1. Not checked again: that an unfinished day still has all photos offline.
+
+| | Starts with the blur | Frames with the blur |
+|---|---|---|
+| Before | 20 of 20 | 1 to 25, up to about 0.9 s |
+| After | 1 of 40 | 1 (41 ms) |
+
+- **State:** Fixed.
 
 ### P1. The result of the fix list on the final build
 
@@ -149,6 +187,13 @@ Checked with scripts that send touches to the same build (`adb`), not by hand:
 - **Result:** no gain. JS thread 400 ms (390-420) before and 395 ms (370-410) after, 6 runs each on one boot.
 - **State:** Removed.
 
+### P3. The performance script after the first official run
+
+- **adb:** the script now finds it on Windows, macOS and Linux.
+- **A slowed device:** the control (scrolling Android's own Settings) is compared after every path. The report marks results that were measured while the device was slow. With `--stop-when-slow` the run stops there.
+- **A path where every run fails** now ends with an error. Before, it only left an empty result.
+- **State:** Written to run on macOS and Linux, tested on Windows only.
+
 ## What runs where (from the code audit)
 
 | While the JS thread is blocked | Result |
@@ -179,8 +224,8 @@ The trial run showed that our challenge costs more than the starter's, and that 
 | R1 | A moving card is drawn from zero on every frame. Its blurred shadow (`boxShadow`) and round clips cannot be reused while the card is turned. Trial, 8 swipes: RenderThread 1780 ms against 890 ms. That the cards cause this difference is likely, not proven. | Measured and code | We made two test builds: one without the shadow, one with the fix. The fix: `renderToHardwareTextureAndroid` on the top card, the card behind it, and the result card while it is shown. Android then draws the card once and only moves the picture. The view gets empty space around it, because the picture is cut off at its edges. | About 7 MB of graphics memory for each card, about 21 MB at most on the test screen. A cut-off shadow if the space is too small. | `--only challenge`: RenderThread and whole-app CPU time, janky frames, p90. Compare screenshots with a turned card. Graphics memory on a real phone, because `meminfo` reports 0 on the emulator (not done). | Done, `ade461d` | On the final build: RenderThread 1715 to 985 ms (P1). First test, 6 runs each on one boot: RenderThread 1940 to 1045 ms, whole-app CPU time 4245 to 3015 ms, p90 31.5 to 23.5 ms, janky frames 8.2 to 4.8%. The gain in janky frames was not confirmed on the final build (P1). Without any shadow (3 runs) the RenderThread needed 1300 ms, so the shadow is about a third of that time. Screenshots of a resting and a turned card look the same and the shadow is not cut off. The 7 MB is an estimate. Android's own count of drawing memory (`gfxinfo`) did not go up: 107 to 108 MB without the fix, 99 to 109 MB with it. |
 | R2 | The third card of the pile cannot be seen, but its position is calculated and sent on every frame. | Code | In `useDeckCard`, return only `opacity: 0` for a card further back than the one behind. | Very low. When it becomes the card behind, it gets its opacity and position in the same update. | `--only challenge`: UI thread CPU time. Two fast swipes: the third card must appear in the right place. | Done, `6471dbc` | Measured together with R3, 6 runs each: UI thread 1170 to 1115 ms, about 5%. Small. No clear change in janky frames, p90 or whole-app CPU time. |
 | R3 | The three grade keys send their position on every frame, also when it did not change. Reanimated compares the `transform` list by reference, and every calculation makes a new list. | Code | In `GradeKey`, calculate the lift in `useDerivedValue`. An unchanged number then stops there. | Very low. | `--only challenge`: UI thread CPU time, together with R2. The keys still lift, sink and get pale. | Done, `6471dbc` | See R2. The two were not measured one by one. |
-| R4 | The three fonts are loaded by JS after the first render, and the app shows nothing until then. | Code | Put the three font files in the app with the `expo-font` config plugin, for Android. Expo recommends this. `useFonts` stays: it finds them at once on Android, and still loads them on iOS, where the font names are different. | Low. Needs a new native build. The app gets up to 0.5 MB larger. | `--only coldstart`: "Main element of the first screen is drawn". Not `TotalTime`, see R10. The text must look the same. | Removed: no gain | 12 starts each, taken in turn, until the content is there: 1741 ms (1378-2388) before, 1760 ms (1500-2160) after. |
-| R5 | The saved login is read only after the first render. | Code | Start `loadSavedSession()` when the root layout file loads, next to `preventAutoHideAsync()`. It then runs while React starts. | Low. The app still waits for the answer, so the wrong screen is never shown. | `--only coldstart`: the same row as R4. Start signed in, signed out, and with an unfinished introduction. | Removed: no gain | Together with R4, in the same test: 1769 ms (1521-2046). |
+| R4 | The three fonts are loaded by JS after the first render, and the app shows nothing until then. | Code | Put the three font files in the app with the `expo-font` config plugin, for Android. Expo recommends this. Later also for iOS, and `useFonts` is removed. iOS uses the PostScript names inside the files: `Poppins-Medium`, `Poppins-Bold`, `Poppins-ExtraBold`. | Low. Needs a new native build. The app gets up to 0.5 MB larger. | `--only coldstart`: "Main element of the first screen is drawn". Not `TotalTime`, see R10. The text must look the same. | Done: Expo's recommended setup, no measured gain | 12 starts each, taken in turn, until the content is there: 1741 ms (1378-2388) before, 1760 ms (1500-2160) after. That was with `useFonts` still there. All three weights are drawn on sign-in, Today (also at font size 2.0), Binder, card page and challenge. The iOS names were read from the files. Not run on iOS. |
+| R5 | The saved login is read only after the first render. | Code | Start `loadSavedSession()` when the root layout file loads, next to `preventAutoHideAsync()`. It then runs while React starts. | Low. The app still waits for the answer, so the wrong screen is never shown. | `--only coldstart`: the same row as R4. Start signed in, signed out, and with an unfinished introduction. | Removed: no gain. Later replaced | Together with R4, in the same test: 1769 ms (1521-2046). Later the login is read before the first render, so the app needs no loading state and does not hide the splash itself. That was for simpler code, not for speed. |
 | R6 | The splash is cream, but the window behind the app has the near-white colour of the Android theme. It can be seen for a moment if the splash starts to fade before the first screen is drawn. | Code. The flash itself is not proven. | Set `backgroundColor` to `#FCF5EA` in `app.json`. `expo-system-ui` is already installed and uses it for the window. | Very low. Needs a new native build. | Record the screen during 10 cold starts and look at each frame while the splash fades. | Done, `80c3122` | The flash is real: 2 of 28 starts before, 0 of 28 after. The cause is in S1, and it is not the start of the fade. |
 | R7 | The theme does not ask for dark status bar icons. JS does it when the first screen is there, so the icons can change from light to dark at that moment. | Code. Not seen on a device. | Add the `expo-status-bar` config plugin with `style: "dark"`. | Very low. Needs a new native build. | The same recording as R6. | Dropped | In 28 recorded starts the icons never changed when the first screen came. They change at the start of the splash, up to about half a second after it fills the screen. With the plugin, light icons were still seen in 12 of 28 starts (before: 15 of 28), so it does not solve that. |
 | R8 | A hidden copy of the top card waits to be the result card. The idea was to add it 350 ms later. | Code | None. It would move the work, not remove it. A fixed wait can also hit the next swipe, and the photo could then appear late. | | | Dropped: a timer is not a real fix, and no measurement shows that this copy costs frames. | |
@@ -190,33 +235,199 @@ The trial run showed that our challenge costs more than the starter's, and that 
 
 ## Official run
 
-25 December 2026. The starter and our final build (`6471dbc`), one after the other on the same emulator, with a cold boot before each. This is the only run that is compared in `RESULTS.md`, and its raw files are in the repo.
+25 December 2026, evening. The starter and our last build (`pullday-release-final4.apk`), one after the other on the same emulator, with a cold boot before each. This is the only run that is compared in `RESULTS.md`, and its raw files are in the repo.
+
+It replaces an earlier official run from that morning, on the build of commit `6471dbc`.
 
 | | Starter | Ours |
 |---|---|---|
-| Collection: janky frames | 14.73% (9.11-18.1) | 3.23% (2.96-3.78) |
-| Collection: frame time p90 / p99 | 36 / 105 ms | 27 / 32 ms |
-| Challenge: janky frames | 3.95% (3.67-4.29) | 4.19% (4-5.01) |
-| Challenge: frame time p90 / p99 | 17 / 20 ms | 21 / 31 ms |
-| Challenge: CPU time, whole app | 1770 ms (1760-1890) | 2550 ms (2520-2760) |
+| Collection: janky frames | 11.52% (9.78-13.47) | 3.2% (3.19-3.47) |
+| Collection: frame time p50 / p90 / p99 | 22 / 34 / 65 ms | 25 / 28 / 32 ms |
+| Collection: CPU time, whole app | 6210 ms (5670-6350) | 3510 ms (3460-3550) |
+| Challenge: janky frames | 3.61% (3.48-3.82) | 4.51% (4.21-4.98) |
+| Challenge: frame time p50 / p90 / p99 | 15 / 18 / 18 ms | 16 / 24 / 34 ms |
+| Challenge: CPU time, whole app | 1650 ms (1510-1810) | 2920 ms (2910-2930) |
 | Fast second swipe grades one card | 0 of 4 tries | 4 of 4 tries |
 | Short fast flick counts | 0 of 4 tries | 4 of 4 tries |
-| Cold start: first frame | 373 ms (308-529) | 531 ms (506-637) |
-| Cold start: first screen is drawn | 1247 ms (1059-1393) | 1118 ms (1013-1517) |
-| 5 minutes: memory in the last minute | 219 MB | 219 MB |
-| 5 minutes: downloaded | 1,700 MB | 15 MB |
+| Cold start: first frame | 387 ms (332-521) | 636 ms (540-828) |
+| Cold start: first screen is drawn | 1356 ms (1019-1528) | 1883 ms (1730-1923) |
+| 5 minutes: memory in the last minute | 221 MB | 217 MB |
+| 5 minutes: downloaded | 1,772 MB | 15 MB |
 
-- **Control:** Android's own Settings had a p90 of 17 to 20 ms in the starter's run and 17 to 21 ms in ours. So the emulator kept its speed.
-- **Crashes:** none in either run.
+- **Compare the two columns, not two runs.** The same APK of ours (`6471dbc`) needed 920 ms of UI thread time for the challenge in the morning and 1050 ms in the evening. That is more than the difference between our builds: three of them, measured one after the other that evening, needed 1050, 1070 and 1090 ms.
+- **Control:** Android's own Settings had a p90 of 17 to 21 ms in the starter's run and 18 to 20 ms in ours. So the emulator kept its speed.
+- **Log:** no crash and no JS error in either run.
 - **More:** all paths, the memory chart, and where ours is worse: [`RESULTS.md`](RESULTS.md).
+
+## Full device pass on the release build
+
+The whole app was tried again on the emulator described above (API 34, 2 cores, RAM set to 2 GB). **This full pass was on `pullday-release-final2.apk`.** It led to the fix of D1, the page size. That fix is the only code difference to the last build:
+
+| Last build | |
+|---|---|
+| File | `pullday-release-final4.apk` |
+| Size | 66,616,218 bytes |
+| SHA-256 | `86fdc949725b94fca602f1e8128f11dd15cb35dc5aac2e32afb9ea82112b1bcd` |
+
+**Repeated on the last build:**
+
+| Part | Result |
+|---|---|
+| 30 cold starts into the challenge | 0 small pages (D1) |
+| 10 signed-out starts | 0 small pages (D1) |
+| A full challenge, 4 swipes and 4 keys, then the reveal | Passed |
+| The Binder | Passed |
+| 10 starts for the splash | It came back in 0 (S1) |
+| Screenshots of every screen, before and after the fix | Look the same |
+| The whole official performance run | No crash and no JS error in the log |
+
+**The full pass, on `pullday-release-final2.apk`:**
+
+| Part | What passed |
+|---|---|
+| Start | The splash does not come back (S1). 20 of 20 cold starts stayed open |
+| Sign-in | A wrong password is explained. Three taps send one request |
+| Introduction | By finger and by key |
+| Challenge | Every swipe and key counted once, also during a 2-second JS block. A flying card can be caught. After a kill it goes on where it was |
+| Reduced motion | Works |
+| Font scale 2.0 | Nothing overlaps. One long set name ends in "..." on the card page |
+| Offline finish | Sent once, and the reveal opens by itself |
+| Reveal | The three previews |
+| Binder | Filters, search, sort, loading more after being offline, the placeholder for a broken photo, the card page |
+| Reminder | Works |
+| Developer menu | Works, also the 2-second hold on the logo |
+| Slow network | Sign-in, Today, challenge, sending the finish, Binder, card page, developer menu. For the reveal see D3 |
+
+- **Log:** no crash, no "app not responding" and no JS error in the whole pass.
+- **Not run:** an account that owns every card, because we have none. Signing out while the reminder question is open, because the screens do not allow it.
+- **Cannot be seen from outside:** that a broken photo is tried exactly one more time.
+
+### D1. The challenge page was sometimes about 8% smaller
+
+- **What was seen:** an empty band under the keys. The sign-in picture, the card photo on the card page and the reveal had the same fault.
+- **Cause, proven with a build that logged both values:** when JS asks React Native for the window size before the activity is known, Android answers with the height without the system bars. Here that is 838.5 dp instead of 914.3 dp. The wrong value stays for the whole life of the app's process. `useSafeAreaFrame()` gave 914.3 dp in 24 of 24 starts.
+- **Fix:** the height now always comes from `useSafeAreaFrame()` of `react-native-safe-area-context`. Its docs call it an alternative to the Dimensions module. Changed in `Page.tsx` (`usePage`), `usePageFit.ts`, `CardView.tsx`, `ResultCard.tsx` and `useSwipeCard.ts`.
+
+| Small page | Cold starts on the challenge | Signed-out starts |
+|---|---|---|
+| An older build | 8 of 20 | not counted |
+| Before the fix | 11 of 34 | 2 of 10 |
+| After, on the last build | 0 of 30 | 0 of 10 |
+
+- **Also checked:** screenshots of the other screens look the same as in a start that was right before the fix.
+- **State:** Fixed on the emulator. Not checked: other screen sizes, other Android versions, a real phone.
+
+### D2. After airplane mode on mobile data, requests hang until the app is restarted
+
+- **What was seen:** airplane mode on and off again. Then every request waits the full 15 seconds, three times. The Binder says "You're offline", because React Native reports this as a general network error. In one run we waited almost 4 minutes, and only a restart of the app helped.
+
+| Emulator | Requests hang |
+|---|---|
+| Wi-Fi off, ours | 5 of 5 |
+| Wi-Fi off, starter | 5 of 5 (its pictures stay empty) |
+| Wi-Fi on, ours | 0 of 5, back in about 1.8 s |
+
+- **Cause:** OkHttp, the network library under React Native, keeps using its old HTTP/2 connection. That connection belongs to the mobile network that is gone. Normally Android closes such connections when the address of the network is removed. The emulator's modem keeps the address. When we removed the address by hand, the app worked again in 3 of 3 tries, after about 0.2 s.
+- **Not our code:** the starter does the same.
+- **Real phone:** we expect that it does not happen there. Not tested.
+- **The fix we would try:** an OkHttp `pingInterval`, set with `OkHttpClientProvider.setOkHttpClientFactory` in a small config plugin. A dead connection should then be dropped within seconds. Not built and not tested.
+- **Why not now:** it is native code, and we could not test it on a real phone before the hand-in.
+- **State:** Open, known issue.
+
+### D3. On a very slow network, the reveal turns over to a blurred card
+
+- **What was seen:** 2 of 2 tries with the emulator's "edge" network and nothing saved on the phone. At one point only about 4 KB came in 10 seconds. The card turns, shows its blurred placeholder, and the photo comes when it has loaded.
+- **On a normal network** the photo is there.
+- **State:** Accepted.
+
+### D4. Smaller things, not changed
+
+- Switching to a Binder filter that is already on the phone fades the cards out and in again.
+- Retry on a finished day shows the skeleton of an unfinished day for a moment.
+- Today's error screen does not load again by itself after a switch from mobile data to Wi-Fi.
+- The Binder shows the won card before the reveal was watched.
+- The keyboard covers most of the "Clear search" button.
+- When a link opens the developer menu, an open reminder question stays on top of it.
+- React Native writes two messages to the log at the start: "Could not find generated setter" and "Race between StateWrapperImpl destruction and updateState". We saw no effect.
+- **State:** Accepted.
+
+## Code review after release testing
+
+### Q1. ESLint
+
+- **What:** `yarn lint`, with Expo's own rules (`eslint.config.js`). A warning also fails it (`--max-warnings 0`). `react-hooks/exhaustive-deps` is an error. `backend/` and `perf/` are not checked by it.
+- **Found:** about 15 effects with an incomplete list of dependencies. None was silenced. Each got the pattern that the React docs give for its case:
+
+| Pattern | Example |
+|---|---|
+| Change the state during the render, not in an effect | `useLandingState.ts`, `useHome.ts` |
+| A `key`, so a new user starts with fresh state | `DailyReminder.tsx` |
+| `useEffectEvent` for the part that must not start the effect again | `useSwipeCard.ts`, `useMoment.ts` |
+| `useCallback` | `useNextPull.ts` |
+
+- **Two places are silenced,** both for `react-hooks/set-state-in-effect`, with the reason next to the code:
+  - `CollectionScreen.tsx`: only the render after the tap knows if the server has to answer, so the tap cannot show the empty cards. The cost is one more render, only for a filter that is not on the phone.
+  - `useFilm.ts`: the sign-in status comes from outside React and starts the film, and the step must change together with the picture. The cost is one more render, at sign-in and when the server ends the session.
+- **Rules that are off:**
+
+| Rule | Why |
+|---|---|
+| `react-hooks/immutability` | It forbids `sharedValue.value = ...`, which is how Reanimated works. It is a rule for the React Compiler, which we do not use |
+| `import/namespace`, `import/no-named-as-default-member` | TypeScript already checks imports, and these two do not understand every package |
+| `react/no-unescaped-entities` | It is for HTML |
+
+- **Limit:** the dependency rule does not look at Reanimated's own hooks. Reanimated's Babel plugin finds what they use.
+- **State:** Done.
+
+### Q2. Code audit
+
+The source files of the app were read again after release testing. No bug that a user can see was found by reading. (D1 was found on the device, not here.) What was cleaned up:
+
+- A second `Tabs.Screen` in the Binder is gone. It repeated a setting of the tab layout.
+- The reveal no longer loads its photo ahead in an effect.
+- "Is the phone online" is asked in one place (`useIsOnline`).
+- `getTimeZone()` and `formatCount()` are shared, not written again in each file.
+- `useSwipeWords.ts` is now `useKeyOpacity.ts`, because that is what it does. `BackToToday.tsx` replaces two copies.
+- `useReminder.ts` ignores an answer about the permission that comes too late.
+
+**What a user can notice:**
+
+- The search count has a comma: "1,234 cards".
+- When a finished day waits offline, the offline text is there from the first frame.
+- A late answer about the reminder permission is ignored.
+- Signing out removes an open reminder question at once. This is from the code: it could not be tried on the device.
+
+**Not done:** showing the hint hand only to first-time users.
+
+- **State:** Done.
+
+### Q3. Renders, repeated requests and leaks
+
+- **By reading these changes:** no extra re-render without a reason, no request that repeats, and no listener or timer that stays. The two extra renders we know are in Q1.
+- **On the device:** see the log line of the full device pass.
+- **Limit:** this was read, not measured. A slow memory leak is still not ruled out (see below).
+- **State:** Done.
 
 ## Still open after release testing
 
-- **The splash comes back for one recorded frame** in some starts: 4 of 30 signed in, 1 of 10 signed out. The counts for each variant are in S1. A native fix exists, but we did not take it.
-- **The challenge still costs more than the starter's:** CPU time, p90 and p99.
-- **The first frame of a cold start is slower than the starter's.**
-- **Not measured:** a real phone, any arm64 device, and software rendering. The introduction was not checked on the release build (A2).
-- **Graphics memory is 0 in `meminfo` on this emulator.** Android's drawing code reports a part of it, and there our challenge needs 107 MB against 55 MB.
+**Open**
+
+- **After airplane mode on mobile data, requests hang until a restart** (D2). Not fixed: it needs native code that we could not test on a real phone.
+- **Not measured:** a real phone, any arm64 device, and software rendering. The iOS font names were read from the files, but not run on iOS.
 - **Five minutes do not prove that there is no slow memory leak.**
-- **The test script was only tested on Windows.**
+- **The test script was only tested on Windows** (P3).
+
+**Accepted**
+
+- **A plain cream moment between the logo and the first screen,** in some starts. The longest was 0.63 s, and 0.73 s when the emulator was slow. The counts are in S1.
+- **The status bar icons are light for a moment at the start of the splash,** before and after the fix. In the 28 starts of R7 it was about half of them.
+- **The entrance of Today waits for the splash,** so the first screen is complete later (S1).
+- **The challenge still costs more than the starter's:** CPU time (2920 against 1650 ms), janky frames, p90 and p99.
+- **The challenge needs more graphics memory than the starter's.** `meminfo` leaves graphics memory out on this emulator, because the PC's graphics card holds it. `gfxinfo` shows a part of it: 102 MB for ours, 45 MB for the starter's, after the challenge. Ours keeps three large cards ready: two visible, one hidden. So the photo of the next card is there, and two swipes in a row count while JS is busy. We did not measure which part needs how much. Keeping the visible cards as one picture (R1) did not raise this number.
+- **The first frame of a cold start is slower than the starter's.** After the first official run (`6471dbc`) the start changed: the fonts are built in and `useFonts` is gone, the login is read before the first render, our code does not hide the splash, and a finished day does not load eight large photos. It did not get faster. Our build before and after, 10 starts each until the first screen is there: 1810 ms (1376-2616) before, 1958 ms (1645-2338) after. First frame, 20 starts each: 625 ms (472-1005) before, 779 ms (600-2039) after. The emulator got slower during this test, so the order was before, after, after, before. The wait of Today's entrance came later and is not in these numbers. In the official run on the last build, the first frame came after 636 ms (starter 387 ms), and the first screen after 1883 ms (starter 1356 ms). We did not measure the cause of the later first frame. Likely it is the larger app.
 - **A grade key and a swipe at the same instant** can grade nothing. They never grade two.
+- **A blurred reveal card on a very slow network** (D3), and the smaller things in D4.
+
+**Done**
+
+- **The splash that came back** (S1), **the blurred won card** (I1), **the small page** (D1), **ESLint and the code review** (Q1 to Q3).
