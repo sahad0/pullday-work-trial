@@ -121,7 +121,7 @@ export default function WelcomeScreen() {
         )}
 
         {home.user ? (
-          <TodayCopy shown={film.todayCopy} me={home.user} onLayout={home.onLayout} onArtTop={home.onArtTop} />
+          <TodayCopy shown={film.todayCopy} me={home.user} onLayout={home.onLayout} onArtLayout={home.onArtLayout} />
         ) : null}
       </Animated.View>
     </View>

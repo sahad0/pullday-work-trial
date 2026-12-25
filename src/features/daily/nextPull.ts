@@ -15,7 +15,7 @@ export function nextPull(now: number, day: string, timeZone?: string) {
   return { hours, changesIn: left - nextChange };
 }
 
-// The words on the violet card, and the same as one sentence for a screen reader.
+// The words on the violet poster, and the same as one sentence for a screen reader.
 export function nextPullWords(hours: number) {
   if (hours === 0) return { intro: 'next pull', giant: 'soon', spoken: 'Next pull soon' };
   const unit = hours === 1 ? 'hour' : 'hours';

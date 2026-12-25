@@ -2,14 +2,16 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
-import { radius, useTheme } from '@/theme';
+import { radius, useTheme, type ColorName } from '@/theme';
 
 import { useLanding } from './landing';
 
 export type BoneShape = 'text' | 'pill';
 
-// The grey bar of a placeholder. It fills its parent.
-export function BoneBar({ shape = 'text' }: { shape?: BoneShape }) {
+type BarProps = { shape?: BoneShape; corner?: number; color?: ColorName };
+
+// The bar of a placeholder, grey unless it lies on a poster. It fills its parent.
+export function BoneBar({ shape = 'text', corner = shape === 'text' ? radius.sm : radius.xl, color = 'surfaceMuted' }: BarProps) {
   const theme = useTheme();
   const landing = useLanding();
   const fade = useAnimatedStyle(() => ({ opacity: landing ? landing.bones.value : 1 }));
@@ -24,9 +26,9 @@ export function BoneBar({ shape = 'text' }: { shape?: BoneShape }) {
           bottom: inset,
           left: 0,
           right: 0,
-          borderRadius: shape === 'text' ? radius.sm : radius.xl,
+          borderRadius: corner,
           borderCurve: 'continuous',
-          backgroundColor: theme.surfaceMuted,
+          backgroundColor: theme[color],
         },
         fade,
       ]}
@@ -35,7 +37,7 @@ export function BoneBar({ shape = 'text' }: { shape?: BoneShape }) {
 }
 
 // A placeholder exactly as big as what will replace it: that is inside, but not visible.
-export function Bone({ shape, children }: { shape?: BoneShape; children: ReactNode }) {
+export function Bone({ shape, color, children }: { shape?: BoneShape; color?: ColorName; children: ReactNode }) {
   return (
     <View
       accessibilityElementsHidden
@@ -43,7 +45,7 @@ export function Bone({ shape, children }: { shape?: BoneShape; children: ReactNo
       pointerEvents="none"
       style={{ alignSelf: shape === 'pill' ? 'stretch' : 'flex-start' }}
     >
-      <BoneBar shape={shape} />
+      <BoneBar shape={shape} color={color} />
       <View style={{ opacity: 0 }}>{children}</View>
     </View>
   );

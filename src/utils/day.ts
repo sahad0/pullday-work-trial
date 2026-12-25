@@ -62,6 +62,11 @@ export function formatMonthDay(key: string): string {
   return toUtcDate(key).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
 
+// "Wednesday"
+export function weekdayName(key: string): string {
+  return toUtcDate(key).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
+}
+
 // "W"
 export function weekdayLetter(key: string): string {
   return toUtcDate(key).toLocaleDateString('en-US', { weekday: 'narrow', timeZone: 'UTC' });

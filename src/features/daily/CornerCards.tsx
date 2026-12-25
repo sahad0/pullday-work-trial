@@ -1,20 +1,20 @@
-// What can lie on the corner of the violet card: the won card, "all yours", or a card face down.
-import { useRef, type ReactNode } from 'react';
+// What can lie on the corner of a poster: the won card, "all yours", or a card face down. See also BestCorner.
+import { useRef } from 'react';
 import { View, type HostInstance } from 'react-native';
 
 import type { ServerCard } from '@/api/types';
-import { CARD_RATIO } from '@/components/BlankCard';
-import { CORNER, WAITING_BACK, type CardBackVariant } from '@/components/CardBack';
+import { WAITING_BACK } from '@/components/CardBack';
 import { CardFrame, FrameBack, frameSizes } from '@/components/CardFrame';
 import { CardImage } from '@/components/CardImage';
 import { PressableScale } from '@/components/PressableScale';
-import { ThickCard } from '@/components/ThickCard';
 import { openCard } from '@/features/collection/openCard';
-import { RARITIES, useTheme } from '@/theme';
+import { RARITIES } from '@/theme';
 import { formatCardName } from '@/utils/format';
 
-import { CORNER_TILT } from './doneLayout';
+import { DrawnCard } from './DrawnCard';
+import { LyingCard } from './LyingCard';
 import { openBinder } from './openBinder';
+import { CORNER_TILT } from './posterLayout';
 
 const noStyle = () => undefined;
 
@@ -37,11 +37,11 @@ export function WonCorner({ card, width }: { card: ServerCard; width: number }) 
         accessibilityLabel={`${name}, ${card.rarity}. Today's card. Opens the card.`}
         style={noStyle}
       >
-        <Lying width={width} height={height}>
+        <LyingCard width={width} height={height}>
           <CardFrame width={width} colors={colors}>
             <CardImage card={card} width={photoWidth} decorative fallback={<FrameBack width={width} back={colors.back} />} />
           </CardFrame>
-        </Lying>
+        </LyingCard>
       </PressableScale>
     </View>
   );
@@ -66,36 +66,6 @@ export function UnknownCorner({ width }: { width: number }) {
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <DrawnCard width={width} back={WAITING_BACK} />
-    </View>
-  );
-}
-
-function DrawnCard({ width, back }: { width: number; back: CardBackVariant }) {
-  return (
-    <Lying width={width} height={width / CARD_RATIO}>
-      <ThickCard width={width} back={back} shadow={false} />
-    </Lying>
-  );
-}
-
-// Tilted, with a shadow darker than that of other cards, because this one lies on violet. The tilt is here
-// and not around the button: openCard measures the button, and that must be straight.
-function Lying({ width, height, children }: { width: number; height: number; children: ReactNode }) {
-  const theme = useTheme();
-
-  return (
-    <View style={{ transform: [{ rotate: `${CORNER_TILT}deg` }] }}>
-      <View
-        style={{
-          position: 'absolute',
-          top: width * 0.05,
-          width,
-          height,
-          borderRadius: width * CORNER,
-          boxShadow: `0px ${width * 0.11}px ${width * 0.2}px ${theme.deepShadow}`,
-        }}
-      />
-      {children}
     </View>
   );
 }

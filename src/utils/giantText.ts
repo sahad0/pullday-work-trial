@@ -14,6 +14,10 @@ export const GIANT_SPACING = -0.045; // between the letters
 export const GIANT_LINE = 1.4;
 export const GIANT_BASELINE = 1.05;
 
+// Some letters start a little outside their text. By default that part is cut off, which gives a tilted letter a
+// jagged edge.
+export const GIANT_OVERFLOW = 'visible';
+
 export const DIGIT_HEIGHT = 0.72; // as a part of the font size
 
 // The full stop that is a tiny thick card, as parts of the font size.
@@ -23,8 +27,12 @@ export const GIANT_DOT = { width: 0.17, height: 0.25, corner: 0.03, line: 0.008,
 export const giantWidth = (text: string) =>
   [...text.toLowerCase()].reduce((width, letter) => width + (WIDTHS.get(letter) ?? 0.9) + GIANT_SPACING, 0);
 
+// In a very narrow window there can be no room at all. A size of 0 or less crashes Android, so this is the least.
+export const SMALLEST_SIZE = 1;
+
 // The largest size, not larger than `largest`, at which the text fits on one line.
-export const fitLine = (text: string, largest: number, room: number) => Math.min(largest, room / giantWidth(text));
+export const fitLine = (text: string, largest: number, room: number) =>
+  Math.max(SMALLEST_SIZE, Math.min(largest, room / giantWidth(text)));
 
 // A long name goes on a new line after these, never inside a word.
 const BREAKS = /(?<= )|(?<=[-./])(?![\d-./]|$)/;
@@ -33,7 +41,7 @@ const BREAKS = /(?<= )|(?<=[-./])(?![\d-./]|$)/;
 // `sizes` is the largest font size for one line, for two lines, and so on. `after` is what follows the last word.
 export function fitGiant(name: string, room: number, sizes: number[], after = 0) {
   const parts = name.toLowerCase().split(BREAKS);
-  let best = { lines: [name.toLowerCase()], size: 0 };
+  let best = { lines: [name.toLowerCase()], size: SMALLEST_SIZE };
 
   sizes.forEach((largest, index) => {
     for (const lines of splits(parts, index + 1)) {

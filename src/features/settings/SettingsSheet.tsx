@@ -1,15 +1,11 @@
-import { View } from 'react-native';
-
-import { AppText } from '@/components/AppText';
-import { ICON_SPACE, IconButton } from '@/components/IconButton';
 import { MenuRow } from '@/components/MenuRow';
 import { Sheet } from '@/components/Sheet';
+import { SheetHeader } from '@/components/SheetHeader';
 import { isTestAccount, useUser } from '@/features/auth/session';
 import { SignOutButton } from '@/features/auth/SignOutButton';
 import { openDevMenu } from '@/features/dev-menu/openDevMenu';
 import { formatTime } from '@/features/reminder/time';
 import { useIsAllowed, useReminder } from '@/features/reminder/useReminder';
-import { spacing } from '@/theme';
 
 import { ReminderSettings } from './ReminderSettings';
 
@@ -35,12 +31,17 @@ export function SettingsSheet({ step, onStep }: Props) {
     <Sheet visible={step !== 'closed'} onClose={close} onBack={step === 'reminder' ? toMenu : close}>
       {step === 'reminder' ? (
         <>
-          <Header title="Reminder" onBack={toMenu} onClose={close} />
+          <SheetHeader
+            title="Reminder"
+            back={{ label: 'Back to settings', testID: 'settings-back', onPress: toMenu }}
+            closeTestID="settings-close"
+            onClose={close}
+          />
           <ReminderSettings isAllowed={isAllowed} />
         </>
       ) : (
         <>
-          <Header title="Settings" onClose={close} />
+          <SheetHeader title="Settings" closeTestID="settings-close" onClose={close} />
           <ReminderRow isAllowed={isAllowed} onPress={() => onStep('reminder')} />
           {user && isTestAccount(user) ? (
             <MenuRow testID="settings-dev-menu" label="Developer menu" onPress={toDevMenu} />
@@ -61,26 +62,4 @@ function ReminderRow({ isAllowed, onPress }: { isAllowed?: boolean; onPress: () 
   else if (isAllowed === false) value = 'Blocked'; // by the phone. The next step says how to change it.
 
   return <MenuRow testID="reminder-row" label="Reminder" value={value} onPress={onPress} />;
-}
-
-type HeaderProps = { title: string; onBack?: () => void; onClose: () => void };
-
-// The margins line up the icons themselves with the content below.
-function Header({ title, onBack, onClose }: HeaderProps) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      {onBack ? (
-        <View style={{ marginLeft: -ICON_SPACE }}>
-          <IconButton testID="settings-back" icon="arrowLeft" accessibilityLabel="Back to settings" onPress={onBack} />
-        </View>
-      ) : null}
-      {/* The padding: without it Android cuts the tail of the "g". */}
-      <AppText variant="title" accessibilityRole="header" style={{ flex: 1, paddingBottom: spacing.xs }}>
-        {title}
-      </AppText>
-      <View style={{ marginRight: -ICON_SPACE }}>
-        <IconButton testID="settings-close" icon="close" accessibilityLabel="Close" onPress={onClose} />
-      </View>
-    </View>
-  );
 }

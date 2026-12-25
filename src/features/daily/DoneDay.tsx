@@ -3,10 +3,11 @@ import type { ReactNode } from 'react';
 import type { ServerDaily } from '@/api/types';
 
 import { AllYoursCorner, WonCorner } from './CornerCards';
-import { DoneCard } from './DoneCard';
-import { pullLines } from './doneLayout';
+import { CornerPoster } from './CornerPoster';
+import { doneLayout, MIN_HEIGHT, nextPullLines } from './doneLayout';
 import { nextPullWords } from './nextPull';
 import { openBinder } from './openBinder';
+import { buttonTop } from './posterLayout';
 import { TodayLayout } from './TodayLayout';
 import { useNextPull } from './useNextPull';
 
@@ -18,11 +19,14 @@ export function DoneDay({ top, daily, onRefresh }: Props) {
   const hours = useNextPull(day);
 
   return (
-    <TodayLayout onViolet button={{ label: 'View my binder', onPress: openBinder }} onRefresh={onRefresh}>
+    <TodayLayout poster="violet" button={{ label: 'View my binder', onPress: openBinder }} onRefresh={onRefresh}>
       {top}
-      <DoneCard
-        lines={(layout) => pullLines(layout, hours)}
+      <CornerPoster
+        minHeight={MIN_HEIGHT}
+        layout={(width, height) => doneLayout(width, buttonTop(height))}
+        lines={(layout) => nextPullLines(layout, hours)}
         spoken={nextPullWords(hours).spoken}
+        isHeader
         corner={(width) => (reward ? <WonCorner card={reward} width={width} /> : <AllYoursCorner width={width} />)}
       />
     </TodayLayout>

@@ -9,6 +9,7 @@ type Props = {
   children: ReactNode;
   edges?: Edge[];
   padded?: boolean;
+  avoidKeyboard?: boolean;
 };
 
 const ALL_EDGES: Edge[] = ['top', 'bottom', 'left', 'right'];
@@ -16,10 +17,12 @@ const ALL_EDGES: Edge[] = ['top', 'bottom', 'left', 'right'];
 // Handles the safe area, background, status bar and keyboard for a screen.
 // Leave out 'top' under a native header and 'bottom' above the tab bar: they already add that space.
 // `padded={false}` keeps only the safe area, for a screen with its own margins.
+// `avoidKeyboard={false}` is for a screen without text fields: it keeps its size when a keyboard is still closing.
 export function Screen({
   children,
   edges = ALL_EDGES,
   padded = true,
+  avoidKeyboard = true,
 }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -37,7 +40,7 @@ export function Screen({
     <>
       <StatusBar style="dark" />
       {/* "height" makes the screen shorter, so content at the bottom moves above the keyboard. */}
-      <KeyboardAvoidingView behavior="height" style={[fill, padding]}>
+      <KeyboardAvoidingView enabled={avoidKeyboard} behavior="height" style={[fill, padding]}>
         {children}
       </KeyboardAvoidingView>
     </>

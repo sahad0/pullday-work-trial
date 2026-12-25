@@ -9,7 +9,7 @@ registerHooks({
   resolve: (name, context, next) =>
     next(name.startsWith('@/') ? new URL(`${name.slice(2)}.ts`, src).href : name, context),
 });
-const { buildWeek } = await import('./week.ts');
+const { buildWeek, spokenWeek } = await import('./week.ts');
 
 const wonCards = ['2026-12-23', '2026-12-22'].map((acquiredDay) => ({ cardId: acquiredDay, acquiredDay }));
 const lastDays = (today, unsentDay) =>
@@ -27,3 +27,23 @@ test('on the day itself it waits for the server', () =>
 
 test('a day missed after the unsent day is still missed', () =>
   assert.deepEqual(lastDays('2026-12-26', '2026-12-24'), ['done', 'missed', 'today']));
+
+const spoken = (statuses) => spokenWeek(statuses.map((status, index) => ({ day: `2026-12-${20 + index}`, status })));
+
+test('a week without a missed day is one short text', () =>
+  assert.equal(
+    spoken(['done', 'done', 'done', 'done', 'done', 'done', 'today']),
+    'You finished 6 of the last 7 days. Today is not done yet.',
+  ));
+
+test('a missed day is named', () =>
+  assert.equal(
+    spoken(['done', 'done', 'done', 'missed', 'done', 'done', 'done']),
+    'You finished 6 of the last 7 days. You missed Wednesday. Today is done.',
+  ));
+
+test('more missed days are one list', () =>
+  assert.equal(
+    spoken(['done', 'missed', 'done', 'missed', 'done', 'missed', 'today']),
+    'You finished 3 of the last 7 days. You missed Monday, Wednesday and Friday. Today is not done yet.',
+  ));

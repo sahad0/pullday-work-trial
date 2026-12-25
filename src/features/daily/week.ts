@@ -1,5 +1,5 @@
 import type { WonCard } from '@/api/types';
-import { addDays } from '@/utils/day';
+import { addDays, weekdayName } from '@/utils/day';
 
 export type DayStatus = 'done' | 'today' | 'missed' | 'empty';
 export type WeekDay = { day: string; status: DayStatus };
@@ -26,11 +26,14 @@ export function buildWeek(
   });
 }
 
-// The streak and the week as one sentence for a screen reader.
-export function spokenStreak(streak?: number, week?: WeekDay[]): string {
-  if (streak === undefined) return 'Loading your streak';
-  if (!week) return `${streak} day streak`;
+// "Monday, Wednesday and Friday"
+const joinDays = (names: string[]) => [names.slice(0, -1).join(', '), ...names.slice(-1)].filter(Boolean).join(' and ');
+
+// The week as one text for a screen reader.
+export function spokenWeek(week: WeekDay[]): string {
   const done = week.filter((day) => day.status === 'done').length;
   const doneToday = week.at(-1)?.status === 'done';
-  return `${streak} day streak. You finished ${done} of the last 7 days. Today is ${doneToday ? 'done' : 'not done yet'}.`;
+  const missed = week.filter((day) => day.status === 'missed').map(({ day }) => weekdayName(day));
+  const missedText = missed.length > 0 ? `You missed ${joinDays(missed)}. ` : '';
+  return `You finished ${done} of the last 7 days. ${missedText}Today is ${doneToday ? 'done' : 'not done yet'}.`;
 }

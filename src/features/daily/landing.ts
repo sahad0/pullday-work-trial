@@ -5,7 +5,8 @@ import type { SharedValue } from 'react-native-reanimated';
 // only the rest of Today still has to arrive. It is over when Today is left for the first time.
 type Landing = {
   landed: boolean;
-  bones: SharedValue<number>; // The opacity of the grey placeholders.
+  bones: SharedValue<number>; // The opacity of the placeholders.
+  isAfterSoft: boolean; // The soft poster was here, and the real one slides up over it.
 };
 
 const LandingContext = createContext<Landing | null>(null);

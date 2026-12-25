@@ -3,9 +3,10 @@ import { useEffect, type ReactNode } from 'react';
 
 import { useIsOnline } from '@/api/queryClient';
 
+import { bigCardLayout, savedLines } from './bigCardLayout';
 import { UnknownCorner } from './CornerCards';
-import { DoneCard } from './DoneCard';
-import { savedLines } from './doneLayout';
+import { CornerPoster } from './CornerPoster';
+import { MIN_HEIGHT } from './doneLayout';
 import { sendPending } from './sendPending';
 import { TodayLayout } from './TodayLayout';
 
@@ -30,15 +31,18 @@ export function WaitingDay({ top, isNewDay, onRefresh }: Props) {
 
   return (
     <TodayLayout
-      onViolet
+      poster="violet"
       done={!isNewDay}
       button={{ label: 'Try again', onPress: () => send(), loading: isSending }}
       onRefresh={onRefresh}
     >
       {top}
-      <DoneCard
+      <CornerPoster
+        minHeight={MIN_HEIGHT}
+        layout={(width, height) => bigCardLayout(width, height, true)}
         lines={(layout) => savedLines(layout, first, second)}
-        spoken={`Saved. ${first} ${second}.`}
+        spoken={`All saved. ${first} ${second}.`}
+        isHeader
         corner={(width) => <UnknownCorner width={width} />}
       />
     </TodayLayout>

@@ -3,7 +3,7 @@ import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
 import { useTheme, type ColorName } from '@/theme';
-import { GIANT_BASELINE, GIANT_DOT, GIANT_LINE, GIANT_SPACING } from '@/utils/giantText';
+import { GIANT_BASELINE, GIANT_DOT, GIANT_LINE, GIANT_OVERFLOW, GIANT_SPACING } from '@/utils/giantText';
 
 import { PAGE } from './frames';
 
@@ -33,7 +33,7 @@ export function Word({ children, size, color, dot, style }: Props) {
         color={color}
         allowFontScaling={false}
         numberOfLines={1}
-        style={{ fontSize: size, lineHeight: GIANT_LINE * size, letterSpacing: GIANT_SPACING * size }}
+        style={{ fontSize: size, lineHeight: GIANT_LINE * size, letterSpacing: GIANT_SPACING * size, overflow: GIANT_OVERFLOW }}
       >
         {children}
       </AppText>

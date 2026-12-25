@@ -18,7 +18,7 @@ export function SavedProgress({ saved, total }: { saved: number; total: number }
         style={{ flexDirection: 'row', justifyContent: 'space-between' }}
       >
         {Array.from({ length: total }, (_, index) => (
-          <Dot key={index} status={index < saved ? 'done' : 'empty'} order={index} />
+          <Dot key={index} done={index < saved} order={index} />
         ))}
       </View>
     </View>

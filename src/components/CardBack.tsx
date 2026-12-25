@@ -2,14 +2,14 @@ import type { ComponentType, ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { RARITIES, useTheme, type ColorName } from '@/theme';
-import { GIANT_BASELINE, GIANT_LINE, GIANT_SPACING } from '@/utils/giantText';
+import { GIANT_BASELINE, GIANT_LINE, GIANT_OVERFLOW, GIANT_SPACING } from '@/utils/giantText';
 
 import { AppText } from './AppText';
 import { CARD_RATIO } from './BlankCard';
 import { LogoMark } from './Logo';
 import { Sparkle } from './Shapes';
 
-export type CardBackVariant = 'logo' | 'sparkle' | 'gold' | 'allYours' | 'common' | 'rare' | 'holo';
+export type CardBackVariant = 'logo' | 'sparkle' | 'gold' | 'allYours' | 'goldStar' | 'violetStar' | 'common' | 'rare' | 'holo';
 
 // The shapes are parts of the card's width. Some are larger than the card, and its edge crops them.
 type ArtProps = { width: number };
@@ -26,6 +26,8 @@ const VARIANTS: Record<CardBackVariant, { color: ColorName; edge: ColorName; lin
   sparkle: { color: 'primary', edge: 'primaryEdge', Art: SparkleArt },
   gold: { color: 'accent', edge: 'accentEdge', Art: GoldArt },
   allYours: { color: 'accent', edge: 'accentEdge', Art: AllYoursArt },
+  goldStar: { color: 'accent', edge: 'accentEdge', Art: GoldStarArt },
+  violetStar: { color: 'primary', edge: 'primaryEdge', Art: VioletStarArt },
   common: { color: common.face, edge: common.edge, line: common.line, Art: CommonArt },
   rare: { color: rare.face, edge: rare.edge, Art: RareArt },
   holo: { color: holo.face, edge: holo.edge, Art: HoloArt },
@@ -132,24 +134,44 @@ function WordArt({ width, circle, mark }: ArtProps & { circle: ColorName; mark: 
 function AllYoursArt({ width }: ArtProps) {
   return (
     <>
-      <Circle size={width * 1.2} left={width * 0.45} top={width * -0.55} color="accentTint" />
-      <At left={width * 0.4} top={width * 0.95} transform={[{ rotate: '12deg' }]}>
-        <Sparkle width={width * 0.8} color="primary" />
-      </At>
-      <BigWord text="all" size={width * 0.4} left={width * 0.09} baseline={width * 0.4} />
-      <BigWord text="yours" size={width * 0.285} left={width * 0.09} baseline={width * 0.68} />
+      <GoldStarArt width={width} />
+      <BigWord color="onAccent" text="all" size={width * 0.4} left={width * 0.09} baseline={width * 0.4} />
+      <BigWord color="onAccent" text="yours" size={width * 0.285} left={width * 0.09} baseline={width * 0.68} />
     </>
   );
 }
 
-function BigWord({ text, size, left, baseline }: { text: string; size: number; left: number; baseline: number }) {
+// A small star in the corner, with room for words above it.
+function GoldStarArt({ width }: ArtProps) {
+  return <CornerStarArt width={width} circle="accentTint" star="primary" />;
+}
+
+function VioletStarArt({ width }: ArtProps) {
+  return <CornerStarArt width={width} circle="primaryTint" star="accent" />;
+}
+
+function CornerStarArt({ width, circle, star }: ArtProps & { circle: ColorName; star: ColorName }) {
+  return (
+    <>
+      <Circle size={width * 1.2} left={width * 0.45} top={width * -0.55} color={circle} />
+      <At left={width * 0.4} top={width * 0.95} transform={[{ rotate: '12deg' }]}>
+        <Sparkle width={width * 0.8} color={star} />
+      </At>
+    </>
+  );
+}
+
+type BigWordProps = { text: string; size: number; left: number; baseline: number; color: ColorName };
+
+// A word on a drawn card. It stands on the line `baseline`.
+export function BigWord({ text, size, left, baseline, color }: BigWordProps) {
   return (
     <At left={left} top={baseline - GIANT_BASELINE * size}>
       <AppText
         weight="extraBold"
-        color="onAccent"
+        color={color}
         allowFontScaling={false}
-        style={{ fontSize: size, lineHeight: GIANT_LINE * size, letterSpacing: GIANT_SPACING * size }}
+        style={{ fontSize: size, lineHeight: GIANT_LINE * size, letterSpacing: GIANT_SPACING * size, overflow: GIANT_OVERFLOW }}
       >
         {text}
       </AppText>

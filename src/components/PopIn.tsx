@@ -4,6 +4,8 @@ import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } fro
 
 import { splashLeft } from '@/utils/splashLeft';
 
+export const POP_STEP_MS = 45; // between two things of one row that pop in one by one
+
 type Props = { delay?: number; style?: ViewStyle; children: ReactNode };
 
 // Springs in once, when it is first shown. With reduced motion on, it is simply there.

@@ -1,59 +1,47 @@
-import { useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Flame } from '@/components/Flame';
 import { Word } from '@/features/onboarding/Word';
-import { formatCount } from '@/utils/format';
-import { DIGIT_HEIGHT, fitLine } from '@/utils/giantText';
-import { scale } from '@/utils/scale';
 
 import { TEXT_MARGIN } from './layout';
+import { StreakButton, type StreakProps } from './StreakButton';
+import { FLAME, HEIGHT, streakLineLayout, WEEK } from './streakLineLayout';
 import { StreakNumber } from './StreakNumber';
-import { spokenStreak, type WeekDay } from './week';
 import { WeekRow } from './WeekRow';
 
-const HEIGHT = scale(78);
-const FLAME = scale(56);
-const NUMBER = { left: TEXT_MARGIN + FLAME + scale(8), size: scale(80) };
-const WEEK = scale(174); // the width of the seven days
-const ABOVE = { size: scale(46), top: scale(6), gap: scale(7) }; // a long number, above the seven days
-
-// The streak of a finished day: the flame, the number and the week stand on one line.
-// A long number has no room for that, so it stands above the week.
-export function StreakLine({ streak, week }: { streak: number; week?: WeekDay[] }) {
+// The small streak, when all cards are sorted: the flame, the number and the week stand on one line.
+// A long number, or a narrow window, has no room for that, so it stands above the week.
+export function StreakLine({ streak, best, week }: StreakProps & { streak: number }) {
   const { width } = useWindowDimensions();
-  const text = formatCount(streak);
-  const room = width - NUMBER.left - TEXT_MARGIN;
-  const fitBeside = (number: string) => fitLine(number, NUMBER.size, room - WEEK - scale(12));
-  // Only the count of digits decides. Otherwise 1,111 and 1,112 could stand in different places.
-  const isAbove = text.length > 2 && fitBeside(text.replace(/\d/g, '0')) < ABOVE.size;
-  const size = isAbove ? fitLine(text, ABOVE.size, room) : fitBeside(text);
-
-  const number = (
-    <Word size={size} color="primary" style={{}}>
-      {text}
-    </Word>
-  );
+  const { text, size, isAbove, left, ground, week: below } = streakLineLayout(width, streak);
 
   return (
-    <View accessible accessibilityLabel={spokenStreak(streak, week)} style={{ minHeight: HEIGHT, justifyContent: 'flex-end' }}>
-      <View style={{ position: 'absolute', left: TEXT_MARGIN, bottom: 0 }}>
-        <Flame size={FLAME} />
-      </View>
-      {isAbove ? (
-        <View style={{ marginLeft: NUMBER.left }}>
-          <StreakNumber streak={streak} style={{ marginTop: ABOVE.top + DIGIT_HEIGHT * size, marginBottom: ABOVE.gap }}>
-            {number}
-          </StreakNumber>
-          <WeekRow week={week} size="small" style={{ width: WEEK }} />
+    <View style={{ minHeight: HEIGHT, justifyContent: 'flex-end' }}>
+      {/* It is as high as the whole line, and leaves out the week: that lies beside it, or on top of it. */}
+      <StreakButton
+        streak={streak}
+        best={best}
+        week={week}
+        style={{ ...StyleSheet.absoluteFill, right: isAbove ? 0 : TEXT_MARGIN + WEEK }}
+      >
+        <View style={{ position: 'absolute', left: TEXT_MARGIN, bottom: 0 }}>
+          <Flame size={FLAME} />
         </View>
-      ) : (
-        <>
-          <StreakNumber streak={streak} style={{ position: 'absolute', left: NUMBER.left, top: HEIGHT }}>
-            {number}
-          </StreakNumber>
-          <WeekRow week={week} size="small" style={{ position: 'absolute', right: TEXT_MARGIN, bottom: 0, width: WEEK }} />
-        </>
-      )}
+        <StreakNumber streak={streak} style={{ position: 'absolute', left, top: ground }}>
+          <Word size={size} color="primary" style={{}}>
+            {text}
+          </Word>
+        </StreakNumber>
+      </StreakButton>
+      <View
+        style={
+          isAbove
+            ? { marginLeft: below.left, marginTop: below.top }
+            : { position: 'absolute', right: TEXT_MARGIN, bottom: 0 }
+        }
+      >
+        <WeekRow week={week} size="small" style={{ width: WEEK }} />
+      </View>
     </View>
   );
 }

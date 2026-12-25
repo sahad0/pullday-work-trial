@@ -8,6 +8,7 @@ import { loadUnrevealed } from '@/features/reveal/unrevealed';
 import { getToday, useToday } from '@/utils/today';
 
 import { readPending } from './pending';
+import { countAnswers } from './progress';
 import { loadDaily, saveDaily } from './savedDaily';
 
 export const dailyQuery = (today: string) =>
@@ -25,10 +26,12 @@ export const dailyQuery = (today: string) =>
 
 export const useDaily = () => useQuery(dailyQuery(useToday()));
 
-// Will Today show the two cards? /me is enough to know, so the flight does not wait for /daily.
-// See TodayContent for the same choice with all data.
-export function expectsHeroCards(me: ServerMe): boolean {
-  const { userId, streak, lastCompletedDay } = me;
-  if (loadUnrevealed(userId) || readPending(userId).length > 0) return false;
-  return lastCompletedDay === null || (streak > 0 && lastCompletedDay < getToday());
+// What will Today show? 'pull' is the poster with the two cards. /me is enough to know, so the flight does not
+// wait for /daily. See TodayContent for the same choice with all data.
+export function expectedDay({ userId, streak, lastCompletedDay }: ServerMe): 'pull' | 'missed' | 'other' {
+  const today = getToday();
+  if (loadUnrevealed(userId) || readPending(userId).length > 0 || countAnswers(userId, today) > 0) return 'other';
+  if (lastCompletedDay === null) return 'pull';
+  if (lastCompletedDay >= today) return 'other';
+  return streak > 0 ? 'pull' : 'missed';
 }

@@ -14,11 +14,12 @@ const AFTER_LANDING_MS = 160; // After signing in the streak arrives first.
 // Fills its parent, and slides up over `distance` once, when the screen is seen for the first time. Until then
 // it waits below, for example while the reveal is still on top. With reduced motion it is simply there.
 // Mount it when the distance is known: with a wrong first distance it is seen in its place for a moment.
-export function SlideUp({ distance, children }: { distance: number; children: ReactNode }) {
+// With `still` it is already there.
+export function SlideUp({ distance, still = false, children }: { distance: number; still?: boolean; children: ReactNode }) {
   const reducedMotion = useReducedMotion();
   const isFocused = useIsFocused();
   const [delay] = useState(useLanding()?.landed ? AFTER_LANDING_MS : 0);
-  const shown = useSharedValue(reducedMotion ? 1 : 0);
+  const shown = useSharedValue(reducedMotion || still ? 1 : 0);
 
   useEffect(() => {
     if (isFocused) shown.value = withDelay(splashLeft() + delay, withSpring(1, SLIDE));

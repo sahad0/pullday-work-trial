@@ -20,20 +20,19 @@ type Props = {
   plainAt?: number; // The frame where only the plain face is left, for a card with both.
   lag?: number;
   home?: Pose; // where it flies to straight from signing in
-  inFront?: boolean; // of the other cards
   innerStyle?: AnimatedStyle<ViewStyle>; // a movement of its own, on top of the pose
   children?: ReactNode; // on top of the card
 };
 
 // A thick card that moves through its poses. When it has a picture and a plain face, the picture is on
 // top and fades away.
-export const FlyingCard = memo(function FlyingCard({ at, poses, width, back, plain, plainAt = 0, lag, home, inFront = false, innerStyle, children }: Props) {
+export const FlyingCard = memo(function FlyingCard({ at, poses, width, back, plain, plainAt = 0, lag, home, innerStyle, children }: Props) {
   const poseStyle = usePose(at, poses, width, lag, home);
   const height = width / CARD_RATIO;
 
   return (
     <Animated.View
-      style={[{ position: 'absolute', left: -width / 2, top: -height / 2, width, height, zIndex: inFront ? 1 : 0 }, poseStyle]}
+      style={[{ position: 'absolute', left: -width / 2, top: -height / 2, width, height }, poseStyle]}
     >
       <Animated.View style={innerStyle}>
         {plain && back ? (

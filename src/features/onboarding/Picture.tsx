@@ -48,7 +48,7 @@ type Props = {
   winning: boolean; // the step with the flame
   swipe: ReturnType<typeof useSwipe>;
   dayInTitle: Pose; // where "day" stands in the title of the Today screen
-  home: { violet: Pose; gold: Pose; ready: boolean }; // the places of the two cards on that screen
+  home: { violet: Pose; gold: Pose }; // the places of the two cards on that screen
 };
 
 // Everything that is drawn, from back to front. Nothing here is a page of its own: all of it is always
@@ -103,7 +103,6 @@ export function Picture({ at, winning, swipe, dayInTitle, home }: Props) {
         at={at}
         poses={GOLD}
         home={home.gold}
-        inFront={home.ready} // On Today it lies on the violet one.
         width={216}
         back="gold"
         plain={FACE_2}

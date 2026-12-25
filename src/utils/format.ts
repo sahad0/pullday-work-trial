@@ -53,6 +53,9 @@ export function formatSetName(name: string): string {
 // "12,345"
 export const formatCount = (count: number): string => count.toLocaleString('en-US');
 
+// The word after a number of days.
+export const formatDays = (count: number): string => (count === 1 ? 'day' : 'days');
+
 // In whole dollars: "$253".
 export function formatPrice(cents: number): string {
   return `$${formatCount(Math.round(cents / 100))}`;

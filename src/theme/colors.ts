@@ -22,7 +22,7 @@ export const light = {
   orangeEdge: '#BF4A0A',
   orangeTint: '#FF934D',
   softShadow: 'rgba(42, 18, 99, 0.3)',
-  deepShadow: 'rgba(25, 6, 80, 0.55)', // of a card that lies on violet
+  deepShadow: 'rgba(25, 6, 80, 0.55)', // of a card that lies on a poster
   scrim: 'rgba(31, 17, 53, 0.55)',
   violet: '#A98AF0',
   success: '#0A7337',

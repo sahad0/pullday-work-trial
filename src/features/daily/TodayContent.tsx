@@ -4,25 +4,23 @@ import { View } from 'react-native';
 import type { ServerDaily, ServerMe, WonCard } from '@/api/types';
 import { ErrorPill } from '@/components/ErrorPill';
 import { useUnrevealed } from '@/features/reveal/unrevealed';
-import { formatCount } from '@/utils/format';
 import { useToday } from '@/utils/today';
 
-import { Arrive } from './Arrive';
 import { DoneDay } from './DoneDay';
 import { Headline } from './Headline';
 import { HeroCards } from './HeroCards';
 import { useLanding } from './landing';
 import { TEXT_MARGIN } from './layout';
 import { usePending, useWasRefused } from './pending';
+import { PullPoster } from './PullPoster';
 import { SavedProgress } from './SavedProgress';
 import { StreakBadge } from './StreakBadge';
 import { StreakHero } from './StreakHero';
 import { StreakLine } from './StreakLine';
-import { Sunrise } from './Sunrise';
 import { TodayHeader } from './TodayHeader';
 import { TodayLayout } from './TodayLayout';
+import { UnrevealedDay } from './UnrevealedDay';
 import { useSavedCount } from './useSavedCount';
-import { WaitingCard } from './WaitingCard';
 import { WaitingDay } from './WaitingDay';
 import { buildWeek } from './week';
 
@@ -54,31 +52,18 @@ export function TodayContent({ me, daily, collection, onRefresh }: Props) {
     </View>
   ) : null;
 
-  // With nothing left to do today the streak is small, and leaves the room to the violet card.
+  // When all cards are sorted the streak is small, and leaves the room to the violet poster.
   const makeTop = (Streak: typeof StreakHero | typeof StreakLine) => (
     <>
       <TodayHeader day={day} />
       {notice}
-      <Streak streak={me.streak} week={week} />
+      <Streak streak={me.streak} best={me.bestStreak} week={week} />
     </>
   );
   const top = makeTop(StreakHero);
   const smallTop = makeTop(StreakLine);
 
-  if (unrevealed) {
-    return (
-      <TodayLayout
-        button={{ label: 'Reveal my card', icon: 'next', onPress: () => router.push('/reveal') }}
-        buttonGroupID="see-todays-card" // The same as on the won card: both lead to it.
-        done={daily?.completed}
-        onRefresh={onRefresh}
-      >
-        {top}
-        <Headline title="Your pull is ready." text="Your new card is waiting." />
-        <WaitingCard />
-      </TodayLayout>
-    );
-  }
+  if (unrevealed) return <UnrevealedDay top={smallTop} done={daily?.completed ?? false} onRefresh={onRefresh} />;
 
   if (unsentDay && !daily?.completed) {
     return <WaitingDay top={smallTop} isNewDay={unsentDay < day} onRefresh={onRefresh} />;
@@ -91,7 +76,7 @@ export function TodayContent({ me, daily, collection, onRefresh }: Props) {
     return (
       <TodayLayout button={{ ...startButton, label: 'Resume pull' }} onRefresh={onRefresh}>
         <TodayHeader>
-          <StreakBadge streak={me.streak} />
+          <StreakBadge streak={me.streak} best={me.bestStreak} week={week} />
         </TodayHeader>
         {notice}
         <SavedProgress saved={saved} total={total} />
@@ -103,28 +88,23 @@ export function TodayContent({ me, daily, collection, onRefresh }: Props) {
 
   if (daily.completed) return <DoneDay top={smallTop} daily={daily} onRefresh={onRefresh} />;
 
+  const text = `${total} cards. 1 new collectible.`;
   const neverFinished = me.lastCompletedDay === null;
   if (!neverFinished && me.streak === 0) {
     return (
-      <TodayLayout button={startButton} onRefresh={onRefresh}>
+      <TodayLayout poster="yellow" button={startButton} onRefresh={onRefresh}>
         {top}
-        <Headline title="A fresh start." text={`Your best is ${formatCount(me.bestStreak)} ${me.bestStreak === 1 ? 'day' : 'days'}.`} align="center" />
-        <Arrive order={2.5} style={{ flex: 1 }}>
-          <Sunrise />
-        </Arrive>
+        <PullPoster words={{ first: 'fresh', second: 'start', text }} best={me.bestStreak} />
       </TodayLayout>
     );
   }
 
+  // Someone can have cards from before, without a finished day.
+  const first = neverFinished && collection?.length === 0 ? 'first' : 'daily';
   return (
-    <TodayLayout button={startButton} onRefresh={onRefresh}>
+    <TodayLayout poster="yellow" button={startButton} onRefresh={onRefresh}>
       {top}
-      <Headline
-        // Someone can have cards from before, without a finished day.
-        title={neverFinished && collection?.length === 0 ? 'Your first pull' : 'Your daily pull'}
-        text={`${total} cards. 1 new collectible.`}
-      />
-      <HeroCards still={landed} />
+      <PullPoster words={{ intro: 'your', first, second: 'pull', text }} still={landed} />
     </TodayLayout>
   );
 }
