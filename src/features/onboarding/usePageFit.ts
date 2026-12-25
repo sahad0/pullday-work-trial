@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
-import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
+import { useKeyboardHandler, useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import {
   interpolate,
   useAnimatedStyle,
   useDerivedValue,
+  useSharedValue,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
@@ -18,7 +19,6 @@ import { usePage } from './Page';
 // The sign-in picture on the page.
 export const PICTURE = { left: 22, top: 125, width: 368, height: 347 };
 const PICTURE_BOTTOM = PICTURE.top + PICTURE.height;
-const KEYBOARD_GAP = 16;
 
 // Where the page is on the screen, and how it makes room when the keyboard is open.
 export function usePageFit(at: SharedValue<number>) {
@@ -30,8 +30,27 @@ export function usePageFit(at: SharedValue<number>) {
 
   const formBottom = insets.bottom + spacing.xxl;
 
-  const lift = useDerivedValue(() => Math.max(0, -keyboard.height.value + KEYBOARD_GAP - formBottom));
-  const formStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -lift.value }] }));
+  // The form has one place while the keyboard is open. A password keyboard is higher than the one of an email,
+  // so the largest height so far is kept, and there is space for one more row of keys from the start.
+  const room = useSharedValue(0);
+  const keyboardOpen = useSharedValue(false);
+  useKeyboardHandler(
+    {
+      onStart: ({ height }) => {
+        'worklet';
+        keyboardOpen.value = height > 0;
+        const needed = height + spacing.lg;
+        if (height > 0 && needed > room.value) room.value = needed + MIN_TOUCH;
+      },
+    },
+    [],
+  );
+  const lift = useDerivedValue(() => Math.max(0, room.value - formBottom) * keyboard.progress.value);
+  const formStyle = useAnimatedStyle(() => ({
+    // Never higher than the space above the keyboard. The fields scroll when they do not fit.
+    maxHeight: screenHeight - insets.top - Math.max(formBottom, keyboardOpen.value ? room.value : 0),
+    transform: [{ translateY: -lift.value }],
+  }));
 
   // The word stays above the form. It moves up first, and gets smaller when it reaches the top.
   const formTop = useDerivedValue(() => withTiming(screenHeight - formBottom - formHeight, { duration: 200 }));

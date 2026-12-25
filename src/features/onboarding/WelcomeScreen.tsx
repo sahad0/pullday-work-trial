@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Keyboard, Platform, Pressable, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 
@@ -65,7 +65,10 @@ export default function WelcomeScreen() {
         style={[{ flex: 1 }, veilStyle]}
       >
         <GestureDetector gesture={swipe.gesture}>
-          <View
+          <Pressable
+            // Tapping next to the form closes the keyboard.
+            onPress={signingIn ? () => Keyboard.dismiss() : undefined}
+            focusable={false}
             // On Android the label is enough. With `accessible` it also takes the focus of a real keyboard,
             // and then Android darkens the whole screen.
             accessible={Platform.OS === 'ios'}
@@ -99,7 +102,7 @@ export default function WelcomeScreen() {
                 day
               </AppText>
             </View>
-          </View>
+          </Pressable>
         </GestureDetector>
 
         <SignInPanel

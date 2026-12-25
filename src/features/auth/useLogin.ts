@@ -37,17 +37,25 @@ export function useLogin() {
 
   const submit = () => {
     setSubmitted(true);
-    if (!email.trim() || !password || sending.current) return;
+    if (sending.current) return;
+    login.reset(); // The error of the last try goes away, also when a field is empty.
+    if (!email.trim() || !password) return;
     sending.current = true;
     Keyboard.dismiss();
     login.mutate({ email: email.trim(), password });
   };
 
+  // The error was about the old text. A request that is still on its way is left alone.
+  const edit = (setText: (text: string) => void) => (text: string) => {
+    setText(text);
+    if (login.isError) login.reset();
+  };
+
   return {
     email,
-    setEmail,
+    setEmail: edit(setEmail),
     password,
-    setPassword,
+    setPassword: edit(setPassword),
     emailError: submitted && !email.trim() ? 'Enter your email.' : undefined,
     passwordError: submitted && !password ? 'Enter your password.' : undefined,
     error: login.error ? errorText(login.error) : undefined,

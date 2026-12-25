@@ -6,6 +6,7 @@ import { fontFamily, radius, spacing, typography, useTheme } from '@/theme';
 import { ErrorPill } from './ErrorPill';
 import { Icon, type IconName } from './Icon';
 import { IconButton } from './IconButton';
+import { usePasswordEye } from './usePasswordEye';
 
 const HEIGHT = 56;
 
@@ -19,7 +20,7 @@ type Props = Omit<TextInputProps, 'ref' | 'style' | 'secureTextEntry' | 'placeho
 
 export function TextField({ label, error, icon, secure = false, ...rest }: Props) {
   const theme = useTheme();
-  const [hidden, setHidden] = useState(secure);
+  const { hidden, toggle, keyboardType } = usePasswordEye(secure);
   const [focused, setFocused] = useState(false);
 
   // The border is always there, so the text does not move when it gets a colour.
@@ -53,6 +54,7 @@ export function TextField({ label, error, icon, secure = false, ...rest }: Props
           selectionColor={theme.primarySoft}
           accessibilityLabel={error ? `${label}. ${error}` : label}
           secureTextEntry={hidden}
+          keyboardType={keyboardType ?? rest.keyboardType}
           onFocus={(event) => {
             setFocused(true);
             rest.onFocus?.(event);
@@ -77,7 +79,7 @@ export function TextField({ label, error, icon, secure = false, ...rest }: Props
         {secure ? (
           <IconButton
             icon={hidden ? 'eye' : 'eyeOff'}
-            onPress={() => setHidden(!hidden)}
+            onPress={toggle}
             accessibilityLabel={hidden ? `Show ${label.toLowerCase()}` : `Hide ${label.toLowerCase()}`}
             color="textSecondary"
           />

@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { ScrollView } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
 import { LoginForm } from '@/features/auth/LoginForm';
@@ -45,9 +46,12 @@ export function SignInPanel({ at, step, bottom, style, onLayout, onNext }: Props
           pointerEvents={signingIn ? 'auto' : 'none'}
           importantForAccessibility={signingIn ? 'auto' : 'no-hide-descendants'}
           accessibilityElementsHidden={!signingIn}
-          style={formFade}
+          style={[{ flexShrink: 1 }, formFade]}
         >
-          <LoginForm login={login} />
+          {/* Scrolls only when the form is higher than the space above the keyboard. */}
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <LoginForm login={login} />
+          </ScrollView>
         </Animated.View>
       ) : null}
       <MainButton
