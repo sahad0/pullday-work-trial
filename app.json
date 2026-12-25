@@ -42,7 +42,8 @@
           "color": "#5925D2",
           "enableRemoteNotifications": false
         }
-      ]
+      ],
+      "./plugins/with-gwp-asan-off"
     ],
     "experiments": {
       "typedRoutes": true
