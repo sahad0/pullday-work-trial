@@ -20,7 +20,7 @@ export function useStreakAnimation(onNumberLanded: () => void) {
 
   useEffect(() => {
     ignite.value = spring(STREAK.ignite, 0.42);
-  }, []);
+  }, [ignite]);
 
   const land = () => {
     'worklet';

@@ -34,14 +34,22 @@ export function useIsAllowed(on: boolean): boolean | undefined {
   const [allowed, setAllowed] = useState<boolean>();
 
   useEffect(() => {
-    if (!on) return setAllowed(undefined);
+    if (!on) return;
+    let current = true; // false: turned off or closed, so a late answer does not count.
+    const keep = (answer: boolean) => {
+      if (current) setAllowed(answer);
+    };
     // Without an answer the last one stays.
-    const check = () => isAllowed().then(setAllowed, () => {});
+    const check = () => isAllowed().then(keep, () => {});
     check();
     const appState = AppState.addEventListener('change', (state) => {
       if (state === 'active') check();
     });
-    return () => appState.remove();
+    return () => {
+      current = false;
+      appState.remove();
+      setAllowed(undefined);
+    };
   }, [on]);
 
   return allowed;

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import {
@@ -12,7 +12,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MIN_TOUCH, spacing } from '@/theme';
 
-import { FRAME, MARK, PAGE, type Pose } from './frames';
+import { FRAME, MARK, PAGE } from './frames';
+import { usePage } from './Page';
 
 // The sign-in picture on the page.
 export const PICTURE = { left: 22, top: 125, width: 368, height: 347 };
@@ -22,14 +23,11 @@ const KEYBOARD_GAP = 16;
 // Where the page is on the screen, and how it makes room when the keyboard is open.
 export function usePageFit(at: SharedValue<number>) {
   const window = useWindowDimensions();
+  const { scale, left, top, toPage } = usePage();
   const insets = useSafeAreaInsets();
   const keyboard = useReanimatedKeyboardAnimation();
   const [formHeight, setFormHeight] = useState(0);
 
-  // The whole page is visible on every screen, in the middle.
-  const scale = Math.min(window.width / PAGE.width, window.height / PAGE.height);
-  const left = (window.width - PAGE.width * scale) / 2;
-  const top = (window.height - PAGE.height * scale) / 2;
   const formBottom = insets.bottom + spacing.xxl;
 
   const lift = useDerivedValue(() => Math.max(0, -keyboard.height.value + KEYBOARD_GAP - formBottom));
@@ -49,17 +47,6 @@ export function usePageFit(at: SharedValue<number>) {
       ],
     };
   });
-
-  // From a place on the screen to a place on the page.
-  const toPage = useCallback(
-    ({ x, y, size, ...rest }: Pose): Pose => ({
-      ...rest,
-      x: (x - left) / scale,
-      y: (y - top) / scale,
-      size: size / scale,
-    }),
-    [left, top, scale],
-  );
 
   const origin: [number, number, number] = [PICTURE.left, PICTURE_BOTTOM, 0];
 

@@ -13,11 +13,11 @@ const PLACES: Record<Filter, string> = {
 };
 
 export function EmptyBinder({ query, filter, onClearSearch, noCards }: Props) {
-  if (query.trim()) {
+  if (query) {
     return (
       <StateView
         title="No matching cards."
-        message={`Nothing matches “${query.trim()}”${PLACES[filter]}.`}
+        message={`Nothing matches “${query}”${PLACES[filter]}.`}
         action={{ label: 'Clear search', onPress: onClearSearch }}
       />
     );

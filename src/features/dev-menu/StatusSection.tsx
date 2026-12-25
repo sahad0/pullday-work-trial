@@ -1,8 +1,7 @@
-import { onlineManager } from '@tanstack/react-query';
 import { useCalendars } from 'expo-localization';
-import { useSyncExternalStore } from 'react';
 import { View } from 'react-native';
 
+import { useIsOnline } from '@/api/queryClient';
 import type { ServerMe } from '@/api/types';
 import { AppText } from '@/components/AppText';
 import { usePendingCount } from '@/features/daily/pending';
@@ -10,12 +9,6 @@ import { spacing } from '@/theme';
 import { useToday } from '@/utils/today';
 
 import { Section } from './Section';
-
-const useIsOnline = () =>
-  useSyncExternalStore(
-    (listener) => onlineManager.subscribe(listener),
-    () => onlineManager.isOnline(),
-  );
 
 export function StatusSection({ user, serverUrl }: { user?: ServerMe; serverUrl: string }) {
   const online = useIsOnline();

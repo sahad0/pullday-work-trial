@@ -1,10 +1,9 @@
-import { getCalendars } from 'expo-localization';
-
 import { api } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import { queryClient } from '@/api/queryClient';
 import { queryKeys } from '@/api/queryKeys';
 import type { ServerMe } from '@/api/types';
+import { getTimeZone } from '@/utils/today';
 
 import { getUser } from './session';
 import { setMe } from './useMe';
@@ -13,7 +12,7 @@ import { setMe } from './useMe';
 // Only sendPending calls this, so a timezone and a finished day are never sent at the same time.
 export async function sendTimezone(): Promise<boolean> {
   const user = getUser();
-  const { timeZone } = getCalendars()[0];
+  const timeZone = getTimeZone();
   if (!user || !timeZone || user.timezone === timeZone) return false;
   try {
     const { data } = await api.put<ServerMe>('/me/timezone', { timezone: timeZone });

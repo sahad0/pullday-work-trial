@@ -10,6 +10,7 @@ import { loadUnrevealed } from '@/features/reveal/unrevealed';
 import { useToday } from '@/utils/today';
 
 import { AllSorted } from './AllSorted';
+import { BackToToday, openToday } from './BackToToday';
 import { ChallengeLoading } from './ChallengeLoading';
 import { ChallengeTop } from './ChallengeTop';
 import { FinishDay } from './FinishDay';
@@ -21,9 +22,6 @@ import { useChallenge } from './useChallenge';
 import { useDaily } from './useDaily';
 import { useSwipeCard } from './useSwipeCard';
 
-// Goes back to the Today that is already open, and does not add a second one.
-const openToday = () => router.dismissTo('/');
-
 // Takes the place of the challenge, so back from the reveal goes to Today.
 const openReward = () => router.replace('/reveal');
 
@@ -34,11 +32,6 @@ export default function ChallengeScreen() {
   const [mustWait] = useState(() => me && (readPending(me.userId).length > 0 || loadUnrevealed(me.userId)));
 
   return mustWait ? <BackToToday /> : <OpenChallenge />;
-}
-
-function BackToToday() {
-  useEffect(openToday, []);
-  return null;
 }
 
 function OpenChallenge() {

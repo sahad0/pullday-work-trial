@@ -31,22 +31,17 @@ export const changePendingDay = (userId: string, requestId: string, day: string)
     readPending(userId).map((item) => (item.requestId === requestId ? { ...item, day } : item)),
   );
 
-// Is this day, or the day of these cards, still waiting for the server? Follows the saved list.
-export function useIsPending(userId: string, day: string): boolean {
-  const [list] = useMMKVObject<PendingCompletion[]>(keyFor(userId));
-  return list?.some((item) => item.day === day || item.deckDay === day) ?? false;
-}
-
 // Follows the saved list.
 export function usePending(userId: string): PendingCompletion[] {
   const [list] = useMMKVObject<PendingCompletion[]>(keyFor(userId));
   return list ?? [];
 }
 
-export function usePendingCount(userId: string): number {
-  const [list] = useMMKVObject<PendingCompletion[]>(keyFor(userId));
-  return list?.length ?? 0;
-}
+export const usePendingCount = (userId: string): number => usePending(userId).length;
+
+// Is this day, or the day of these cards, still waiting for the server?
+export const useIsPending = (userId: string, day: string): boolean =>
+  usePending(userId).some((item) => item.day === day || item.deckDay === day);
 
 // The day on which the server refused a finish. Today says so for the rest of that day, or until
 // the next finish is sent.

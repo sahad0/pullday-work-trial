@@ -3,6 +3,7 @@ import { TextInput, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { fontFamily, spacing, useTheme } from '@/theme';
+import { formatCount } from '@/utils/format';
 import { GIANT_SPACING, giantWidth } from '@/utils/giantText';
 import { DESIGN_WIDTH } from '@/utils/scale';
 
@@ -33,7 +34,7 @@ export function SearchTitle({ text, onChangeText, filter, matching }: Props) {
   const size = Math.max(SMALLEST * unit, (width - spacing.xl * 2 - SIDE) / widest);
 
   let result = ' ';
-  if (text.trim() && matching !== undefined) result = `${matching} ${matching === 1 ? 'card' : 'cards'}${WHERE[filter]}`;
+  if (text.trim() && matching !== undefined) result = `${formatCount(matching)} ${matching === 1 ? 'card' : 'cards'}${WHERE[filter]}`;
 
   return (
     <View>

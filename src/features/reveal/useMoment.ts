@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { interpolate, useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue } from 'react-native-reanimated';
 
@@ -26,11 +26,12 @@ export function useMoment({ beat, card, onEnd }: Options) {
   const end = still ? words.at + words.duration : total;
   const time = useSharedValue(beat === 'revealed' ? end : 0);
 
-  useEffect(() => {
+  const followBeat = useEffectEvent(() => {
     if (beat === 'revealing') time.value = tween({ at: 0, duration: end }, end, LINEAR, whenDone(onEnd));
     // After a skip. Without a skip it is there already.
     if (beat === 'revealed' && time.value < end) time.value = tween(SKIP, end, LINEAR);
-  }, [beat]);
+  });
+  useEffect(() => followBeat(), [beat]);
 
   const skip = () => {
     if (time.value >= NO_SKIP_BEFORE) onEnd();

@@ -1,10 +1,9 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/Screen';
 import { StateView } from '@/components/StateView';
+import { BackToToday, openToday } from '@/features/daily/BackToToday';
 
 import { RevealPage } from './RevealPage';
 import { useBeat } from './useBeat';
@@ -12,7 +11,6 @@ import { useReward, type Reward } from './useReward';
 
 // The tabs are already open below this screen. dismissTo goes back to them and closes the reveal.
 const openBinder = () => router.dismissTo('/collection');
-const openToday = () => router.dismissTo('/');
 
 // The route. It shows the celebration, or goes back when no card is waiting.
 export default function RevealScreen() {
@@ -32,19 +30,9 @@ export default function RevealScreen() {
   );
 }
 
-function BackToToday() {
-  useEffect(openToday, []);
-  return null;
-}
-
-// The celebration. It remembers the beat, and gets the large picture ready.
+// The celebration. It remembers the beat.
 function Celebration({ reward }: { reward: Reward }) {
-  const { userId, day, card } = reward;
-  const { beat, finish } = useBeat(userId, day);
-
-  useEffect(() => {
-    if (card.largeUrl) Image.prefetch(card.largeUrl);
-  }, [card.largeUrl]);
+  const { beat, finish } = useBeat(reward.userId, reward.day);
 
   return (
     <Screen padded={false}>

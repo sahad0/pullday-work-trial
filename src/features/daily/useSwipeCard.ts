@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { usePanGesture } from 'react-native-gesture-handler';
 import {
@@ -128,10 +128,15 @@ export function useSwipeCard({ cardIndex, total, nudge, onGraded }: Options) {
     if (index.value < nextIndex) showCard(nextIndex);
   };
 
+  // An Effect Event, because the worklet is a new function in every render. That must not tell the pile again:
+  // only a new card may.
+  const tellPile = useEffectEvent((nextIndex: number, last: number) => scheduleOnUI(showNextCard, nextIndex, last));
   useEffect(() => {
-    scheduleOnUI(showNextCard, cardIndex, lastInPile);
-  }, [cardIndex]);
+    tellPile(cardIndex, lastInPile);
+  }, [cardIndex, lastInPile]);
 
+  // When the challenge opens. It cannot play again later: `nudge` only ever turns off, and Reanimated reads
+  // reduced motion once, when the app starts.
   useEffect(() => {
     if (!nudge || reducedMotion) return;
     const lean = (to: number) => withTiming(to, { duration: NUDGE_STEP_MS, easing: Easing.inOut(Easing.quad) });
@@ -141,7 +146,7 @@ export function useSwipeCard({ cardIndex, total, nudge, onGraded }: Options) {
       withDelay(NUDGE_DELAY_MS / 2, withTiming(1, { duration: NUDGE_STEP_MS })),
       withDelay(5 * NUDGE_STEP_MS, withTiming(0, { duration: NUDGE_STEP_MS })),
     );
-  }, []);
+  }, [nudge, reducedMotion, x, y, handShown]);
 
   const gesture = usePanGesture({
     minDistance: 1,

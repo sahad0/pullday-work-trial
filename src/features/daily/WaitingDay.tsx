@@ -1,6 +1,7 @@
-import { useNetInfo } from '@react-native-community/netinfo';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, type ReactNode } from 'react';
+
+import { useIsOnline } from '@/api/queryClient';
 
 import { UnknownCorner } from './CornerCards';
 import { DoneCard } from './DoneCard';
@@ -17,10 +18,9 @@ export function WaitingDay({ top, isNewDay, onRefresh }: Props) {
   // 'always': without internet it fails at once, instead of waiting for a connection.
   const { mutate: send, isPending: isSending, error } = useMutation({ mutationFn: sendPending, networkMode: 'always' });
   // Joins the request that is already running, or starts one. So `error` is there only after a try that failed.
-  useEffect(() => send(), []);
+  useEffect(() => send(), [send]);
 
-  const { isConnected } = useNetInfo();
-  const offline = isConnected === false; // Not from `error`: it can be from before the internet came back.
+  const offline = !useIsOnline(); // Not from `error`: it can be from before the internet came back.
 
   const offlineLines = isNewDay
     ? ['Go online for your card,', 'then today’s pull']

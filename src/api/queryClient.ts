@@ -15,9 +15,11 @@ AppState.addEventListener('change', (state) => focusManager.setFocused(state ===
 const isOnline = () => onlineManager.isOnline();
 const listenOnline = (listener: () => void) => onlineManager.subscribe(listener);
 
+export const useIsOnline = () => useSyncExternalStore(listenOnline, isOnline);
+
 // For the words on a screen. Also "offline" when a request could not reach the server at all: wifi without internet.
 export function useIsOffline(error: Error | null) {
-  const online = useSyncExternalStore(listenOnline, isOnline);
+  const online = useIsOnline();
   return !online || (error instanceof ApiError && error.code === 'network');
 }
 

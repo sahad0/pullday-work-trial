@@ -1,5 +1,4 @@
 import type { FlashListRef } from '@shopify/flash-list';
-import { Tabs } from 'expo-router/js-tabs';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
@@ -61,6 +60,10 @@ export default function CollectionScreen() {
     // After a failure it still waits: a new try shows the cards of the filter before until the answer is there.
     changing.current = !settled;
     if (!settled && !failed) {
+      // The empty cards are part of the cover, and the cover's animation starts here. Only the render after the
+      // tap knows if the server has to answer, so the tap cannot set this. It costs one more render, and only
+      // for a filter whose cards are not on the phone.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setWaiting(true);
       cover.value = withTiming(1, { duration: COVER_MS });
       return;
@@ -110,7 +113,6 @@ export default function CollectionScreen() {
 
   return (
     <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: theme.background }}>
-      <Tabs.Screen options={{ headerShown: false }} />
       <BinderBar
         filter={filter}
         counts={counts}

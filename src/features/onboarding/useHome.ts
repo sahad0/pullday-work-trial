@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,6 +16,12 @@ export function useHome(entering: boolean, toPage: (pose: Pose) => Pose) {
   const [artTop, setArtTop] = useState<number>();
   const [laidOut, setLaidOut] = useState(false);
 
+  // The session ended during the flight: the next flight measures again.
+  if (!entering && (artTop !== undefined || laidOut)) {
+    setArtTop(undefined);
+    setLaidOut(false);
+  }
+
   const user = entering ? getUser() : undefined;
   const cards = user !== undefined && expectsHeroCards(user);
   const [violet, gold] = useMemo(
@@ -25,13 +31,6 @@ export function useHome(entering: boolean, toPage: (pose: Pose) => Pose) {
         : [VIOLET_GONE, GOLD_GONE], // Today has no cards now, for example because the day is finished.
     [cards, artTop, width, insets.top, toPage],
   );
-
-  // The session ended during the flight: the next flight measures again.
-  useEffect(() => {
-    if (entering) return;
-    setArtTop(undefined);
-    setLaidOut(false);
-  }, [entering]);
 
   return {
     user,

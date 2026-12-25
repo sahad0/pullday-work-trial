@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { useIsOffline } from '@/api/queryClient';
 
@@ -35,10 +35,11 @@ export function useBinderScreen() {
     else if (hasNextPage && !isFetching && !isFetchNextPageError) binder.fetchNextPage();
   };
 
+  const loadWanted = useEffectEvent(loadMore);
   useEffect(() => {
     if (notReady || isFetching || !wantsMore.current) return;
     wantsMore.current = false;
-    loadMore();
+    loadWanted();
   }, [notReady, isFetching]);
 
   const pullToRefresh = async () => {

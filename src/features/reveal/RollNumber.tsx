@@ -51,7 +51,7 @@ function Digit({ from, to, size, isTight, isLast, onLanded }: DigitProps) {
 
   useEffect(() => {
     if (changes) roll.value = still ? tween(STREAK.crossFade) : spring(STREAK.roll, 0.75);
-  }, []);
+  }, [changes, roll, still]);
   useAnimatedReaction(
     () => roll.value >= 1,
     (there, before) => {

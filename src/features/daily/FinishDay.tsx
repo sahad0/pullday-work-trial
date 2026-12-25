@@ -1,10 +1,10 @@
-import { useNetInfo } from '@react-native-community/netinfo';
 import { useMutation } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
 import { useEffect, type ReactNode } from 'react';
 import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useIsOnline } from '@/api/queryClient';
 import { StateView } from '@/components/StateView';
 import { MARK } from '@/features/onboarding/frames';
 import { usePage } from '@/features/onboarding/Page';
@@ -25,18 +25,17 @@ export function FinishDay({ userId, day, onFinished, children }: Props) {
   // 'always': without internet it fails at once and says so, instead of waiting for a connection.
   const { mutate: send, isError } = useMutation({ mutationFn: sendPending, networkMode: 'always' });
 
-  useEffect(() => send(), []);
+  useEffect(() => send(), [send]);
 
   // Looks at the saved list and not at this request, because useServerSync can be the one that sends it.
   // Only while the challenge is in front: onFinished would replace a screen that was opened above it.
   useEffect(() => {
     if (!isPending && isFocused) onFinished();
-  }, [isPending, isFocused]);
+  }, [isPending, isFocused, onFinished]);
 
-  const offline = useNetInfo().isConnected === false;
+  const offline = !useIsOnline();
 
   if (!isError) return children;
-  // From here useServerSync sends it again by itself. The button is for who does not want to wait.
 
   // It starts below the marks (see ChallengeTop), and scrolls when a large font makes it too high for the screen.
   const top = page.top + MARK.y * page.scale + MIN_TOUCH / 2 - insets.top;
@@ -50,6 +49,7 @@ export function FinishDay({ userId, day, onFinished, children }: Props) {
             ? 'They are sent when you are back online, and you get your new card. You will not have to sort again.'
             : 'Sending them again… Your new card comes by itself. You will not have to sort again.'
         }
+        // useServerSync also sends it again by itself. The button is for who does not want to wait.
         action={{ label: 'Retry', onPress: () => send() }}
       />
     </ScrollView>

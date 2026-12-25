@@ -9,8 +9,8 @@ import { RARITIES, useTheme } from '@/theme';
 import type { Grade } from './rarity';
 import { strengthOf, strongest } from './swipeRules';
 import type { Result } from './useChallenge';
+import { useKeyOpacity } from './useKeyOpacity';
 import type { SwipeCardState } from './useSwipeCard';
-import { useSwipeWords } from './useSwipeWords';
 
 const KEY = { width: 117, height: 92, radius: 20, edge: 7, lift: 10, push: 5 };
 const PALE = 0.35;
@@ -25,7 +25,7 @@ export function GradeKey({ grade: { rarity, arrow }, x: left, disabled, result, 
   const { face, edge, line, text, label } = RARITIES[rarity];
   const isAnswer = result?.card.rarity === rarity;
   const isWrong = result?.guess === rarity && !isAnswer;
-  const { opacity } = useSwipeWords({ rarity, x, y, resting: !result || isAnswer || isWrong ? 1 : PALE, faded: PALE });
+  const { opacity } = useKeyOpacity({ rarity, x, y, resting: !result || isAnswer || isWrong ? 1 : PALE, faded: PALE });
   const pressed = useSharedValue(0);
   const pressTo = (value: number) => {
     pressed.value = withTiming(value, { duration: 80 });

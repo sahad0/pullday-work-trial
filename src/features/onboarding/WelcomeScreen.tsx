@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
@@ -18,7 +18,6 @@ import { PICTURE, usePageFit } from './usePageFit';
 import { useSwipe } from './useSwipe';
 import { useTodayTitle } from './useTodayTitle';
 
-// Where the word "pullday" is on the sign-in picture.
 // For a screen reader, because it cannot see the picture. One for each step.
 const SPOKEN = [
   'Pullday',
@@ -39,8 +38,9 @@ export default function WelcomeScreen() {
   const home = useHome(entering, fit.toPage);
 
   // Signed in, and the introduction is already done.
+  const startFlight = useEffectEvent(flyToToday);
   useEffect(() => {
-    if (home.ready) flyToToday();
+    if (home.ready) startFlight();
   }, [home.ready]);
 
   const signingIn = step === 0;

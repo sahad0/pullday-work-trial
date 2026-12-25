@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { useAnimatedStyle, useReducedMotion, useSharedValue } from 'react-native-reanimated';
 
 import { useLoop } from '@/components/useLoop';
@@ -26,10 +26,12 @@ export function useReadyAnimation(beat: Beat, onArrived: () => void) {
     words.value = later(READY.words);
   };
 
-  useEffect(() => {
+  // Only when the reveal opens. After the streak, `beat` becomes 'ready' while this is still playing.
+  const play = useEffectEvent(() => {
     if (beat === 'streak') arrive(STREAK.end);
     if (beat === 'ready') arrive(0);
-  }, []);
+  });
+  useEffect(() => play(), []);
 
   useCrossing(words, WORDS_SEEN, onArrived);
 

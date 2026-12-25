@@ -14,11 +14,9 @@ export function useLandingState(loaded: boolean, failed: boolean) {
   const isFocused = useIsFocused();
   const bones = useSharedValue(landed ? 0 : 1);
 
-  useEffect(() => {
-    // The error replaced the cards. After Retry everything moves in as usual.
-    // And when Today is left, the landing is over: nothing of it plays again later.
-    if (failed || !isFocused) setLanded(false);
-  }, [failed, isFocused]);
+  // The error replaced the cards. After Retry everything moves in as usual.
+  // And when Today is left, the landing is over: nothing of it plays again later.
+  if (landed && (failed || !isFocused)) setLanded(false);
 
   useEffect(() => {
     if (loaded) bones.value = withTiming(0, { duration: BONES_OUT_MS });

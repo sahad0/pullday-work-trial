@@ -1,5 +1,3 @@
-import { getCalendars } from 'expo-localization';
-
 import { api } from '@/api/client';
 import { queryClient } from '@/api/queryClient';
 import type { Session } from '@/api/contract';
@@ -7,7 +5,7 @@ import type { ServerMe } from '@/api/types';
 import { collectionQuery } from '@/features/collection/useCollection';
 import { dailyQuery } from '@/features/daily/useDaily';
 import { storage } from '@/utils/storage';
-import { getToday } from '@/utils/today';
+import { getTimeZone, getToday } from '@/utils/today';
 
 import { clearSession, getToken, getUser, saveSession } from './session';
 
@@ -19,7 +17,7 @@ function bearer(token: string) {
 
 export async function signIn({ email, password }: Credentials) {
   // Without a timezone the server keeps the one it already has.
-  const timezone = getCalendars()[0].timeZone ?? undefined;
+  const timezone = getTimeZone();
   const { data: session } = await api.post<Session>('/auth/login', { email, password, timezone });
   const { data: user } = await api.get<ServerMe>('/me', bearer(session.token));
   await saveSession(session.token, user);

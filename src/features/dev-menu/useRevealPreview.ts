@@ -1,5 +1,4 @@
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
 
 import { api } from '@/api/client';
 import type { Rarity } from '@/api/contract';
@@ -23,17 +22,15 @@ async function findSample(rarity: Rarity): Promise<ServerCard> {
 
 // The card that the reveal shows as a preview, or none.
 export function useRevealPreview() {
-  const [card, setCard] = useState<ServerCard>();
-  const { mutate, variables, isPending, isError } = useMutation({
+  const { mutate, reset, data, variables, isPending, isError } = useMutation({
     mutationFn: findSample,
     networkMode: 'always',
-    onSuccess: setCard,
   });
 
   return {
-    card,
+    card: data,
     open: (rarity: Rarity) => mutate(rarity),
-    close: () => setCard(undefined),
+    close: reset,
     loading: isPending ? variables : undefined,
     error: isError ? 'Could not load a card. Check your internet and try again.' : undefined,
   };

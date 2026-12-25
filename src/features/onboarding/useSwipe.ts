@@ -57,7 +57,7 @@ export function useSwipe({ at, active, pageScale, onSwiped }: Options) {
     held.value = 0;
     throwX.value = 1;
     throwY.value = 0;
-  }, [active]);
+  }, [active, dragX, dragY, held, throwX, throwY]);
 
   const handX = useDerivedValue(() => soften(interpolate(loop.value, TIMES, HAND_X)) * (1 - held.value));
   const handY = useDerivedValue(() => soften(interpolate(loop.value, TIMES, HAND_Y)) * (1 - held.value));

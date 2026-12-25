@@ -11,6 +11,7 @@ import Animated, {
 import { AppText } from '@/components/AppText';
 import { MiniCard } from '@/components/MiniCard';
 import { cardColors, EASE_OUT, EMPTY_CARD, FADED, type CardSkin } from '@/theme';
+import { formatCount } from '@/utils/format';
 import { GIANT_LINE, GIANT_SPACING } from '@/utils/giantText';
 import { DESIGN_WIDTH } from '@/utils/scale';
 
@@ -21,6 +22,7 @@ const CARDS: Record<Filter, Omit<CardSkin, 'back'>> = {
   owned: cardColors('holo', true),
   missing: EMPTY_CARD,
 };
+const ROW = 66; // the height of a word, on the design
 const SPRING = { duration: 420, dampingRatio: 0.65 };
 
 type Props = {
@@ -33,7 +35,7 @@ type Props = {
 // Three giant words. A small card stands before the chosen one, and jumps to another word.
 export function WordFilters({ selected, counts, shown, onSelect }: Props) {
   const unit = useWindowDimensions().width / DESIGN_WIDTH;
-  const row = 66 * unit;
+  const row = ROW * unit;
   const index = FILTERS.findIndex(({ key }) => key === selected);
   const place = useSharedValue(index);
   const hop = useSharedValue(0);
@@ -89,7 +91,7 @@ type WordProps = {
 };
 
 function Word({ name, label, count, countTestID, countLabel, unit, active, onPress }: WordProps) {
-  const row = 66 * unit;
+  const row = ROW * unit;
   const size = 54 * unit;
   const line = GIANT_LINE * size; // Higher than the row, or the tail of the "g" is cut off.
   const on = useSharedValue(active ? 1 : 0);
@@ -130,7 +132,7 @@ function Word({ name, label, count, countTestID, countLabel, unit, active, onPre
         maxFontSizeMultiplier={1.15}
         style={{ fontSize: 24 * unit, lineHeight: 32 * unit }}
       >
-        {count === undefined ? '–' : count.toLocaleString('en-US')}
+        {count === undefined ? '–' : formatCount(count)}
       </AppText>
     </Pressable>
   );

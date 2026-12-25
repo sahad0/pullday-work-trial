@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
   Easing,
   ReduceMotion,
@@ -74,7 +74,7 @@ export function useFilm() {
     playTo(STEP_FRAMES[next], duration, SOFT);
   };
 
-  useEffect(() => {
+  const followStatus = useEffectEvent(() => {
     if (status === 'onboarding' && step === 0) goTo(1, OPENING_MS);
     // The server ended the session during the introduction or the flight.
     if (status === 'signedOut' && (step > 0 || flying.current)) {
@@ -82,7 +82,12 @@ export function useFilm() {
       todayCopy.value = 0;
       goTo(0, OPENING_MS);
     }
-  }, [status]);
+  });
+  // The status comes from the session, outside React, and its change starts the film. The step is where the
+  // user is in the film, so it cannot be computed from the status, and it must change together with the
+  // picture. It costs one more render, at sign-in and when the server ends the session.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => followStatus(), [status]);
 
   // No navigation here: the root layout opens Today when completeOnboarding saves the flag.
   const finish = () => {

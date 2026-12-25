@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { BackHandler } from 'react-native';
 import {
   interpolate,
@@ -74,12 +74,16 @@ export function useCardFlight({ from, to, rotation, leave }: Options) {
     });
   };
 
-  // Both use only refs and shared values, so the functions of the first render stay correct.
   useEffect(() => {
     if (!flies) page.value = withTiming(1, { duration: FADE_MS });
-    const timer = setTimeout(open, LONGEST_WAIT_MS);
+  }, [flies, page]);
+
+  const stopWaiting = useEffectEvent(open);
+  const goBack = useEffectEvent(close);
+  useEffect(() => {
+    const timer = setTimeout(() => stopWaiting(), LONGEST_WAIT_MS);
     const backButton = BackHandler.addEventListener('hardwareBackPress', () => {
-      close();
+      goBack();
       return true;
     });
     return () => {

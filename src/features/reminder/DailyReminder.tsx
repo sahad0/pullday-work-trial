@@ -1,4 +1,5 @@
 import { ConfirmSheet } from '@/components/ConfirmSheet';
+import { useUser } from '@/features/auth/session';
 
 import { formatTime } from './time';
 import { useAsk } from './useAsk';
@@ -10,7 +11,15 @@ import { useSchedule } from './useSchedule';
 export function DailyReminder() {
   useSchedule();
   useOpenToday();
-  const { asking, close } = useAsk();
+  const userId = useUser()?.userId;
+
+  // Signed out, or the login expired: the question must not stay above the sign-in screen.
+  // The key: each user starts without what the last one saw.
+  return userId ? <ReminderQuestion key={userId} userId={userId} /> : null;
+}
+
+function ReminderQuestion({ userId }: { userId: string }) {
+  const { asking, close } = useAsk(userId);
   const { time, turnOn, turnOff } = useReminder();
 
   return (

@@ -14,7 +14,7 @@ type Options = {
 };
 
 // How visible one of the three buttons is. While the card moves, the other two get pale.
-export function useSwipeWords({ rarity, x, y, resting, faded }: Options) {
+export function useKeyOpacity({ rarity, x, y, resting, faded }: Options) {
   const rest = useSharedValue(resting);
   useEffect(() => {
     // The answer is there at once. After it, everything comes back softly.

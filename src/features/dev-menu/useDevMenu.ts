@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { BackHandler } from 'react-native';
 
 import { useUser } from '@/features/auth/session';
@@ -26,14 +26,17 @@ export function useDevMenu() {
     else router.dismissTo('/');
   };
 
+  const goBack = useEffectEvent(() => {
+    if (preview.card) preview.close();
+    else close();
+  });
   useEffect(() => {
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (preview.card) preview.close();
-      else close();
+    const backButton = BackHandler.addEventListener('hardwareBackPress', () => {
+      goBack();
       return true;
     });
-    return () => back.remove();
-  });
+    return () => backButton.remove();
+  }, []);
 
   const blockJs = () => {
     if (closing.current) return;

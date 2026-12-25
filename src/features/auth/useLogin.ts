@@ -25,8 +25,8 @@ export function useLogin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  // 'always': without internet it fails at once, instead of waiting for a connection.
   const sending = useRef(false); // Known at once, so the Done key and the button together send one request.
+  // 'always': without internet it fails at once, instead of waiting for a connection.
   const login = useMutation({
     mutationFn: signIn,
     networkMode: 'always',

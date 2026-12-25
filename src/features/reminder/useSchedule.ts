@@ -1,11 +1,10 @@
-import { getCalendars } from 'expo-localization';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { useUser } from '@/features/auth/session';
 import { usePending } from '@/features/daily/pending';
 import { loadDaily } from '@/features/daily/savedDaily';
-import { useToday } from '@/utils/today';
+import { getTimeZone, useToday } from '@/utils/today';
 
 import { setNotifications } from './notifications';
 import { useSavedReminder } from './savedReminder';
@@ -27,9 +26,8 @@ export function useSchedule() {
   useEffect(() => {
     // Signed out, or turned off: this removes what was scheduled.
     const update = () => {
-      const timeZone = getCalendars()[0].timeZone ?? undefined;
       // The clock of the phone, not of the server, because the phone shows the notification by its own clock.
-      const reminders = userId && on ? nextReminders(new Date(), time, todayDone, timeZone) : [];
+      const reminders = userId && on ? nextReminders(new Date(), time, todayDone, getTimeZone()) : [];
       const cards = loadDaily(day)?.config.cardsPerDay ?? USUAL_CARDS;
       setNotifications(reminders.map(({ at, keepsStreak }) => ({ at, ...reminderText(cards, keepsStreak ? streak : 0) })));
     };
