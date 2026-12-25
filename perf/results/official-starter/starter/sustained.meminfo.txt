@@ -1,0 +1,2414 @@
+######## 0.1 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 744880 Realtime: 744880
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    41433    41372       28       52    42644    65244    59456     1821
+  Dalvik Heap    19216    19084       84      324    20148    16309     8155     8154
+ Dalvik Other     1521     1352        0       14     1940                           
+        Stack     1732     1732        0        0     1740                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5324      288      684       23    37844                           
+    .jar mmap     2369        0      348        0    30760                           
+    .apk mmap    37516     1016    31736        0    45824                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      943        0      104        0    14540                           
+    .art mmap     3537     2792       96      250    20376                           
+   Other mmap     1069        8      924        0     2576                           
+      Unknown    12146    12140        0        0    12488                           
+        TOTAL   133527    79796    39656      663   239408    81553    67611     9975
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    21972                          40524
+         Native Heap:    41372                          42644
+                Code:    39820                         137020
+               Stack:     1732                           1740
+            Graphics:        0                              0
+       Private Other:    14556
+              System:    14075
+             Unknown:                                   17480
+ 
+           TOTAL PSS:   133527            TOTAL RSS:   239408       TOTAL SWAP PSS:      663
+ 
+ Objects
+               Views:      421         ViewRootImpl:        1
+         AppContexts:        8           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       16        Proxy Binders:       39
+       Parcel memory:        8         Parcel count:       31
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1185720 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6832      24    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 693685246  479846    0    0    0     0          0         0  8847854   96840    0    0    0     0       0          0
+
+######## 10 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 754754 Realtime: 754754
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    87018    86964       28       47    88212    99716    93189     2702
+  Dalvik Heap    23803    19064     4688       47    24716    19458     9729     9729
+ Dalvik Other     2268     1660       40       10     3092                           
+        Stack     3012     3012        0        0     3020                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5612      296      852       22    38604                           
+    .jar mmap     2955        0      724        0    32100                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      967        0      104        0    14796                           
+    .art mmap     5405     2844     1660      184    22784                           
+   Other mmap     1075        8      936        0     2584                           
+      Unknown    23406    23400        0        0    23748                           
+        TOTAL   199130   138276    46420      310   305724   119174   102918    12431
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    23568                          47500
+         Native Heap:    86964                          88212
+                Code:    40384                         137904
+               Stack:     3012                           3020
+            Graphics:        0                              0
+       Private Other:    30768
+              System:    14434
+             Unknown:                                   29088
+ 
+           TOTAL PSS:   199130            TOTAL RSS:   305724       TOTAL SWAP PSS:      310
+ 
+ Objects
+               Views:      563         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       17        Proxy Binders:       38
+       Parcel memory:        8         Parcel count:       31
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1110436 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 743099054  513787    0    0    0     0          0         0  9444518  103368    0    0    0     0       0          0
+
+######## 20 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 764772 Realtime: 764772
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    88698    88644       28       47    89892   107660    90501    12598
+  Dalvik Heap    15335    10596     4688       47    16248    17409     8705     8704
+ Dalvik Other     2540     1716       40       10     3580                           
+        Stack     3396     3396        0        0     3404                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5576      296      852       22    38608                           
+    .jar mmap     2955        0      724        0    32100                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      967        0      104        0    14796                           
+    .art mmap     5405     2844     1660      184    22784                           
+   Other mmap     1080        8      932        0     2584                           
+      Unknown    28642    28636        0        0    28984                           
+        TOTAL   198203   137164    46416      310   305048   125069    99206    21302
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    15100                          39032
+         Native Heap:    88644                          89892
+                Code:    40376                         138332
+               Stack:     3396                           3404
+            Graphics:        0                              0
+       Private Other:    36064
+              System:    14623
+             Unknown:                                   34388
+ 
+           TOTAL PSS:   198203            TOTAL RSS:   305048       TOTAL SWAP PSS:      310
+ 
+ Objects
+               Views:      833         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       17        Proxy Binders:       38
+       Parcel memory:        8         Parcel count:       31
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1110168 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 803912999  555557    0    0    0     0          0         0 10104811  110004    0    0    0     0       0          0
+
+######## 30 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 774713 Realtime: 774713
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    97070    97016       28       47    98260   123912   111768     7528
+  Dalvik Heap    18943    14204     4688       47    19856    17176     8588     8588
+ Dalvik Other     2644     1740       40       10     3764                           
+        Stack     3776     3776        0        0     3784                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5612      296      852       22    38608                           
+    .jar mmap     3011        0      724        0    32476                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      967        0      104        0    14796                           
+    .art mmap     5463     2864     1692      183    22832                           
+   Other mmap     1070        8      928        0     2584                           
+      Unknown    28642    28636        0        0    28984                           
+        TOTAL   210806   149568    46444      309   318012   141088   120356    16116
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    18760                          42688
+         Native Heap:    97016                          98260
+                Code:    40376                         138868
+               Stack:     3776                           3784
+            Graphics:        0                              0
+       Private Other:    36084
+              System:    14794
+             Unknown:                                   34412
+ 
+           TOTAL PSS:   210806            TOTAL RSS:   318012       TOTAL SWAP PSS:      309
+ 
+ Objects
+               Views:      577         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        8         Parcel count:       31
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1092720 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 857348416  591844    0    0    0     0          0         0 10599617  115090    0    0    0     0       0          0
+
+######## 40 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 784747 Realtime: 784747
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   118950   118896       28       47   120140   140760   132145     4290
+  Dalvik Heap    24243    19504     4688       47    25156    20555    10294    10261
+ Dalvik Other     2360     1328       40       10     3608                           
+        Stack     3876     3876        0        0     3884                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5617      300      852       22    38616                           
+    .jar mmap     3028        0      724        0    32732                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      967        0      104        0    14796                           
+    .art mmap     5463     2864     1692      183    22832                           
+   Other mmap     1072        8      920        0     2584                           
+      Unknown    28646    28640        0        0    28988                           
+        TOTAL   237830   176444    46436      309   345404   161315   142439    14551
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    24060                          47988
+         Native Heap:   118896                         120140
+                Code:    40392                         139400
+               Stack:     3876                           3884
+            Graphics:        0                              0
+       Private Other:    35656
+              System:    14950
+             Unknown:                                   33992
+ 
+           TOTAL PSS:   237830            TOTAL RSS:   345404       TOTAL SWAP PSS:      309
+ 
+ Objects
+               Views:      726         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        8         Parcel count:       31
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1093164 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 916674705  632584    0    0    0     0          0         0 11296421  122314    0    0    0     0       0          0
+
+######## 50 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 794763 Realtime: 794763
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   102758   102704       28       47   103948   115960   104447     7501
+  Dalvik Heap    24199    19460     4688       47    25112    20902    10467    10435
+ Dalvik Other     2328     1204       40       10     3668                           
+        Stack     4324     4324        0        0     4332                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5617      300      852       22    38616                           
+    .jar mmap     3072        0      724        0    33112                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      967        0      104        0    14796                           
+    .art mmap     5463     2864     1692      183    22832                           
+   Other mmap     1084        8      940        0     2584                           
+      Unknown    25966    25960        0        0    26308                           
+        TOTAL   219386   157852    46456      309   327376   136862   114914    17936
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    24016                          47944
+         Native Heap:   102704                         103948
+                Code:    40392                         139964
+               Stack:     4324                           4332
+            Graphics:        0                              0
+       Private Other:    32872
+              System:    15078
+             Unknown:                                   31188
+ 
+           TOTAL PSS:   219386            TOTAL RSS:   327376       TOTAL SWAP PSS:      309
+ 
+ Objects
+               Views:      921         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        8         Parcel count:       31
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1080688 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 979289113  675283    0    0    0     0          0         0 11895039  127866    0    0    0     0       0          0
+
+######## 60 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 804760 Realtime: 804760
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   119170   119116       28       47   120360   149596   139010     6086
+  Dalvik Heap    22451    17712     4688       47    23364    27173    13907    13266
+ Dalvik Other     2560     1356       40       10     3980                           
+        Stack     5048     5048        0        0     5056                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5616      300      852       22    38616                           
+    .jar mmap     3072        0      724        0    33112                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      967        0      104        0    14796                           
+    .art mmap     5463     2864     1692      183    22832                           
+   Other mmap     1061        8      916        0     2584                           
+      Unknown    25966    25960        0        0    26308                           
+        TOTAL   234982   173392    46432      309   343076   176769   152917    19352
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    22268                          46196
+         Native Heap:   119116                         120360
+                Code:    40392                         140124
+               Stack:     5048                           5056
+            Graphics:        0                              0
+       Private Other:    33000
+              System:    15158
+             Unknown:                                   31340
+ 
+           TOTAL PSS:   234982            TOTAL RSS:   343076       TOTAL SWAP PSS:      309
+ 
+ Objects
+               Views:      901         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        8         Parcel count:       31
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1066172 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 1054795859  726809    0    0    0     0          0         0 12590569  135346    0    0    0     0       0          0
+
+######## 70 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 814707 Realtime: 814707
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   100954   100900       28       47   102140   114940   101417     9321
+  Dalvik Heap    18075    13336     4688       47    18988    18280     9140     9140
+ Dalvik Other     2684     1404       40       10     4176                           
+        Stack     5304     5304        0        0     5312                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5616      300      852       22    38616                           
+    .jar mmap     3072        0      724        0    33112                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      967        0      104        0    14796                           
+    .art mmap     5467     2864     1696      182    22836                           
+   Other mmap     1064        8      916        0     2584                           
+      Unknown    25966    25960        0        0    26308                           
+        TOTAL   212776   151104    46436      308   320936   133220   110557    18461
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    17896                          41824
+         Native Heap:   100900                         102140
+                Code:    40392                         140276
+               Stack:     5304                           5312
+            Graphics:        0                              0
+       Private Other:    33048
+              System:    15236
+             Unknown:                                   31384
+ 
+           TOTAL PSS:   212776            TOTAL RSS:   320936       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      829         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        8         Parcel count:       31
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1101848 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 1115063244  767764    0    0    0     0          0         0 13129391  140600    0    0    0     0       0          0
+
+######## 80 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 824768 Realtime: 824768
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   109682   109628       28       47   110868   122768   107003    11408
+  Dalvik Heap    22003    17264     4688       47    22916    22630    11315    11315
+ Dalvik Other     2792     1400       40       10     4396                           
+        Stack     5132     5132        0        0     5140                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5616      300      852       22    38616                           
+    .jar mmap     3072        0      724        0    33112                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      967        0      104        0    14796                           
+    .art mmap     5467     2864     1696      182    22836                           
+   Other mmap     1065        8      916        0     2584                           
+      Unknown    25966    25960        0        0    26308                           
+        TOTAL   225369   163584    46436      308   333640   145398   118318    22723
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    21824                          45752
+         Native Heap:   109628                         110868
+                Code:    40392                         140500
+               Stack:     5132                           5140
+            Graphics:        0                              0
+       Private Other:    33044
+              System:    15349
+             Unknown:                                   31380
+ 
+           TOTAL PSS:   225369            TOTAL RSS:   333640       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      978         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        8         Parcel count:       31
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1084788 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 1173560779  807937    0    0    0     0          0         0 13776468  147303    0    0    0     0       0          0
+
+######## 90 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 834756 Realtime: 834756
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   107774   107720       28       47   108960   119444    99856    15484
+  Dalvik Heap    25827    21088     4688       47    26740    22576    11288    11288
+ Dalvik Other     2852     1392       40       10     4524                           
+        Stack     5280     5280        0        0     5288                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5616      300      852       22    38616                           
+    .jar mmap     3072        0      724        0    33112                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      967        0      104        0    14796                           
+    .art mmap     5467     2864     1696      182    22836                           
+   Other mmap     1068        8      916        0     2584                           
+      Unknown    25966    25960        0        0    26308                           
+        TOTAL   227496   165640    46436      308   335832   142020   111144    26772
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    25648                          49576
+         Native Heap:   107720                         108960
+                Code:    40396                         140640
+               Stack:     5280                           5288
+            Graphics:        0                              0
+       Private Other:    33032
+              System:    15420
+             Unknown:                                   31368
+ 
+           TOTAL PSS:   227496            TOTAL RSS:   335832       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      906         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        8         Parcel count:       31
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1056736 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 1248293662  859310    0    0    0     0          0         0 14514825  155022    0    0    0     0       0          0
+
+######## 100 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 844711 Realtime: 844711
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   103506   103452       28       47   104692   119036   102863    12117
+  Dalvik Heap    19763    15024     4688       47    20676    19090     9545     9545
+ Dalvik Other     2864     1400       40       10     4540                           
+        Stack     5280     5280        0        0     5288                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5616      300      852       22    38616                           
+    .jar mmap     3072        0      724        0    33112                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      967        0      104        0    14796                           
+    .art mmap     5467     2864     1696      182    22836                           
+   Other mmap     1065        8      920        0     2584                           
+      Unknown    25966    25960        0        0    26308                           
+        TOTAL   217173   155316    46440      308   325516   138126   112408    21662
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    19584                          43512
+         Native Heap:   103452                         104692
+                Code:    40396                         140648
+               Stack:     5280                           5288
+            Graphics:        0                              0
+       Private Other:    33044
+              System:    15417
+             Unknown:                                   31376
+ 
+           TOTAL PSS:   217173            TOTAL RSS:   325516       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      906         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       20        Proxy Binders:       38
+       Parcel memory:        8         Parcel count:       31
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1079584 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 1304743924  897581    0    0    0     0          0         0 14969617  159276    0    0    0     0       0          0
+
+######## 110 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 854753 Realtime: 854753
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   114506   114452       28       47   115692   129236   113394    11797
+  Dalvik Heap    19847    15108     4688       47    20760    21426    10713    10713
+ Dalvik Other     2904     1376       40       10     4644                           
+        Stack     5292     5292        0        0     5300                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5616      300      852       22    38616                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      967        0      104        0    14796                           
+    .art mmap     5467     2864     1696      182    22836                           
+   Other mmap     1075        8      932        0     2584                           
+      Unknown    25966    25960        0        0    26308                           
+        TOTAL   228327   166388    46456      308   336784   150662   124107    22510
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    19668                          43596
+         Native Heap:   114452                         115692
+                Code:    40392                         140836
+               Stack:     5292                           5300
+            Graphics:        0                              0
+       Private Other:    33040
+              System:    15483
+             Unknown:                                   31360
+ 
+           TOTAL PSS:   228327            TOTAL RSS:   336784       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      934         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       17        Proxy Binders:       38
+       Parcel memory:        8         Parcel count:       31
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1103772 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 1365996485  939445    0    0    0     0          0         0 15566758  165587    0    0    0     0       0          0
+
+######## 120 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 864762 Realtime: 864762
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   113318   113264       28       47   114504   136684   114196    18269
+  Dalvik Heap    17739    13000     4688       47    18652    19397     9731     9666
+ Dalvik Other     2812     1248       40       10     4588                           
+        Stack     4484     4484        0        0     4492                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5616      300      852       22    38616                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      967        0      104        0    14796                           
+    .art mmap     5467     2864     1696      182    22836                           
+   Other mmap     1074        8      932        0     2584                           
+      Unknown    25966    25960        0        0    26308                           
+        TOTAL   224130   162156    46456      308   332624   156081   123927    27935
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    17560                          41488
+         Native Heap:   113264                         114504
+                Code:    40396                         140912
+               Stack:     4484                           4492
+            Graphics:        0                              0
+       Private Other:    32908
+              System:    15518
+             Unknown:                                   31228
+ 
+           TOTAL PSS:   224130            TOTAL RSS:   332624       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      906         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       17        Proxy Binders:       38
+       Parcel memory:        8         Parcel count:       31
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1092456 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 1435163383  986681    0    0    0     0          0         0 16220467  172611    0    0    0     0       0          0
+
+######## 130 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 874742 Realtime: 874742
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    98530    98476       28       47    99716   117740    95067    18485
+  Dalvik Heap    21699    16960     4688       47    22612    22505    11253    11252
+ Dalvik Other     2872     1232       40       10     4724                           
+        Stack     4488     4488        0        0     4496                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5616      300      852       22    38616                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      967        0      104        0    14796                           
+    .art mmap     5467     2864     1696      182    22836                           
+   Other mmap     1071        8      920        0     2584                           
+      Unknown    25966    25960        0        0    26308                           
+        TOTAL   213363   151316    46444      308   321936   140245   106320    29737
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    21520                          45448
+         Native Heap:    98476                          99716
+                Code:    40384                         141052
+               Stack:     4488                           4496
+            Graphics:        0                              0
+       Private Other:    32892
+              System:    15603
+             Unknown:                                   31224
+ 
+           TOTAL PSS:   213363            TOTAL RSS:   321936       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      853         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       17        Proxy Binders:       38
+       Parcel memory:        8         Parcel count:       31
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1103260 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 1491167529 1024680    0    0    0     0          0         0 16731328  177630    0    0    0     0       0          0
+
+######## 140 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 884760 Realtime: 884760
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   110206   110152       28       47   111392   132832   115060    13516
+  Dalvik Heap    19827    15088     4688       47    20740    22367    11184    11183
+ Dalvik Other     3120     1404       40       10     5048                           
+        Stack     4408     4408        0        0     4416                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5616      300      852       22    38616                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      967        0      104        0    14796                           
+    .art mmap     5470     2868     1696      182    22836                           
+   Other mmap     1073        8      932        0     2584                           
+      Unknown    25966    25960        0        0    26308                           
+        TOTAL   223340   161216    46456      308   331984   155199   126244    24699
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    19652                          43576
+         Native Heap:   110152                         111392
+                Code:    40404                         141224
+               Stack:     4408                           4416
+            Graphics:        0                              0
+       Private Other:    33056
+              System:    15668
+             Unknown:                                   31376
+ 
+           TOTAL PSS:   223340            TOTAL RSS:   331984       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      909         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       17        Proxy Binders:       38
+       Parcel memory:        8         Parcel count:       31
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1101828 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 1561176157 1072777    0    0    0     0          0         0 17475440  185447    0    0    0     0       0          0
+
+######## 150 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 894780 Realtime: 894780
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   106070   106016       28       47   107256   134092   121260     8728
+  Dalvik Heap    23295    18556     4688       47    24208    20810    10453    10357
+ Dalvik Other     2992     1276       40       10     4920                           
+        Stack     4424     4424        0        0     4432                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5616      300      852       22    38616                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      967        0      104        0    14796                           
+    .art mmap     5470     2868     1696      182    22836                           
+   Other mmap     1065        8      920        0     2584                           
+      Unknown    25966    25960        0        0    26308                           
+        TOTAL   222552   160436    46444      308   331204   154902   131713    19085
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    23120                          47044
+         Native Heap:   106016                         107256
+                Code:    40404                         141224
+               Stack:     4424                           4432
+            Graphics:        0                              0
+       Private Other:    32916
+              System:    15672
+             Unknown:                                   31248
+ 
+           TOTAL PSS:   222552            TOTAL RSS:   331204       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      919         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       17        Proxy Binders:       38
+       Parcel memory:        9         Parcel count:       33
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1100272 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 1619969597 1112777    0    0    0     0          0         0 18038806  191110    0    0    0     0       0          0
+
+######## 160 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 904761 Realtime: 904761
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   122050   121996       28       47   123236   148088   125888    18235
+  Dalvik Heap    14887    10148     4688       47    15800    19245     9623     9622
+ Dalvik Other     2992     1276       40       10     4920                           
+        Stack     4428     4428        0        0     4436                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5616      300      852       22    38616                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      967        0      104        0    14796                           
+    .art mmap     5470     2868     1696      182    22836                           
+   Other mmap     1070        8      924        0     2584                           
+      Unknown    25966    25960        0        0    26308                           
+        TOTAL   230133   168012    46448      308   338780   167333   135511    27857
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    14712                          38636
+         Native Heap:   121996                         123236
+                Code:    40404                         141224
+               Stack:     4428                           4436
+            Graphics:        0                              0
+       Private Other:    32920
+              System:    15673
+             Unknown:                                   31248
+ 
+           TOTAL PSS:   230133            TOTAL RSS:   338780       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      853         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       17        Proxy Binders:       38
+       Parcel memory:        9         Parcel count:       33
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1081044 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 1690206724 1160794    0    0    0     0          0         0 18683392  197124    0    0    0     0       0          0
+
+######## 170 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 914768 Realtime: 914768
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   108674   108620       28       47   109860   126968   107641    15386
+  Dalvik Heap    17515    12776     4688       47    18428    19914     9957     9957
+ Dalvik Other     3148     1428       40       10     5080                           
+        Stack     4432     4432        0        0     4440                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5616      300      852       22    38616                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      967        0      104        0    14796                           
+    .art mmap     5470     2868     1696      182    22836                           
+   Other mmap     1065        8      916        0     2584                           
+      Unknown    25966    25960        0        0    26308                           
+        TOTAL   219540   157420    46440      308   328196   146882   117598    25343
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    17340                          41264
+         Native Heap:   108620                         109860
+                Code:    40404                         141232
+               Stack:     4432                           4440
+            Graphics:        0                              0
+       Private Other:    33064
+              System:    15680
+             Unknown:                                   31400
+ 
+           TOTAL PSS:   219540            TOTAL RSS:   328196       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      853         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        9         Parcel count:       33
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1088960 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 1746887206 1199194    0    0    0     0          0         0 19205004  202605    0    0    0     0       0          0
+
+######## 180 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 924771 Realtime: 924771
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   105222   105168       28       47   106408   126348   110744    11512
+  Dalvik Heap    21607    16868     4688       47    22520    20258    10161    10097
+ Dalvik Other     3016     1276       40       10     4968                           
+        Stack     4672     4672        0        0     4680                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5616      300      852       22    38616                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      964        0      104        0    14796                           
+    .art mmap     5474     2872     1696      182    22836                           
+   Other mmap     1077        8      932        0     2584                           
+      Unknown    25974    25968        0        0    26316                           
+        TOTAL   220309   158160    46456      308   328972   146606   120905    21609
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    21436                          45356
+         Native Heap:   105168                         106408
+                Code:    40404                         141272
+               Stack:     4672                           4680
+            Graphics:        0                              0
+       Private Other:    32936
+              System:    15693
+             Unknown:                                   31256
+ 
+           TOTAL PSS:   220309            TOTAL RSS:   328972       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      908         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        9         Parcel count:       33
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1088776 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 1806841821 1239913    0    0    0     0          0         0 19782117  208050    0    0    0     0       0          0
+
+######## 190 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 934757 Realtime: 934757
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   113554   113500       28       47   114740   137452   120428    13093
+  Dalvik Heap    16523    11784     4688       47    17436    19120     9560     9560
+ Dalvik Other     3024     1268       40       10     4992                           
+        Stack     4684     4684        0        0     4692                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5872      300     1108       22    38872                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      964        0      104        0    14796                           
+    .art mmap     5474     2872     1696      182    22836                           
+   Other mmap     1074        8      932        0     2584                           
+      Unknown    25978    25972        0        0    26320                           
+        TOTAL   223834   161416    46712      308   332516   156572   129988    22653
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    16352                          40272
+         Native Heap:   113500                         114740
+                Code:    40656                         141556
+               Stack:     4684                           4692
+            Graphics:        0                              0
+       Private Other:    32936
+              System:    15706
+             Unknown:                                   31256
+ 
+           TOTAL PSS:   223834            TOTAL RSS:   332516       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      841         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        9         Parcel count:       33
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1064664 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 1862638775 1278298    0    0    0     0          0         0 20381126  213475    0    0    0     0       0          0
+
+######## 200 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 944791 Realtime: 944791
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   108602   108548       28       47   109788   132376   116153    12330
+  Dalvik Heap    20007    15268     4688       47    20920    17819     8910     8909
+ Dalvik Other     3128     1344       40       10     5124                           
+        Stack     4352     4352        0        0     4360                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5872      300     1108       22    38872                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37241     1016    31736        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      964        0      104        0    14796                           
+    .art mmap     5478     2876     1696      182    22836                           
+   Other mmap     1073        8      928        0     2584                           
+      Unknown    25978    25972        0        0    26320                           
+        TOTAL   222141   159696    46708      308   330848   150195   125063    21239
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    19840                          43756
+         Native Heap:   108548                         109788
+                Code:    40660                         141616
+               Stack:     4352                           4360
+            Graphics:        0                              0
+       Private Other:    33004
+              System:    15737
+             Unknown:                                   31328
+ 
+           TOTAL PSS:   222141            TOTAL RSS:   330848       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      853         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        9         Parcel count:       33
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1056672 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 1931813783 1325406    0    0    0     0          0         0 20999064  219402    0    0    0     0       0          0
+
+######## 210 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 954753 Realtime: 954753
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   113866   113812       28       47   115052   141316   125393    11962
+  Dalvik Heap    17543    12804     4688       47    18456    24066    12033    12033
+ Dalvik Other     3212     1412       40       10     5224                           
+        Stack     4452     4452        0        0     4460                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5872      300     1108       22    38872                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37433     1016    31844        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      964        0      104        0    14796                           
+    .art mmap     5478     2876     1696      182    22836                           
+   Other mmap     1064        8      916        0     2584                           
+      Unknown    25978    25972        0        0    26320                           
+        TOTAL   225308   162664    46804      308   333848   165382   137426    23995
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    17376                          41292
+         Native Heap:   113812                         115052
+                Code:    40768                         141648
+               Stack:     4452                           4460
+            Graphics:        0                              0
+       Private Other:    33060
+              System:    15840
+             Unknown:                                   31396
+ 
+           TOTAL PSS:   225308            TOTAL RSS:   333848       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      889         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        9         Parcel count:       33
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1061196 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 1978588618 1357890    0    0    0     0          0         0 21658350  225931    0    0    0     0       0          0
+
+######## 220 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 964712 Realtime: 964712
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   112126   112072       28       47   113312   126512   113681     9030
+  Dalvik Heap    17159    12420     4688       47    18072    19522     9761     9761
+ Dalvik Other     3248     1436       40       10     5272                           
+        Stack     4600     4600        0        0     4608                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5872      300     1108       22    38872                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37433     1016    31844        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      964        0      104        0    14796                           
+    .art mmap     5478     2876     1696      182    22836                           
+   Other mmap     1068        8      920        0     2584                           
+      Unknown    25978    25972        0        0    26320                           
+        TOTAL   223372   160712    46808      308   331920   146034   123442    18791
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    16992                          40908
+         Native Heap:   112072                         113312
+                Code:    40772                         141676
+               Stack:     4600                           4608
+            Graphics:        0                              0
+       Private Other:    33084
+              System:    15852
+             Unknown:                                   31416
+ 
+           TOTAL PSS:   223372            TOTAL RSS:   331920       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      906         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        9         Parcel count:       35
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1055348 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 2031017900 1393868    0    0    0     0          0         0 22233066  231429    0    0    0     0       0          0
+
+######## 230 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 974738 Realtime: 974738
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   109594   109540       28       47   110780   129592   113273    12511
+  Dalvik Heap    23271    18532     4688       47    24184    26353    13177    13176
+ Dalvik Other     3864     2012       40       10     5928                           
+        Stack     4604     4604        0        0     4612                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5872      300     1108       22    38872                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37433     1016    31844        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      964        0      104        0    14796                           
+    .art mmap     5478     2876     1696      182    22836                           
+   Other mmap     1078        8      932        0     2584                           
+      Unknown    25978    25972        0        0    26320                           
+        TOTAL   227582   164872    46820      308   336160   155945   126450    25687
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    23104                          47020
+         Native Heap:   109540                         110780
+                Code:    40772                         141756
+               Stack:     4604                           4612
+            Graphics:        0                              0
+       Private Other:    33672
+              System:    15890
+             Unknown:                                   31992
+ 
+           TOTAL PSS:   227582            TOTAL RSS:   336160       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      871         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        9         Parcel count:       35
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1069084 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 2079918688 1427464    0    0    0     0          0         0 22747382  236473    0    0    0     0       0          0
+
+######## 240 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 984750 Realtime: 984750
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   112846   112792       28       47   114032   140600   121448    15223
+  Dalvik Heap    18383    13644     4688       47    19296    20738    10369    10369
+ Dalvik Other     3308     1436       40       10     5392                           
+        Stack     4532     4532        0        0     4540                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5873      300     1108       22    38872                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37433     1016    31844        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      964        0      104        0    14796                           
+    .art mmap     5478     2876     1696      182    22836                           
+   Other mmap     1079        8      932        0     2584                           
+      Unknown    25978    25972        0        0    26320                           
+        TOTAL   225320   162588    46820      308   333916   161338   131817    25592
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    18216                          42132
+         Native Heap:   112792                         114032
+                Code:    40772                         141796
+               Stack:     4532                           4540
+            Graphics:        0                              0
+       Private Other:    33096
+              System:    15912
+             Unknown:                                   31416
+ 
+           TOTAL PSS:   225320            TOTAL RSS:   333916       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      853         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        9         Parcel count:       35
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1084976 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 2125960996 1458968    0    0    0     0          0         0 23302830  242273    0    0    0     0       0          0
+
+######## 250 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 994749 Realtime: 994749
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   106966   106912       28       47   108152   129580   111143    14556
+  Dalvik Heap    22899    18160     4688       47    23812    20572    10286    10286
+ Dalvik Other     3172     1288       40       10     5268                           
+        Stack     4616     4616        0        0     4624                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5872      300     1108       22    38872                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37433     1016    31844        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      964        0      104        0    14796                           
+    .art mmap     5478     2876     1696      182    22836                           
+   Other mmap     1081        8      940        0     2584                           
+      Unknown    25978    25972        0        0    26320                           
+        TOTAL   223905   161160    46828      308   332512   150152   121429    24842
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    22732                          46648
+         Native Heap:   106912                         108152
+                Code:    40784                         141832
+               Stack:     4616                           4624
+            Graphics:        0                              0
+       Private Other:    32944
+              System:    15917
+             Unknown:                                   31256
+ 
+           TOTAL PSS:   223905            TOTAL RSS:   332512       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      918         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        9         Parcel count:       35
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1087532 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 2193106433 1504854    0    0    0     0          0         0 23986208  249207    0    0    0     0       0          0
+
+######## 260 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 1004753 Realtime: 1004753
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   110690   110636       28       47   111876   131176   116322    11000
+  Dalvik Heap    21151    16412     4688       47    22064    31006    15503    15503
+ Dalvik Other     3560     1592       40       10     5740                           
+        Stack     4620     4620        0        0     4628                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5872      300     1108       22    38872                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37433     1016    31844        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      964        0      104        0    14796                           
+    .art mmap     5476     2876     1692      182    22836                           
+   Other mmap     1064        8      920        0     2584                           
+      Unknown    25978    25972        0        0    26320                           
+        TOTAL   226254   163444    46804      308   334964   162182   131825    26503
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    20980                          44900
+         Native Heap:   110636                         111876
+                Code:    40756                         141972
+               Stack:     4620                           4628
+            Graphics:        0                              0
+       Private Other:    33256
+              System:    16006
+             Unknown:                                   31588
+ 
+           TOTAL PSS:   226254            TOTAL RSS:   334964       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:     1074         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        9         Parcel count:       35
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1080832 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 2244666943 1540552    0    0    0     0          0         0 24535991  254606    0    0    0     0       0          0
+
+######## 270 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 1014771 Realtime: 1014771
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   108578   108524       28       47   109764   125716   106520    14830
+  Dalvik Heap    18379    13640     4688       47    19292    19745     9873     9872
+ Dalvik Other     3436     1436       40       10     5648                           
+        Stack     4544     4544        0        0     4552                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5872      300     1108       22    38872                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37433     1016    31844        0    43540                           
+    .ttf mmap      264        0        4        0     1096                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      964        0      104        0    14796                           
+    .art mmap     5476     2876     1692      182    22836                           
+   Other mmap     1063        8      916        0     2584                           
+      Unknown    25978    25972        0        0    26320                           
+        TOTAL   221169   158328    46800      308   329912   145461   116393    24702
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    18208                          42128
+         Native Heap:   108524                         109764
+                Code:    40752                         142032
+               Stack:     4544                           4552
+            Graphics:        0                              0
+       Private Other:    33100
+              System:    16041
+             Unknown:                                   31436
+ 
+           TOTAL PSS:   221169            TOTAL RSS:   329912       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      841         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        9         Parcel count:       35
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1101460 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 2303212869 1580630    0    0    0     0          0         0 25227760  261558    0    0    0     0       0          0
+
+######## 280 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 1024720 Realtime: 1024720
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   105874   105820       28       47   107060   125656   108110    13179
+  Dalvik Heap    23503    18764     4688       47    24416    19422     9711     9711
+ Dalvik Other     3404     1388       40       10     5632                           
+        Stack     4544     4544        0        0     4552                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5872      300     1108       22    38872                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37433     1016    31844        0    43540                           
+    .ttf mmap      388        0      128        0     1220                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      964        0      104        0    14796                           
+    .art mmap     5476     2876     1692      182    22836                           
+   Other mmap     1086        8      948        0     2584                           
+      Unknown    25978    25972        0        0    26320                           
+        TOTAL   223704   160700    46956      308   332440   145078   117821    22890
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    23332                          47252
+         Native Heap:   105820                         107060
+                Code:    40876                         142188
+               Stack:     4544                           4552
+            Graphics:        0                              0
+       Private Other:    33084
+              System:    16048
+             Unknown:                                   31388
+ 
+           TOTAL PSS:   223704            TOTAL RSS:   332440       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      908         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        9         Parcel count:       35
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1103056 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 2350722562 1613142    0    0    0     0          0         0 25684641  266172    0    0    0     0       0          0
+
+######## 290 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 1034748 Realtime: 1034748
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   110698   110644       28       47   111884   132496   112816    15304
+  Dalvik Heap    15159    10420     4688       47    16072    18851     9426     9425
+ Dalvik Other     3304     1252       40       10     5568                           
+        Stack     4544     4544        0        0     4552                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5872      300     1108       22    38872                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37433     1016    31844        0    43540                           
+    .ttf mmap      388        0      128        0     1220                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      964        0      104        0    14796                           
+    .art mmap     5476     2876     1692      182    22836                           
+   Other mmap     1077        8      932        0     2584                           
+      Unknown    25978    25972        0        0    26320                           
+        TOTAL   220075   157044    46940      308   328856   151347   122242    24729
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    14988                          38908
+         Native Heap:   110644                         111884
+                Code:    40876                         142260
+               Stack:     4544                           4552
+            Graphics:        0                              0
+       Private Other:    32932
+              System:    16091
+             Unknown:                                   31252
+ 
+           TOTAL PSS:   220075            TOTAL RSS:   328856       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      853         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        9         Parcel count:       35
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1095560 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 2398582127 1646174    0    0    0     0          0         0 26306432  272193    0    0    0     0       0          0
+
+######## 300 s, loop
+Applications Memory Usage (in Kilobytes):
+Uptime: 1044724 Realtime: 1044724
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   104838   104784       28       47   106024   123888   105979    13533
+  Dalvik Heap    17927    13188     4688       47    18840    20185    10093    10092
+ Dalvik Other     3472     1400       40       10     5756                           
+        Stack     4544     4544        0        0     4552                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5872      300     1108       22    38872                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37433     1016    31844        0    43540                           
+    .ttf mmap      388        0      128        0     1220                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      964        0      104        0    14796                           
+    .art mmap     5476     2876     1692      182    22836                           
+   Other mmap     1061        8      916        0     2584                           
+      Unknown    25978    25972        0        0    26320                           
+        TOTAL   217135   154100    46924      308   325952   144073   116072    23625
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    17756                          41676
+         Native Heap:   104784                         106024
+                Code:    40880                         142304
+               Stack:     4544                           4552
+            Graphics:        0                              0
+       Private Other:    33060
+              System:    16111
+             Unknown:                                   31396
+ 
+           TOTAL PSS:   217135            TOTAL RSS:   325952       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      918         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        9         Parcel count:       35
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1095052 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 2455372439 1684625    0    0    0     0          0         0 26759737  276181    0    0    0     0       0          0
+
+######## 310 s, end
+Applications Memory Usage (in Kilobytes):
+Uptime: 1054716 Realtime: 1054716
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   109678   109624       28       47   110864   125720   105855    15521
+  Dalvik Heap    14087     9348     4688       47    15000    17611     8806     8805
+ Dalvik Other     3448     1372       40       10     5736                           
+        Stack     4532     4532        0        0     4540                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5874      300     1108       22    38872                           
+    .jar mmap     3080        0      728        0    33180                           
+    .apk mmap    37433     1016    31844        0    43540                           
+    .ttf mmap      388        0      128        0     1220                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      964        0      104        0    14796                           
+    .art mmap     5476     2876     1692      182    22836                           
+   Other mmap     1073        8      928        0     2584                           
+      Unknown    25978    25972        0        0    26320                           
+        TOTAL   218113   155060    46936      308   326920   143331   114661    24326
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    13916                          37836
+         Native Heap:   109624                         110864
+                Code:    40876                         142308
+               Stack:     4532                           4540
+            Graphics:        0                              0
+       Private Other:    33048
+              System:    16117
+             Unknown:                                   31372
+ 
+           TOTAL PSS:   218113            TOTAL RSS:   326920       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      853         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       38
+       Parcel memory:        9         Parcel count:       35
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1095004 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    6966      25    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 2471589091 1695578    0    0    0     0          0         0 26940380  278621    0    0    0     0       0          0
+
+######## 325.2 s, home
+Applications Memory Usage (in Kilobytes):
+Uptime: 1069877 Realtime: 1069877
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   109714   109660       28       45   110900   125720   104541    16835
+  Dalvik Heap    12078     7340     4688       44    12992    17204     8602     8602
+ Dalvik Other     3308     1232       40       10     5596                           
+        Stack     4296     4296        0        0     4304                           
+       Ashmem       17        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5772      300     1096       16    38876                           
+    .jar mmap     3039        0      724        0    33244                           
+    .apk mmap    37217     1016    31716        0    43540                           
+    .ttf mmap      388        0      128        0     1220                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      967        0      104        0    14860                           
+    .art mmap     5482     2892     1684      176    22860                           
+   Other mmap     1072        8      924        0     2584                           
+      Unknown    25977    25972        0        0    26320                           
+        TOTAL   215394   152728    46780      291   324728   142924   113143    25437
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    11916                          35852
+         Native Heap:   109660                         110900
+                Code:    40732                         142440
+               Stack:     4296                           4304
+            Graphics:        0                              0
+       Private Other:    32904
+              System:    15886
+             Unknown:                                   31232
+ 
+           TOTAL PSS:   215394            TOTAL RSS:   324728       TOTAL SWAP PSS:      291
+ 
+ Objects
+               Views:      853         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       17        Proxy Binders:       37
+       Parcel memory:       10         Parcel count:       37
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1098188 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    7100      26    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 2471598045 1695622    0    0    0     0          0         0 26947336  278667    0    0    0     0       0          0
+
+######## am send-trim-memory: exit 0  
+######## 340.3 s, settled
+Applications Memory Usage (in Kilobytes):
+Uptime: 1085024 Realtime: 1085024
+
+** MEMINFO in pid 12412 [test.pullday.starter] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   109570   109516       28       47   110756   125720    97901    23530
+  Dalvik Heap    11955     7220     4684       47    12864    17155     8578     8577
+ Dalvik Other     3308     1232       40       10     5596                           
+        Stack     3900     3900        0        0     3908                           
+       Ashmem       18        0        0        0      548                           
+    Other dev       25        4       16        0      264                           
+     .so mmap     5784      300     1096       22    38876                           
+    .jar mmap     3060        0      724        0    33308                           
+    .apk mmap    37217     1016    31716        0    43540                           
+    .ttf mmap      388        0      128        0     1220                           
+    .dex mmap     5751        8     5632        0     6620                           
+    .oat mmap      978        0      104        0    14860                           
+    .art mmap     5495     2892     1684      182    22860                           
+   Other mmap     1077        8      932        0     2584                           
+      Unknown    21881    21876        0        0    22224                           
+        TOTAL   210715   147972    46784      308   320028   142875   106479    32107
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    11796                          35724
+         Native Heap:   109516                         110756
+                Code:    40736                         142508
+               Stack:     3900                           3908
+            Graphics:        0                              0
+       Private Other:    28808
+              System:    15959
+             Unknown:                                   27132
+ 
+           TOTAL PSS:   210715            TOTAL RSS:   320028       TOTAL SWAP PSS:      308
+ 
+ Objects
+               Views:      853         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       17        Proxy Binders:       37
+       Parcel memory:       10         Parcel count:       37
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+MemAvailable:    1104248 kB
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    3805      40    0    0    0     0          0         0     3805      40    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    12357      61    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    7100      26    0    0    0     0          0         0    23809      99    0    0    0     0       0          0
+ wlan0: 2471598045 1695622    0    0    0     0          0         0 26947336  278667    0    0    0     0       0          0

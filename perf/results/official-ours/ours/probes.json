@@ -1,0 +1,22 @@
+{
+  "doubleSwipe": {
+    "gradedPerTry": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "shortFlick": {
+    "gradedPerTry": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "normalSwipe": {
+    "swipes": 8,
+    "counted": 8
+  }
+}

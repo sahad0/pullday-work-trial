@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" role="img" aria-label="Frame time, all measured runs together" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<rect width="760" height="380" fill="#ffffff"/>
+<text x="24.0" y="28.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Frame time, all measured runs together</text>
+<text x="24.0" y="47.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Milliseconds, lower is better. p90: 90% of the frames took this long or less</text>
+<rect x="24" y="63" width="10" height="10" rx="2" fill="#f47230"/><text x="40.0" y="72.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">Starter</text>
+<rect x="114" y="63" width="10" height="10" rx="2" fill="#257de0"/><text x="130.0" y="72.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">Ours</text>
+<text x="56.0" y="102.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Collection</text>
+<text x="48.0" y="102.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">ms</text>
+<line x1="56" x2="372" y1="340" y2="340" stroke="#e6e6e6"/>
+<text x="48.0" y="344.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">0</text>
+<line x1="56" x2="372" y1="266" y2="266" stroke="#e6e6e6"/>
+<text x="48.0" y="270.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">50</text>
+<line x1="56" x2="372" y1="192" y2="192" stroke="#e6e6e6"/>
+<text x="48.0" y="196.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">100</text>
+<line x1="56" x2="372" y1="118" y2="118" stroke="#e6e6e6"/>
+<text x="48.0" y="122.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">150</text>
+<path d="M83.66666666666666,340 v-27.079999999999984 q0,-4 4,-4 h16 q4,0 4,4 v27.079999999999984 z" fill="#f47230"><title>Collection, Starter, p50: 21 ms</title></path>
+<text x="95.7" y="303.9" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">21</text>
+<path d="M109.66666666666666,340 v-28.560000000000002 q0,-4 4,-4 h16 q4,0 4,4 v28.560000000000002 z" fill="#257de0"><title>Collection, Ours, p50: 22 ms</title></path>
+<text x="121.7" y="302.4" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">22</text>
+<text x="108.7" y="358.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">p50</text>
+<path d="M189,340 v-49.27999999999997 q0,-4 4,-4 h16 q4,0 4,4 v49.27999999999997 z" fill="#f47230"><title>Collection, Starter, p90: 36 ms</title></path>
+<text x="201.0" y="281.7" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">36</text>
+<path d="M215,340 v-35.95999999999998 q0,-4 4,-4 h16 q4,0 4,4 v35.95999999999998 z" fill="#257de0"><title>Collection, Ours, p90: 27 ms</title></path>
+<text x="227.0" y="295.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">27</text>
+<text x="214.0" y="358.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">p90</text>
+<path d="M294.3333333333333,340 v-151.39999999999998 q0,-4 4,-4 h16 q4,0 4,4 v151.39999999999998 z" fill="#f47230"><title>Collection, Starter, p99: 105 ms</title></path>
+<text x="306.3" y="179.6" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">105</text>
+<path d="M320.3333333333333,340 v-43.360000000000014 q0,-4 4,-4 h16 q4,0 4,4 v43.360000000000014 z" fill="#257de0"><title>Collection, Ours, p99: 32 ms</title></path>
+<text x="332.3" y="287.6" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">32</text>
+<text x="319.3" y="358.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">p99</text>
+<text x="420.0" y="102.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Challenge</text>
+<line x1="420" x2="736" y1="340" y2="340" stroke="#e6e6e6"/>
+<line x1="420" x2="736" y1="266" y2="266" stroke="#e6e6e6"/>
+<line x1="420" x2="736" y1="192" y2="192" stroke="#e6e6e6"/>
+<line x1="420" x2="736" y1="118" y2="118" stroke="#e6e6e6"/>
+<path d="M447.6666666666667,340 v-9.319999999999993 q0,-4 4,-4 h16 q4,0 4,4 v9.319999999999993 z" fill="#f47230"><title>Challenge, Starter, p50: 9 ms</title></path>
+<text x="459.7" y="321.7" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">9</text>
+<path d="M473.6666666666667,340 v-12.279999999999973 q0,-4 4,-4 h16 q4,0 4,4 v12.279999999999973 z" fill="#257de0"><title>Challenge, Ours, p50: 11 ms</title></path>
+<text x="485.7" y="318.7" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">11</text>
+<text x="472.7" y="358.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">p50</text>
+<path d="M553,340 v-21.160000000000025 q0,-4 4,-4 h16 q4,0 4,4 v21.160000000000025 z" fill="#f47230"><title>Challenge, Starter, p90: 17 ms</title></path>
+<text x="565.0" y="309.8" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">17</text>
+<path d="M579,340 v-27.079999999999984 q0,-4 4,-4 h16 q4,0 4,4 v27.079999999999984 z" fill="#257de0"><title>Challenge, Ours, p90: 21 ms</title></path>
+<text x="591.0" y="303.9" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">21</text>
+<text x="578.0" y="358.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">p90</text>
+<path d="M658.3333333333333,340 v-25.600000000000023 q0,-4 4,-4 h16 q4,0 4,4 v25.600000000000023 z" fill="#f47230"><title>Challenge, Starter, p99: 20 ms</title></path>
+<text x="670.3" y="305.4" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">20</text>
+<path d="M684.3333333333333,340 v-41.879999999999995 q0,-4 4,-4 h16 q4,0 4,4 v41.879999999999995 z" fill="#257de0"><title>Challenge, Ours, p99: 31 ms</title></path>
+<text x="696.3" y="289.1" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">31</text>
+<text x="683.3" y="358.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">p99</text>
+</svg>

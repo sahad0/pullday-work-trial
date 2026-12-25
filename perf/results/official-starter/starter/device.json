@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-25T02:19:12.079Z",
+  "serial": "emulator-5556",
+  "model": "sdk_gphone64_x86_64",
+  "sdk": 34,
+  "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys",
+  "screen": {
+    "width": 1080,
+    "height": 2400,
+    "density": 420
+  },
+  "refreshRate": 60.000004,
+  "cores": 2,
+  "memTotalKb": 2534552,
+  "renderer": "Google (NVIDIA Corporation), Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 5060/PCIe/SSE2), OpenGL ES 3.1 (4.5.0 NVIDIA 621.24)",
+  "glesDriver": "emulation",
+  "emulator": true,
+  "emulatorVersion": "37.3.10.0",
+  "animationScale": "not set (1)",
+  "compileMode": "verify",
+  "compileResult": "Success",
+  "compileState": "[status=verify] [reason=cmdline]",
+  "versionName": "1.0.0",
+  "apk": {
+    "file": "pullday-starter-release.apk",
+    "bytes": 53831901,
+    "sha256": "34a936548de245e44843428829a6eed241eba7dba7b6fd3d7a44d2e7cd518189"
+  },
+  "trial": null,
+  "computer": "win32 x64, node v26.13.1",
+  "constants": {
+    "ACTIVITY": "test.pullday.starter/.MainActivity",
+    "AFTER_HOME": 15000,
+    "AFTER_SCREEN": 3000,
+    "AFTER_START": 5000,
+    "BETWEEN_STARTS": 2000,
+    "COLD_STARTS": 11,
+    "COMPILE_MODE": "verify",
+    "CONTROL": {
+      "package": "com.android.settings",
+      "slower": 1.5,
+      "freshMinutes": 15
+    },
+    "DOUBLE": {
+      "dp": 150,
+      "ms": 80,
+      "gap": 100,
+      "pause": 50
+    },
+    "FLICK": {
+      "dp": 60,
+      "ms": 50
+    },
+    "FLING": {
+      "part": 0.6,
+      "ms": 100,
+      "pause": 350,
+      "stopAfter": 300,
+      "hold": 50,
+      "rest": 1000
+    },
+    "MEMORY_EVERY": 10000,
+    "NORMAL": {
+      "dp": 150,
+      "ms": 250,
+      "pause": 1200
+    },
+    "ON_DEVICE": "/data/local/tmp/pullday-perf",
+    "PACKAGE": "test.pullday.starter",
+    "PROBE_TRIES": 4,
+    "QUIET": {
+      "busyPercent": 30,
+      "times": 2,
+      "timeout": 40000
+    },
+    "REPEATS": 5,
+    "REVEAL": {
+      "arrive": 2000,
+      "streak": 5000,
+      "turn": 3000,
+      "leave": 1000
+    },
+    "REVEAL_REPEATS": 3,
+    "SUSTAINED_MINUTES": 5,
+    "SWIPE": {
+      "dp": 190,
+      "ms": 250,
+      "pause": 700,
+      "rest": 300
+    },
+    "SWIPE_ORDER": [
+      "left",
+      "right",
+      "up",
+      "left",
+      "right",
+      "up",
+      "left",
+      "right"
+    ],
+    "TEST_ACCOUNT": "collector@pullday.test",
+    "TODAY_BUTTON_ABOVE_TABS": 43,
+    "VISIBLE_STARTS": 6,
+    "WARM_UPS": 1
+  }
+}
