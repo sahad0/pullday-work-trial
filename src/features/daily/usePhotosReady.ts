@@ -7,10 +7,12 @@ import { useToday } from '@/utils/today';
 
 import { dailyQuery } from './useDaily';
 
-const photosOf = ({ cards }: ServerDaily) => cards.flatMap(({ largeUrl }) => largeUrl ?? []);
+// A finished day needs none: loading them again at every start would hold up the photo of the won card.
+const photosOf = ({ cards, completed }: ServerDaily) =>
+  completed ? [] : cards.flatMap(({ largeUrl }) => largeUrl ?? []);
 
 // Downloads the photos of today as soon as the cards are known, so the challenge can be done
-// offline. `select` gives the same list until the cards change, so this runs once for each day.
+// offline. `select` gives the same list, so this runs again only when the cards change or the day is finished.
 export function usePhotosReady() {
   const { data: photos } = useQuery({ ...dailyQuery(useToday()), select: photosOf });
 
