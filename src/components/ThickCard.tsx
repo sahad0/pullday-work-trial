@@ -7,7 +7,17 @@ import { backEdge, CardBack, CORNER, type CardBackVariant } from './CardBack';
 
 export const EDGE = 0.045; // how thick a card is, as a part of its width
 
-export const cardShadow = (width: number, color: string) => `0px ${width * 0.07}px ${width * 0.15}px ${color}`;
+// The shadow below a card, as parts of its width.
+const SHADOW = { down: 0.07, blur: 0.15 };
+export const cardShadow = (width: number, color: string) => `0px ${width * SHADOW.down}px ${width * SHADOW.blur}px ${color}`;
+
+// A moving card is kept as one picture (renderToHardwareTextureAndroid), and that is cut off at the edges of
+// its view. So the view gets room for the dark edge and the shadow. A blur ends at three times its sigma, and
+// sigma is half the blur. The same on all sides, so the card stays in place and turns around its middle.
+export function shadowRoom(width: number) {
+  const room = width * (EDGE + SHADOW.down + (3 * SHADOW.blur) / 2);
+  return { margin: -room, padding: room };
+}
 
 export type CardColor = ColorName;
 // A plain card without a colour here has no dark side.

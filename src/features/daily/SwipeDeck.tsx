@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import type { ServerCard } from '@/api/types';
 import { frameSizes } from '@/components/CardFrame';
 import { HeldCard } from '@/components/HeldCard';
+import { shadowRoom } from '@/components/ThickCard';
 import { Hand } from '@/features/onboarding/Hand';
 import { usePage } from '@/features/onboarding/Page';
 import { RARITIES } from '@/theme';
@@ -32,24 +33,36 @@ export function SwipeDeck({ cards, top, swipe }: Props) {
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', width, height, ...place }}>
       {pile.map((position) => (
-        <CardPicture key={cards[position].id} card={cards[position]} position={position} width={width} swipe={swipe} />
+        <CardPicture
+          key={cards[position].id}
+          card={cards[position]}
+          position={position}
+          keepAsPicture={position <= top + 1}
+          width={width}
+          swipe={swipe}
+        />
       ))}
       <TouchLayer card={card} width={width} height={height} swipe={swipe} />
     </View>
   );
 }
 
-function CardPicture({ card, position, width, swipe }: { card: ServerCard; position: number; width: number; swipe: SwipeCardState }) {
+type PictureProps = { card: ServerCard; position: number; keepAsPicture: boolean; width: number; swipe: SwipeCardState };
+
+function CardPicture({ card, position, keepAsPicture, width, swipe }: PictureProps) {
   const style = useDeckCard(position, swipe);
 
-  // As one layer it fades as a whole, with reduced motion. Else the blank card under the photo shines through.
+  // Android draws the visible cards once and then only moves the pictures: a blurred shadow is slow to draw.
+  // needsOffscreenAlphaCompositing: with reduced motion the card fades as a whole. Else the blank card under
+  // the photo shines through.
   return (
     <Animated.View
       needsOffscreenAlphaCompositing
+      renderToHardwareTextureAndroid={keepAsPicture}
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[{ position: 'absolute' }, style]}
+      style={[{ position: 'absolute' }, shadowRoom(width), style]}
     >
       <HeldCard card={card} width={width} />
     </Animated.View>

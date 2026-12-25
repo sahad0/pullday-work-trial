@@ -6,6 +6,7 @@ import type { Rarity } from '@/api/contract';
 import type { ServerCard } from '@/api/types';
 import { frameSizes } from '@/components/CardFrame';
 import { HeldCard } from '@/components/HeldCard';
+import { shadowRoom } from '@/components/ThickCard';
 import { usePage } from '@/features/onboarding/Page';
 import { EASE_OUT } from '@/theme';
 
@@ -68,7 +69,8 @@ function ResultCard({ card, guess }: { card: ServerCard; guess?: Rarity }) {
       importantForAccessibility="no-hide-descendants"
       style={{ position: 'absolute', left: x - width / 2, top: y - height / 2 }}
     >
-      <Animated.View needsOffscreenAlphaCompositing style={style}>
+      {/* Kept as one picture while it moves, like the cards of the pile. */}
+      <Animated.View needsOffscreenAlphaCompositing renderToHardwareTextureAndroid={guess !== undefined} style={[shadowRoom(width), style]}>
         <HeldCard card={card} width={width} rarity={card.rarity} />
       </Animated.View>
     </View>
