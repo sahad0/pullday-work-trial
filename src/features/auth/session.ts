@@ -13,7 +13,6 @@ type SavedMe = { user: ServerMe; savedAt: number };
 type Arrival = 'flying' | 'landed';
 
 type SessionState =
-  | { status: 'loading' }
   | { status: 'signedOut' }
   | ({ status: 'signedIn'; token: string; arrival?: Arrival } & SavedMe);
 
@@ -21,7 +20,7 @@ const ME_KEY = 'me';
 // Saved on the phone too, so the introduction also stays away offline, before the server knows.
 const onboardedKey = (userId: string) => userKey(userId, 'onboarded');
 
-let state: SessionState = { status: 'loading' };
+let state = readSavedSession();
 const listeners = new Set<() => void>();
 
 function setState(next: SessionState) {
@@ -85,13 +84,13 @@ export function getUserSavedAt(): number | undefined {
 }
 
 // Reads the phone only, so the app also opens signed in without internet.
-export async function loadSavedSession() {
+function readSavedSession(): SessionState {
   try {
-    const token = await tokenStorage.get();
     const saved = storage.getJson<SavedMe>(ME_KEY);
-    setState(token && saved ? { status: 'signedIn', token, ...saved } : { status: 'signedOut' });
+    const token = saved && tokenStorage.get();
+    return token ? { status: 'signedIn', token, ...saved } : { status: 'signedOut' };
   } catch {
-    setState({ status: 'signedOut' });
+    return { status: 'signedOut' };
   }
 }
 

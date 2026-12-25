@@ -34,7 +34,8 @@ export const storage = {
 const TOKEN_KEY = 'token';
 
 export const tokenStorage = {
-  get: () => SecureStore.getItemAsync(TOKEN_KEY),
+  // Waits for the phone's keystore, so the first render already knows if someone is signed in.
+  get: () => SecureStore.getItem(TOKEN_KEY),
   set: (token: string) => SecureStore.setItemAsync(TOKEN_KEY, token),
   remove: () => SecureStore.deleteItemAsync(TOKEN_KEY),
 };
