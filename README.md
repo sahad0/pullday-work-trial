@@ -122,3 +122,9 @@ cd android && ./gradlew assembleRelease
 ```
 
 Or with EAS: `npx eas-cli build --profile preview --platform android`.
+
+## Performance
+
+- [perf/RESULTS.md](perf/RESULTS.md): the starter against this app, on release builds.
+- [perf/README.md](perf/README.md): how to run the test, and what each number means.
+- [perf/TESTING.md](perf/TESTING.md): what was found during release testing, and what was changed.

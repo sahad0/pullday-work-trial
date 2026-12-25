@@ -15,7 +15,7 @@ Every requirement in the brief, where it is answered, and its state. Section num
 | The reward is saved exactly once, even if the app is killed during the reveal | Section 4 | Done |
 | Reduced motion is respected | Read at app start (section 10) | Done |
 | The whole catalogue, cards not owned greyed out, search and sort, a tap opens details | Binder and Card page | Done |
-| About 2,000 cards, smooth on a cheap Android, also flung hard and stopped | Section 1 | Built; not measured yet |
+| About 2,000 cards, smooth on a cheap Android, also flung hard and stopped | Section 1; `perf/RESULTS.md`, "Collection" | Measured on the emulator: 3.2% janky frames, 14.7% in the starter. Not measured on a real phone |
 | A failed photo shows a placeholder | Section 1 | Done |
 | The day is the user's local day | Section 3 | Done |
 | Changing the phone's clock does not change the streak | Section 3 | Done online; offline gaps in section 10 |
@@ -33,7 +33,7 @@ Every requirement in the brief, where it is answered, and its state. Section num
 | Developer menu: time ±1 day, server URL, reset today, block JS 2 s | Hidden; open with `pullday-test://dev-menu` or hold the logo 2 s | Done |
 | Contract changes are listed | Section 9 | Done |
 | README: a fresh clone runs in under 10 minutes | | Not tried from a fresh clone yet |
-| Performance script; before and after numbers; 5-minute memory run; cold start | | Not done yet |
+| Performance script; before and after numbers; 5-minute memory run; cold start; raw output | `perf/run.mjs`, `perf/README.md`, `perf/RESULTS.md`, `perf/results/`; section 1 | Done on an emulator with 2 cores and 2,560 MB RAM (the emulator's minimum for API 34). Not on a real phone |
 | Release APK, and a recording on a real phone | | Not done yet |
 | One requirement change during the trial | | Not received yet |
 

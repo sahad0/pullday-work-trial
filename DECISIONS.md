@@ -1,31 +1,42 @@
 # Decisions
 
-A checklist of every requirement in the brief, with its state, is in `REQUIREMENTS.md`.
+Every requirement and its state: `REQUIREMENTS.md`.
 
 ## 1. What was fixed in the starter, and how it was found
 
-We started from the testers' complaints in `KNOWN_ISSUES.md`, read the code for each cause, and used the app on an emulator. Numbers will be added after measuring.
+Found by reading the code for each complaint in `KNOWN_ISSUES.md`, and using the app. Results: starter → ours, release builds, emulator.
 
-| Complaint | Cause in the code | Fix |
+| Complaint | Cause | Fix | Result |
+|---|---|---|---|
+| "collection screen lags" | Each tile downloaded the full photo, 1 to 4 MB. | Small photos, pages of 100, recycling list. | Janky frames 14.7% → 3.2% |
+| "swiping feels sticky" | The swipe ran on the JS thread and ignored speed. | Gesture and animation on the UI thread. | Short flicks counted: 0 → 4 of 4 |
+| "graded two cards at once" | A card could be swiped again while flying out. | A touch catches it. Graded once, after it leaves. | Double swipe: 2 grades → 1 |
+| "some cards are just blank" | A failed or slow photo left an empty tile. | A placeholder; small photos. | After a stopped fling: no photos → all |
+| "names overlap at large font" | Fixed heights around text. | Text grows, up to a limit. | – |
+| "slower the longer I use it" | Listeners were never removed. | Removed on close. | No gain shown: 219 MB in both |
+| Interruptions | Answers only in memory, no server. | Each swipe saved at once. | Section 3 |
+
+**Found in release testing** ([log](perf/TESTING.md)):
+- A swipe right after a card flew out was lost: the touch area waited for JS (`c82ce68`).
+- About 1 in 80 to 100 starts crashed inside Android's memory checker, a fault in Android and Hermes. We switched it off and lose its reports.
+- A moving card's shadow was drawn again in every frame. Now once: drawing thread 1715 → 985 ms (separate test).
+
+**Measured** ([all results](perf/RESULTS.md); bold is worse):
+
+| | Starter | Ours |
 |---|---|---|
-| "collection screen lags" | Every tile downloaded the full photo, 1 to 4 MB. All 1,993 cards sat in memory in an untuned list. Tiles drew again on every change, and each searched the list of owned cards. | A script makes two small copies of each photo once (360 px for the grid, 1080 px for one card). Pages of 100 from the server in a recycling list. Memoised tiles. |
-| "swiping feels sticky" | The swipe ran on the JS thread and ignored the speed of the finger. | Gesture and animation on the UI thread; a fast flick counts. |
-| "graded two cards at once" | A card could be swiped again while flying out. | A touch catches a flying card. It is graded once, after it leaves the screen. |
-| "some cards are just blank" | A failed photo left an empty tile. | A placeholder, with the card's name. |
-| "names overlap at large font" | Fixed heights around text that grows. | Text follows the system size with a limit per style. |
-| "slower the longer I use it" | Listeners were never removed. | Removed when the screen closes. |
-| Things go wrong when interrupted | Answers lived only in memory. The day was the UTC day of the phone's clock. There was no server. | Each swipe is saved at once. The server decides the day. |
+| Collection, slowest 1% of frames | 105 ms | 32 ms |
+| Downloaded in 5 minutes | 1,700 MB | 15 MB |
+| Cold start: first frame / first screen* | 373 / 1,247 ms | **531** / 1,118 ms |
+| Challenge: janky frames* | 3.95% | 4.19% |
+| Challenge: slowest 1% / CPU time | 20 / 1,770 ms | **31 / 2,550 ms** |
+| APK | 53.8 MB | **66.6 MB** |
+
+\* Ranges overlap. Our challenge draws more, and its animations cost more but never wait for JS.
 
 ## 2. What was built, in what order
 
-1. The backend, with tests against the hosted server.
-2. App foundation: theme, API client, sign-in.
-3. Today, Challenge, Reveal and Card screens.
-4. Binder, paged from the server.
-5. Offline sending, the reminder, the developer menu.
-6. Final looks, review fixes, and the change to one day of cards.
-
-One commit (`947e36f`) has 164 files: moving the screens to the real server touched files that do not compile without each other.
+Backend; app foundation; Today, Challenge, Reveal, Card; Binder; offline sending, reminder, developer menu; final looks; release testing. Commit `947e36f` is large: its files need each other.
 
 ## 3. The rules for day, clock and offline
 
@@ -49,20 +60,15 @@ One commit (`947e36f`) has 164 files: moving the screens to the real server touc
 
 ## 5. Platform capability: a daily reminder
 
-One local notification a day at a time the user picks, only on days not finished. The app is a daily habit, and a notification is the one thing that reaches the user while the app is closed. It is local because the phone already knows if today is done, so it works offline with no push server. Permission is asked once, after the first reveal. The next 3 days are planned, so someone who stays away is reminded and then left alone. Not chosen: a widget, which needs native code per platform.
+One local notification a day, at a time the user picks, on days not finished. It reaches the user while the app is closed, also offline, with no push server. It stops after 3 days away. Permission is asked once, after the first reveal. Not a widget: native code per platform.
 
 ## 6. What was cut
 
-- A rich card page. It shows set, grade and price.
-- More than one offline day.
-- A push server, and a limit on wrong passwords.
+A rich card page, a second offline day, a push server, a limit on wrong passwords.
 
 ## 7. Design choices
 
-- Big, bold and playful, with one thing to do per screen. Three rarity colours, each with its own reveal.
-- Colours, fonts and spacing live in one theme folder.
-- Text follows the system font size up to a limit per style. Giant words and the streak number are sized to fit the width.
-- Light and portrait only: the starter allowed dark mode and rotation, but neither was designed.
+Big, bold and playful, one thing to do per screen. Each rarity has its own colour and reveal. Text follows the system size, up to a limit. No dark mode or rotation.
 
 ## 8. Platform differences
 
@@ -91,13 +97,16 @@ The starter's `contract.ts` is unchanged; additions are typed in `src/api/types.
 - A faked time zone can bring tomorrow's card up to a day early, once.
 
 **Not done:**
-- Performance script and numbers. No release APK, real phone test or recording yet.
-- iOS and a screen reader by ear are not tested.
-- The free Supabase project pauses after 7 days without use; no daily ping is set up.
+- No real phone (arm64) test, recording or APK hand-in yet.
+- Not tested: iOS, a screen reader by ear, software rendering, the performance script outside Windows.
+- The free Supabase project pauses after 7 unused days.
 
 **Known limits:**
+- The splash came back for one frame in 4 of 30 signed-in starts. Native fix not taken.
+- 5 minutes do not rule out a slow leak. The emulator's memory total leaves out graphics memory.
+- A key and a swipe at the same instant can grade nothing, never two.
 - Clearing the app's storage loses an unsent offline day.
-- A half-done challenge cannot be continued once it is closed after midnight.
+- A half-done challenge is lost if closed after midnight.
 - Offline, the Binder has only the first page of each filter.
-- Reduced motion is read at app start; changing it needs a restart.
-- The debug routes are on in this test build and must be off for real users.
+- Changing reduced motion needs an app restart.
+- The debug routes are on in this test build.
