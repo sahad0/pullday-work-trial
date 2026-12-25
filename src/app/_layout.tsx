@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { ThemeProvider } from 'expo-router/react-navigation';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
@@ -11,6 +12,7 @@ import { hasLanded, useSessionStatus } from '@/features/auth/session';
 import { DailyReminder } from '@/features/reminder/DailyReminder';
 import { radius } from '@/theme';
 import { navigationTheme } from '@/theme/navigation';
+import { splashLeft } from '@/utils/splashLeft';
 
 // Expo Router hides the splash when the first screen is there.
 // Android 11 and older: no fade, because the logo lay over the first screen, which was already moving in.
@@ -19,6 +21,11 @@ SplashScreen.setOptions({ duration: 0 });
 
 export default function RootLayout() {
   const status = useSessionStatus();
+
+  // Starts its clock, also when the first screen has nothing that moves in.
+  useEffect(() => {
+    splashLeft();
+  }, []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

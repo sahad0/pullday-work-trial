@@ -3,6 +3,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 
+import { splashLeft } from '@/utils/splashLeft';
+
 import { useLanding } from './landing';
 
 // A soft start and stop. Never past its place, or the page would show below it.
@@ -19,7 +21,7 @@ export function SlideUp({ distance, children }: { distance: number; children: Re
   const shown = useSharedValue(reducedMotion ? 1 : 0);
 
   useEffect(() => {
-    if (isFocused) shown.value = withDelay(delay, withSpring(1, SLIDE));
+    if (isFocused) shown.value = withDelay(splashLeft() + delay, withSpring(1, SLIDE));
   }, [isFocused, delay, shown]);
 
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - shown.value) * distance }] }));

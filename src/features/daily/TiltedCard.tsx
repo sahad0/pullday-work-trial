@@ -3,6 +3,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } fro
 
 import type { CardBackVariant } from '@/components/CardBack';
 import { ThickCard } from '@/components/ThickCard';
+import { splashLeft } from '@/utils/splashLeft';
 
 type Props = { back: CardBackVariant; width: number; x: number; y: number; angle: number; delay: number; still?: boolean };
 
@@ -11,7 +12,7 @@ export function TiltedCard({ back, width, x, y, angle, delay, still = false }: P
   const shown = useSharedValue(still ? 1 : 0);
 
   useEffect(() => {
-    if (!still) shown.value = withDelay(delay, withSpring(1, { duration: 450, dampingRatio: 0.6 }));
+    if (!still) shown.value = withDelay(splashLeft() + delay, withSpring(1, { duration: 450, dampingRatio: 0.6 }));
   }, [shown, delay, still]);
 
   const animatedStyle = useAnimatedStyle(() => ({

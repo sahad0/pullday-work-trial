@@ -5,6 +5,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { useTheme } from '@/theme';
 import { scale } from '@/utils/scale';
+import { splashLeft } from '@/utils/splashLeft';
 
 // Decoration for a fresh start: the sun comes up behind the hills.
 export function Sunrise() {
@@ -13,7 +14,7 @@ export function Sunrise() {
   const risen = useSharedValue(0);
 
   useEffect(() => {
-    risen.value = withDelay(150, withSpring(1, { duration: 700, dampingRatio: 0.7 }));
+    risen.value = withDelay(splashLeft() + 150, withSpring(1, { duration: 700, dampingRatio: 0.7 }));
   }, [risen]);
 
   const sunStyle = useAnimatedStyle(() => ({
