@@ -15,6 +15,8 @@ import { fontFiles, radius } from '@/theme';
 import { navigationTheme } from '@/theme/navigation';
 
 SplashScreen.preventAutoHideAsync();
+// No fade on Android: while it faded, the logo lay over the first screen, which was already moving in.
+SplashScreen.setOptions({ duration: 0 });
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(fontFiles);
