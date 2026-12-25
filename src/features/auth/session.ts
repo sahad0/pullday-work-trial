@@ -39,6 +39,9 @@ function subscribe(listener: () => void) {
 export const isOnboarded = (user: ServerMe) =>
   user.onboarded !== false || storage.getString(onboardedKey(user.userId)) !== undefined;
 
+// The accounts of README.md. The server has no field for this.
+export const isTestAccount = (user: ServerMe) => user.email.endsWith('@pullday.test');
+
 // Finished or skipped. sendOnboarded tells the server, as soon as Today is open.
 export function completeOnboarding() {
   if (state.status !== 'signedIn') return;

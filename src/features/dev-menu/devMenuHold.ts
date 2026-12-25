@@ -1,15 +1,14 @@
-import { router } from 'expo-router';
 import { Keyboard } from 'react-native';
 
-const openDevMenu = () => {
-  Keyboard.dismiss();
-  router.navigate('/dev-menu');
-};
+import { openDevMenu } from './openDevMenu';
 
-// For a Pressable on the logo: holding it for 2 seconds opens the developer menu. It shows nothing, and a
-// screen reader does not find it. Testers with a computer use the link pullday-test://dev-menu.
+// For a Pressable on the big word "pullday" of sign-in: holding it for 2 seconds opens the developer menu, so
+// a signed-out tester can still change the server. It shows nothing, and a screen reader does not find it.
 export const devMenuHold = {
-  onLongPress: openDevMenu,
+  onLongPress: () => {
+    Keyboard.dismiss();
+    openDevMenu();
+  },
   delayLongPress: 2000,
   accessible: false,
   focusable: false,

@@ -4,7 +4,9 @@ import { AppText } from '@/components/AppText';
 import { ICON_SPACE, IconButton } from '@/components/IconButton';
 import { MenuRow } from '@/components/MenuRow';
 import { Sheet } from '@/components/Sheet';
+import { isTestAccount, useUser } from '@/features/auth/session';
 import { SignOutButton } from '@/features/auth/SignOutButton';
+import { openDevMenu } from '@/features/dev-menu/openDevMenu';
 import { formatTime } from '@/features/reminder/time';
 import { useIsAllowed, useReminder } from '@/features/reminder/useReminder';
 import { spacing } from '@/theme';
@@ -19,6 +21,12 @@ type Props = { step: SettingsStep; onStep: (step: SettingsStep) => void };
 export function SettingsSheet({ step, onStep }: Props) {
   const close = () => onStep('closed');
   const toMenu = () => onStep('menu');
+  // Closed first: the sheet is a window above every screen, so it would cover the menu.
+  const toDevMenu = () => {
+    close();
+    openDevMenu();
+  };
+  const user = useUser();
   // Asked here and not in the steps, so the answer is known before the sheet opens.
   const { on } = useReminder();
   const isAllowed = useIsAllowed(on);
@@ -34,6 +42,9 @@ export function SettingsSheet({ step, onStep }: Props) {
         <>
           <Header title="Settings" onClose={close} />
           <ReminderRow isAllowed={isAllowed} onPress={() => onStep('reminder')} />
+          {user && isTestAccount(user) ? (
+            <MenuRow testID="settings-dev-menu" label="Developer menu" onPress={toDevMenu} />
+          ) : null}
           <SignOutButton />
         </>
       )}

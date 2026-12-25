@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Logo } from '@/components/Logo';
-import { devMenuHold } from '@/features/dev-menu/devMenuHold';
 import { SettingsButton } from '@/features/settings/SettingsButton';
 import { spacing } from '@/theme';
 import { formatMonthDay } from '@/utils/day';
@@ -18,9 +17,7 @@ export function TodayHeader({ day, children }: Props) {
   return (
     <View style={{ paddingHorizontal: TEXT_MARGIN }}>
       <View style={{ height: LOGO_ROW, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Pressable {...devMenuHold}>
-          <Logo />
-        </Pressable>
+        <Logo />
         <SettingsButton />
       </View>
       {/* Wraps, so the right side moves below the title when the font is very large. */}

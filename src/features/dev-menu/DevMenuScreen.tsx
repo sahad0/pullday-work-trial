@@ -14,7 +14,8 @@ import { ServerSection } from './ServerSection';
 import { StatusSection } from './StatusSection';
 import { useDevMenu } from './useDevMenu';
 
-// Tools for testers. Opened with pullday-test://dev-menu, or by holding the logo of Today or sign-in.
+// Tools for testers. Opened from Settings with a test account, by holding the big word "pullday" of sign-in,
+// or with the link pullday-test://dev-menu.
 export default function DevMenuScreen() {
   const { user, action, server, preview, close, blockJs } = useDevMenu();
 
