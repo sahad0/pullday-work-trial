@@ -90,7 +90,7 @@ yarn install
 npx expo run:android     # builds and installs the development build, then starts Metro
 ```
 
-`yarn test` runs the app's unit tests with plain Node (22.18 or newer): the reminder, the day a finish counts for, the time until the next pull, sending a finished day again, the last 7 days of the streak, and how names, counts and prices are written.
+`yarn test` runs the app's unit tests with plain Node (22.18 or newer): the reminder, the day a finish counts for, the time until the next pull, sending a finished day again, the last 7 days of the streak, and how names, counts and prices are written. `yarn lint` checks the app's code with ESLint.
 
 After the first build, `yarn start` is enough. Build again when a native package was added, such as `expo-notifications`: an older build stops at the start.
 
