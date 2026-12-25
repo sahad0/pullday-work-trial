@@ -1,7 +1,7 @@
 import type { Query } from '@tanstack/react-query';
 
 import { api } from '@/api/client';
-import { ApiError } from '@/api/errors';
+import { ApiError, unreachable } from '@/api/errors';
 import { queryClient } from '@/api/queryClient';
 import { queryKeys } from '@/api/queryKeys';
 import type { ServerCompleteResponse, ServerDaily } from '@/api/types';
@@ -72,6 +72,8 @@ async function sendOne(userId: string, item: PendingCompletion) {
   const { deckDay, ...request } = item;
   try {
     const { data } = await api.post<ServerCompleteResponse>('/daily/complete', request);
+    // Another server can answer with other JSON. Only our own answer may remove the saved day.
+    if (typeof data.streak !== 'number') throw unreachable();
     await showFinishedDay(userId, item.day, data);
   } catch (error) {
     if (!(error instanceof ApiError && REFUSED.includes(error.code))) throw error;

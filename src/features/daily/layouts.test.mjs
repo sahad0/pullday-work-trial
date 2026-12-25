@@ -11,7 +11,12 @@ const HEIGHTS = [0, 1, 40, 71, 72, 73, 120, 200, 212, 270, 326, 386, 469, 600, 9
 const STUBS = {
   '@/components/Button': 'export const BUTTON_HEIGHT = 58',
   '@/components/BlankCard': 'export const CARD_RATIO = 0.6',
-  '@/theme': 'export const MIN_TOUCH = 48',
+  '@/components/CardFrame':
+    'export const frameSizes = (width) => ({ photoWidth: width * 0.9, margin: width * 0.05, height: width * 1.6, depth: width * 0.045 })',
+  '@/theme':
+    'export const MIN_TOUCH = 48; export const spacing = { sm: 8 }; export const typography = { large: { lineHeight: 26, maxScale: 1.4 } }',
+  './CardFacts': 'export const factsHeight = () => 70',
+  './GiantName': 'export const LINE_STEP = 0.976; export const DOT_GAP = 0.05',
 };
 const script = (code) => ({ url: `data:text/javascript,${encodeURIComponent(code)}`, shortCircuit: true });
 
@@ -35,6 +40,9 @@ for (const start of START_WIDTHS) {
   const [pull, done, big, streak, small] = await Promise.all(
     ['pullLayout', 'doneLayout', 'bigCardLayout', 'streakLayout', 'streakLineLayout'].map((file) => import(`./${file}.ts?${start}`)),
   );
+
+  const { compactSize } = await import(`../collection/compactLayout.ts?${start}`);
+  const { cardLayout } = await import(`../card/cardLayout.ts?${start}`);
 
   // Calls `sizesOf` for every window, and checks each size it gives back.
   const check = (name, sizesOf) =>
@@ -79,6 +87,17 @@ for (const start of START_WIDTHS) {
 
   // This one crashed: the number had less than no room beside the week.
   check('streak line', (width) => [0, 1, 13, 365, 12345].map((days) => small.streakLineLayout(width, days).size));
+
+  // Below about 235 there is no room left for the words beside the buttons.
+  check('small filters of the binder', (width) => [compactSize(width)]);
+
+  // In a short window the name, the facts and the words already need more than the whole height.
+  check('page of a card', (screenWidth, screenHeight) =>
+    ['Pikachu', 'Dark Magician Girl the Dragon Knight'].flatMap((name) => {
+      const layout = cardLayout(name, { screenWidth, screenHeight, insets: { top: 24, bottom: 24 }, fontScale: 1 });
+      return [layout.photo.width, layout.name.size];
+    }),
+  );
 }
 
 test('"first" stays below the tail of "your"', async () => {

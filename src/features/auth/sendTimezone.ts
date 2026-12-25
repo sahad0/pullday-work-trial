@@ -1,5 +1,5 @@
 import { api } from '@/api/client';
-import { ApiError } from '@/api/errors';
+import { isUnknownTimezone } from '@/api/errors';
 import { queryClient } from '@/api/queryClient';
 import { queryKeys } from '@/api/queryKeys';
 import type { ServerMe } from '@/api/types';
@@ -25,7 +25,7 @@ export async function sendTimezone(): Promise<boolean> {
     return data.timezone !== user.timezone;
   } catch (error) {
     // A zone the server does not know stays unknown. That must not hold back a finished day for ever.
-    if (error instanceof ApiError && error.code === 'invalid_timezone') return false;
+    if (isUnknownTimezone(error)) return false;
     throw error;
   }
 }

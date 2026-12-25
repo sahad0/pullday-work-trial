@@ -13,7 +13,7 @@ export const SORTS = [
   { key: 'rarity', label: 'Rarity', params: { sort: 'rarity', order: 'desc' } },
 ] as const;
 
-// The starter showed this text above the grid. Now it is the label of the element with its test ID.
+// What a screen reader says for the element with the test ID of the count. The screen itself shows less.
 export const ownedCountLabel = (counts?: Counts) => counts && `${counts.owned} / ${counts.total} owned`;
 
 export type Counts = { owned: number; total: number };

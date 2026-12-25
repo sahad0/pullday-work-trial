@@ -4,7 +4,8 @@ import { clearSession, getToken } from '@/features/auth/session';
 import { storage } from '@/utils/storage';
 import { syncClock } from '@/utils/today';
 
-import { toApiError } from './errors';
+import { toApiError, unreachable } from './errors';
+import { isJsonObject } from './isJsonObject';
 
 export const DEFAULT_BASE_URL = 'https://hufoygzgcupmvtczgucs.supabase.co/functions/v1/api';
 const BASE_URL_KEY = 'apiBaseUrl';
@@ -31,8 +32,9 @@ api.interceptors.request.use(
 );
 
 function onAnswer(response: AxiosResponse) {
+  if (!isJsonObject(response.data)) throw unreachable();
   // /me, /daily and the debug routes send the server's time.
-  if (response.data?.serverTime) syncClock(response.data.serverTime);
+  if (response.data.serverTime) syncClock(response.data.serverTime);
   return response;
 }
 

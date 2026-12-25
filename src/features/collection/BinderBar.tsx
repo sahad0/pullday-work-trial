@@ -10,7 +10,8 @@ import { SettingsButton } from '@/features/settings/SettingsButton';
 import { MIN_TOUCH, radius, useTheme } from '@/theme';
 
 import type { Counts, Filter } from './binder';
-import { CompactFilters, SEARCH_INSET } from './CompactFilters';
+import { CompactFilters } from './CompactFilters';
+import { SEARCH_INSET } from './compactLayout';
 import { openSort } from './openSort';
 import { GRID_SIDE, HEADER_SIDE } from './tile';
 import { useSort } from './useSort';

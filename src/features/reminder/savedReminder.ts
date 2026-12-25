@@ -14,7 +14,7 @@ const keyFor = (userId: string) => `reminder:${userId}`;
 
 export const readReminder = (userId: string) => storage.getJson<Reminder>(keyFor(userId));
 
-// A time chosen in an older version is written the same way, so it stays.
+// The wheels and the schedule need a real time, so anything else becomes the default time.
 function withDefaults(reminder?: Reminder): Reminder {
   if (!reminder) return DEFAULT_REMINDER;
   return isTime(reminder.time) ? reminder : { ...reminder, time: DEFAULT_REMINDER.time };

@@ -7,7 +7,7 @@ import type { BinderCard } from './useBinder';
 type PictureSizes = Pick<TileSizes, 'width' | 'photoWidth' | 'photoTop'>;
 
 const DOUBLE_TAP_MS = 500;
-let lastOpenedAt = 0;
+let lastOpenedAt = -Infinity; // The first tap always opens.
 let tapped: BinderCard | undefined;
 
 // The card of the tile that was tapped last, so its page can show it at once. Not looked up in the list:
@@ -18,8 +18,10 @@ export const findTappedCard = (id: string) => (tapped?.id === id ? tapped : unde
 // `tilt` is how the picture lies on its tile, in degrees.
 export function openCard(card: BinderCard, tile: HostInstance | null, sizes: PictureSizes, tilt: number) {
   // A quick second tap, on this tile or the one beside it, must not open a second page.
-  if (Date.now() - lastOpenedAt < DOUBLE_TAP_MS) return;
-  lastOpenedAt = Date.now();
+  // Not Date.now(): that goes back when the phone's clock is set back, and then no card would open.
+  const now = performance.now();
+  if (now - lastOpenedAt < DOUBLE_TAP_MS) return;
+  lastOpenedAt = now;
   tapped = card;
   Keyboard.dismiss(); // After a search it would stay open above the card.
 

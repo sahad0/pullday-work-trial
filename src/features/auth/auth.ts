@@ -1,4 +1,5 @@
 import { api } from '@/api/client';
+import { isUnknownTimezone } from '@/api/errors';
 import { queryClient } from '@/api/queryClient';
 import type { Session } from '@/api/contract';
 import type { ServerMe } from '@/api/types';
@@ -17,8 +18,11 @@ function bearer(token: string) {
 
 export async function signIn({ email, password }: Credentials) {
   // Without a timezone the server keeps the one it already has.
-  const timezone = getTimeZone();
-  const { data: session } = await api.post<Session>('/auth/login', { email, password, timezone });
+  const login = (timezone?: string) => api.post<Session>('/auth/login', { email, password, timezone });
+  const { data: session } = await login(getTimeZone()).catch((error) => {
+    if (isUnknownTimezone(error)) return login();
+    throw error;
+  });
   const { data: user } = await api.get<ServerMe>('/me', bearer(session.token));
   await saveSession(session.token, user);
   // Today asks for these too. Asked now, they are often there before it opens. staleTime 0: also when an

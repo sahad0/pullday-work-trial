@@ -3,24 +3,21 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
-import { frameSizes } from '@/components/CardFrame';
 import { FadeUp } from '@/components/FadeUp';
 import { MiniCard } from '@/components/MiniCard';
-import { cardColors, FADED, MIN_TOUCH, RARITIES, typography } from '@/theme';
+import { cardColors, FADED, RARITIES } from '@/theme';
 import { formatMonthDay } from '@/utils/day';
 import { formatCardName } from '@/utils/format';
-import { fitGiant, GIANT_DOT, GIANT_SPACING } from '@/utils/giantText';
-import { DESIGN_WIDTH } from '@/utils/scale';
+import { GIANT_SPACING } from '@/utils/giantText';
 
-import { CardFacts, factsHeight, MissingFacts } from './CardFacts';
+import { CardFacts, MissingFacts } from './CardFacts';
 import { CardHero } from './CardHero';
+import { cardLayout } from './cardLayout';
 import { CardPage } from './CardPage';
 import type { CardViewProps } from './CardScreen';
-import { DOT_GAP, GiantName, LINE_STEP } from './GiantName';
+import { GiantName } from './GiantName';
 import { useCardFlight } from './useCardFlight';
 import { useCardTouch } from './useCardTouch';
-
-const NAME_SIZES = [100, 84, 60]; // the largest size on one, two and three lines
 
 // The page of a card: the name is the title of the page, and its full stop is a small card in the colour of the rarity.
 export function CardView({
@@ -110,42 +107,9 @@ export function CardView({
   );
 }
 
-// Where everything is. The name, the facts and the words get their room first, and the card takes what is left. So
-// the place of the card is known before anything is drawn, and it can fly there.
 function useLayout(name: string) {
   const { width: screenWidth, height: screenHeight } = useSafeAreaFrame(); // not useWindowDimensions, see usePage
   const { fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const unit = screenWidth / DESIGN_WIDTH;
-
-  const sizes = NAME_SIZES.map((size) => size * unit);
-  const { lines, size } = fitGiant(name, screenWidth - 36 * unit, sizes, GIANT_DOT.width + DOT_GAP);
-  const stageTop = insets.top + MIN_TOUCH;
-  // A short name of one line keeps the same place, whatever its size.
-  const baseline = stageTop + (lines.length === 1 ? 96 * unit : 0.86 * size);
-  const nameBottom = baseline + (lines.length - 1) * LINE_STEP * size + 0.24 * size;
-  const factsTop = nameBottom + 10 * unit;
-  const factsBottom = factsTop + factsHeight(fontScale);
-
-  const rarityHeight = 72 * unit;
-  const noteHeight = typography.large.lineHeight * Math.min(fontScale, typography.large.maxScale);
-  const wordsTop = screenHeight - insets.bottom - 14 * unit - noteHeight - rarityHeight;
-
-  const room = wordsTop - factsBottom - 30 * unit;
-  const whole = frameSizes(1);
-  const frameWidth = Math.min(296 * unit, room / (whole.height + whole.depth));
-  const { height, margin, photoWidth } = frameSizes(frameWidth);
-
-  return {
-    unit,
-    fontScale,
-    factsTop,
-    name: { lines, size, baseline },
-    photo: {
-      x: (screenWidth - frameWidth) / 2 + margin,
-      y: (factsBottom + wordsTop - height) / 2 + margin,
-      width: photoWidth,
-    },
-    words: { top: wordsTop, rarityHeight },
-  };
+  return cardLayout(name, { screenWidth, screenHeight, insets, fontScale });
 }
