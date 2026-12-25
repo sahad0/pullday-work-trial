@@ -1,44 +1,44 @@
 Applications Memory Usage (in Kilobytes):
-Uptime: 330829 Realtime: 330829
+Uptime: 333564 Realtime: 333564
 
-** MEMINFO in pid 7895 [test.pullday.starter] **
+** MEMINFO in pid 7985 [test.pullday.starter] **
                    Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
                  Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
                 ------   ------   ------   ------   ------   ------   ------   ------
-  Native Heap    71277    71236       28       22    72488    78476    71565     3162
-  Dalvik Heap     5472     5360       84       94     6412    11967     5984     5983
- Dalvik Other     1889     1660        0        3     2384                           
-        Stack     1788     1788        0        0     1796                           
+  Native Heap    66733    66684       28       24    67960    77620    72021     1757
+  Dalvik Heap    29599    29488       92      132    30612    15309     7783     7526
+ Dalvik Other     1685     1456        0        4     2200                           
+        Stack     1808     1808        0        0     1812                           
        Ashmem       10        0        0        0      548                           
-    Other dev       24        4       16        0      264                           
-     .so mmap     4816      272      804        2    38072                           
-    .jar mmap     2007        0      344        0    30756                           
-    .apk mmap    33701     1016    25832        0    43480                           
-    .ttf mmap      278        0       32        0     1096                           
-    .dex mmap     5745        8     5632        0     6620                           
-    .oat mmap      769        0      120        0    14668                           
-    .art mmap     3344     2820      112      130    20556                           
-   Other mmap     1085        8      960        0     2572                           
-      Unknown    13090    13088        0        0    13440                           
-        TOTAL   145546    97260    33964      251   255152    90443    77549     9145
+    Other dev       28        4       16        0      264                           
+     .so mmap     4541      292      860        2    37408                           
+    .jar mmap     1874        0      248        0    30824                           
+    .apk mmap    34127     1016    25608        0    45232                           
+    .ttf mmap      269        0       28        0     1076                           
+    .dex mmap     5554        8     5444        0     6420                           
+    .oat mmap      919        0      220        0    14740                           
+    .art mmap     3304     2792      104      136    20100                           
+   Other mmap     1197        8     1088        0     2576                           
+      Unknown    12126    12124        0        0    12472                           
+        TOTAL   164072   115680    33736      298   274244    92929    79804     9283
  
  App Summary
                        Pss(KB)                        Rss(KB)
                         ------                         ------
-           Java Heap:     8292                          26968
-         Native Heap:    71236                          72488
-                Code:    34068                         135172
-               Stack:     1788                           1796
+           Java Heap:    32384                          50712
+         Native Heap:    66684                          67960
+                Code:    33740                         136180
+               Stack:     1808                           1812
             Graphics:        0                              0
-       Private Other:    15840
-              System:    14322
-             Unknown:                                   18728
+       Private Other:    14800
+              System:    14656
+             Unknown:                                   17580
  
-           TOTAL PSS:   145546            TOTAL RSS:   255152       TOTAL SWAP PSS:      251
+           TOTAL PSS:   164072            TOTAL RSS:   274244       TOTAL SWAP PSS:      298
  
  Objects
                Views:      409         ViewRootImpl:        1
-         AppContexts:        5           Activities:        1
+         AppContexts:        8           Activities:        1
               Assets:       21        AssetManagers:        0
        Local Binders:       16        Proxy Binders:       39
        Parcel memory:        8         Parcel count:       31
@@ -51,42 +51,42 @@ Uptime: 330829 Realtime: 330829
 
 ======== AFTER ========
 Applications Memory Usage (in Kilobytes):
-Uptime: 341356 Realtime: 341356
+Uptime: 344030 Realtime: 344030
 
-** MEMINFO in pid 7895 [test.pullday.starter] **
+** MEMINFO in pid 7985 [test.pullday.starter] **
                    Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
                  Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
                 ------   ------   ------   ------   ------   ------   ------   ------
-  Native Heap   105965   105924       28       21   107168   130944   104269    22559
-  Dalvik Heap    16541    11624     4872       22    17500    17974     8987     8987
- Dalvik Other     2269     1468       40        3     3300                           
-        Stack     3552     3552        0        0     3560                           
+  Native Heap   100465   100424       28       21   101676   117112   100365    13012
+  Dalvik Heap    17922    13020     4884       21    18936    17651     8842     8809
+ Dalvik Other     2417     1628       40        2     3460                           
+        Stack     3436     3436        0        0     3440                           
        Ashmem       10        0        0        0      548                           
-    Other dev       24        4       16        0      264                           
-     .so mmap     4838      280      804        2    38296                           
-    .jar mmap     2064        0      344        0    31524                           
-    .apk mmap    33761     1016    25892        0    43540                           
-    .ttf mmap      278        0       32        0     1096                           
-    .dex mmap     5745        8     5632        0     6620                           
-    .oat mmap      782        0      120        0    14796                           
-    .art mmap     5094     2836     1616       98    22700                           
-   Other mmap     1083        8      956        0     2572                           
-      Unknown    28774    28772        0        0    29124                           
-        TOTAL   210926   155492    40352      146   322608   148918   113256    31546
+    Other dev       28        4       16        0      264                           
+     .so mmap     4775      300     1024        2    37952                           
+    .jar mmap     1940        0      248        0    31716                           
+    .apk mmap    33842     1016    25608        0    42948                           
+    .ttf mmap      269        0       28        0     1076                           
+    .dex mmap     5618        8     5508        0     6484                           
+    .oat mmap      924        0      220        0    14868                           
+    .art mmap     5207     2836     1740       97    22724                           
+   Other mmap     1193        8     1080        0     2576                           
+      Unknown    28570    28568        0        0    28916                           
+        TOTAL   206759   151248    40424      143   317584   134763   109207    21821
  
  App Summary
                        Pss(KB)                        Rss(KB)
                         ------                         ------
-           Java Heap:    16076                          40200
-         Native Heap:   105924                         107168
-                Code:    34128                         137400
-               Stack:     3552                           3560
+           Java Heap:    17596                          41660
+         Native Heap:   100424                         101676
+                Code:    33980                         136576
+               Stack:     3436                           3440
             Graphics:        0                              0
-       Private Other:    36164
-              System:    15082
-             Unknown:                                   34280
+       Private Other:    36236
+              System:    15087
+             Unknown:                                   34232
  
-           TOTAL PSS:   210926            TOTAL RSS:   322608       TOTAL SWAP PSS:      146
+           TOTAL PSS:   206759            TOTAL RSS:   317584       TOTAL SWAP PSS:      143
  
  Objects
                Views:      793         ViewRootImpl:        1

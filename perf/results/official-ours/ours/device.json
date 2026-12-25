@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-25T02:51:21.911Z",
+  "date": "2026-12-25T17:51:13.388Z",
   "serial": "emulator-5556",
   "model": "sdk_gphone64_x86_64",
   "sdk": 34,
@@ -11,20 +11,20 @@
   },
   "refreshRate": 60.000004,
   "cores": 2,
-  "memTotalKb": 2534552,
+  "memTotalKb": 2534556,
   "renderer": "Google (NVIDIA Corporation), Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 5060/PCIe/SSE2), OpenGL ES 3.1 (4.5.0 NVIDIA 621.24)",
   "glesDriver": "emulation",
   "emulator": true,
   "emulatorVersion": "37.3.10.0",
-  "animationScale": "not set (1)",
+  "animationScale": "1",
   "compileMode": "verify",
   "compileResult": "Success",
   "compileState": "[status=verify] [reason=cmdline]",
   "versionName": "1.0.0",
   "apk": {
-    "file": "pullday-release-final.apk",
-    "bytes": 66637817,
-    "sha256": "1ba25e0f6c70918bc727b004a646b1e50435dc3f8d6ff3fa4fbf8ebbc29aae06"
+    "file": "pullday-release-final4.apk",
+    "bytes": 66616218,
+    "sha256": "86fdc949725b94fca602f1e8128f11dd15cb35dc5aac2e32afb9ea82112b1bcd"
   },
   "trial": null,
   "computer": "win32 x64, node v26.13.1",

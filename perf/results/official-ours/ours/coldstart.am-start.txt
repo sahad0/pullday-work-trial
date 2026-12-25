@@ -4,8 +4,8 @@ Starting: Intent { cmp=test.pullday.starter/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: test.pullday.starter/.MainActivity
-TotalTime: 802
-WaitTime: 804
+TotalTime: 837
+WaitTime: 846
 Complete
 
 # start 1
@@ -14,7 +14,7 @@ Starting: Intent { cmp=test.pullday.starter/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: test.pullday.starter/.MainActivity
-TotalTime: 537
+TotalTime: 540
 WaitTime: 543
 Complete
 
@@ -24,8 +24,8 @@ Starting: Intent { cmp=test.pullday.starter/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: test.pullday.starter/.MainActivity
-TotalTime: 506
-WaitTime: 516
+TotalTime: 595
+WaitTime: 605
 Complete
 
 # start 3
@@ -34,8 +34,8 @@ Starting: Intent { cmp=test.pullday.starter/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: test.pullday.starter/.MainActivity
-TotalTime: 543
-WaitTime: 550
+TotalTime: 622
+WaitTime: 628
 Complete
 
 # start 4
@@ -44,8 +44,8 @@ Starting: Intent { cmp=test.pullday.starter/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: test.pullday.starter/.MainActivity
-TotalTime: 524
-WaitTime: 537
+TotalTime: 608
+WaitTime: 610
 Complete
 
 # start 5
@@ -54,8 +54,8 @@ Starting: Intent { cmp=test.pullday.starter/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: test.pullday.starter/.MainActivity
-TotalTime: 637
-WaitTime: 645
+TotalTime: 828
+WaitTime: 832
 Complete
 
 # start 6
@@ -64,8 +64,8 @@ Starting: Intent { cmp=test.pullday.starter/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: test.pullday.starter/.MainActivity
-TotalTime: 522
-WaitTime: 528
+TotalTime: 658
+WaitTime: 665
 Complete
 
 # start 7
@@ -74,8 +74,8 @@ Starting: Intent { cmp=test.pullday.starter/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: test.pullday.starter/.MainActivity
-TotalTime: 519
-WaitTime: 526
+TotalTime: 642
+WaitTime: 644
 Complete
 
 # start 8
@@ -84,8 +84,8 @@ Starting: Intent { cmp=test.pullday.starter/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: test.pullday.starter/.MainActivity
-TotalTime: 611
-WaitTime: 613
+TotalTime: 630
+WaitTime: 632
 Complete
 
 # start 9
@@ -94,8 +94,8 @@ Starting: Intent { cmp=test.pullday.starter/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: test.pullday.starter/.MainActivity
-TotalTime: 584
-WaitTime: 587
+TotalTime: 726
+WaitTime: 729
 Complete
 
 # start 10
@@ -104,6 +104,6 @@ Starting: Intent { cmp=test.pullday.starter/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: test.pullday.starter/.MainActivity
-TotalTime: 516
-WaitTime: 523
+TotalTime: 664
+WaitTime: 671
 Complete

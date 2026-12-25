@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { barChart, lineChart } from './lib/charts.mjs';
+import { describe, fastestControl, slowControls, slowPaths, WHAT_TO_DO } from './lib/control.mjs';
 import { median, percentileOfHistogram, spread } from './lib/parse.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -16,8 +17,9 @@ const { values: options } = parseArgs({ options: { label: { type: 'string' } } }
 
 // The explaining text is about the official runs, so it is left out for other runs.
 const official = !options.label;
-const folders = Object.fromEntries(BUILDS.map((build) => [build, path.join(RESULTS, options.label ?? `official-${build}`, build)]));
-const out = official ? HERE : path.join(RESULTS, options.label);
+const label = options.label?.replace(/[^\w.-]+/g, '-'); // the same change as in run.mjs
+const folders = Object.fromEntries(BUILDS.map((build) => [build, path.join(RESULTS, label ?? `official-${build}`, build)]));
+const out = official ? HERE : path.join(RESULTS, label);
 const charts = official ? path.join(HERE, 'charts') : out;
 
 const read = (build, file) => {
@@ -32,6 +34,22 @@ if (!BUILDS.some((build) => data[build]) || (official && !BUILDS.every((build) =
 }
 const NONE = '–';
 
+// ---------------------------------------------------------------- had the device slowed down?
+
+const { constants } = phones.ours ?? phones.starter;
+const { slower } = constants.CONTROL;
+const fastest = fastestControl(BUILDS.flatMap((build) => data[build]?.control ?? []));
+const slow = Object.fromEntries(BUILDS.map((build) => [build, slowPaths(data[build], fastest, slower)]));
+const slowTimes = BUILDS.flatMap((build) => slowControls(data[build], fastest, slower).map((one) => `${build} ${describe(one)}`));
+const anySlow = slowTimes.length > 0 || BUILDS.some((build) => slow[build].length);
+const slowNames = BUILDS.filter((build) => slow[build].length).map((build) => `${build}: ${slow[build].join(', ')}`).join('; ');
+// The first line of a detailed table, only when it is needed.
+const speedRow = (name) => (BUILDS.some((build) => slow[build].includes(name))
+  ? [row('**Speed of the device**', ({ paths }, build) => (slow[build].includes(name) ? '**had slowed, do not use, repeat**' : paths[name] && 'normal'))]
+  : []);
+
+const chartNote = (...names) => (names.some((name) => BUILDS.some((build) => slow[build].includes(name))) ? '. DEVICE HAD SLOWED, REPEAT' : '');
+
 // ---------------------------------------------------------------- small helpers
 
 const show = (value, unit = '') => (value === null || value === undefined || Number.isNaN(value) ? NONE : `${value}${unit}`);
@@ -41,7 +59,11 @@ const showSpread = (values, unit = '', digits = 1) => {
   if (!found) return NONE;
   return found.min === found.max ? `${found.median}${unit}` : `${found.median}${unit} (${found.min}–${found.max})`;
 };
-const row = (name, value) => `| ${name} | ${BUILDS.map((build) => (data[build] ? value(data[build], build) ?? NONE : NONE)).join(' | ')} |`;
+// With the name of a path, a result that was measured while the device had slowed gets a note.
+const row = (name, value, pathName) => `| ${name} | ${BUILDS.map((build) => {
+  const text = data[build] ? value(data[build], build) ?? NONE : NONE;
+  return text !== NONE && slow[build].includes(pathName) ? `${text} **(device had slowed, repeat)**` : text;
+}).join(' | ')} |`;
 const head = '| | Starter (before) | Ours (after) |\n|---|---|---|';
 const table = (...rows) => [head, ...rows].join('\n');
 const runsOf = (build, name) => data[build]?.paths[name]?.runs ?? [];
@@ -60,6 +82,12 @@ const share = (runs, key) => {
   const slow = runs.reduce((sum, run) => sum + run.gfx[key], 0);
   return frames ? `${slow} of ${frames} (${((100 * slow) / frames).toFixed(1)}%)` : NONE;
 };
+
+// Both builds next to each other. It is only "better" or "worse" when the two ranges do not overlap.
+const spreads = (name, value) => BUILDS.map((build) => spread(runsOf(build, name).map(value), 2));
+const single = (value) => ({ min: value, max: value });
+const verdict = ([before, after]) => (after.max < before.min ? 'better' : after.min > before.max ? 'worse' : 'same');
+const listed = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]);
 const CPU = { ui: 'UI thread', render: 'RenderThread', js: 'JS thread', images: 'Picture threads', other: 'All other threads' };
 
 // The same lines for every path with frames.
@@ -127,7 +155,6 @@ const minuteMedian = (build, minute, key = 'totalPss') => Math.round(median(inMi
 // ---------------------------------------------------------------- the parts of the report
 
 const anyPhone = phones.ours ?? phones.starter;
-const { constants } = anyPhone;
 const trial = BUILDS.map((build) => data[build]?.trial).find(Boolean);
 const parts = [];
 
@@ -135,13 +162,18 @@ parts.push(`# Performance results
 
 Made by \`perf/report.mjs\` from ${BUILDS.map((build) => `\`${link(folders[build])}/\``).join(' and ')}. Do not edit this file by hand.`);
 if (trial) parts.push(`> **TRIAL RUN. These are not the final numbers.** ${trial}`);
+if (anySlow) {
+  parts.push(`> **The device had slowed down. Do not use the marked results.** The control scrolls Android's own Settings, so it is the device that got slower and not the app. Its frame time p90 was ${fastest} ms at best, and the limit is ${slower} times that.${slowTimes.length ? ` Too slow: ${slowTimes.join(', ')}.` : ''}${slowNames ? ` Results to repeat: ${slowNames}.` : ''}
+>
+> **What to do:** ${WHAT_TO_DO}`);
+}
 parts.push(`"Starter" is the app as we got it. "Ours" is our build. Lower is better, except for "frames drawn" and the counted swipes. What each number means, and what it cannot show: [README.md](${link(path.join(HERE, 'README.md'))}).`);
 
 const PROBE = (name, right) => ({ paths }) => {
   const tries = paths.probes?.[name]?.gradedPerTry;
   return tries ? `${right(tries)} (${tries.join(', ')})` : NONE;
 };
-const pathRow = (name, pathName, value) => row(name, (_, build) => (runsOf(build, pathName).length ? value(runsOf(build, pathName)) : NONE));
+const pathRow = (name, pathName, value) => row(name, (_, build) => (runsOf(build, pathName).length ? value(runsOf(build, pathName)) : NONE), pathName);
 
 parts.push(`## In short
 
@@ -152,19 +184,43 @@ ${table(
   pathRow('Challenge: janky frames', 'challenge', (runs) => showSpread(runs.map((run) => run.gfx.jankyPercent), '%', 2)),
   pathRow('Challenge: frame time p50 / p90 / p99', 'challenge', (runs) => `${[50, 90, 99].map((p) => pooledPercentile(runs, p)).join(' / ')} ms`),
   pathRow('Challenge: CPU time, whole app', 'challenge', (runs) => showSpread(runs.map((run) => run.cpuMs.total), ' ms', 0)),
-  row('Fast second swipe grades one card', PROBE('doubleSwipe', (tries) => `${tries.filter((one) => one === 1).length} of ${tries.length} tries`)),
-  row('Short fast flick counts', PROBE('shortFlick', (tries) => `${tries.filter((one) => one === 1).length} of ${tries.length} tries`)),
-  row('Cold start: first frame', ({ paths }) => showSpread(paths.coldstart?.total, ' ms')),
-  row('Cold start: first screen is drawn', ({ paths }) => showSpread(paths.coldstart?.visible, ' ms')),
-  row('Long run: memory in the last minute', (_, build) => show(long[build]?.lastMinuteMb && Math.round(long[build].lastMinuteMb), ' MB')),
-  row('Long run: downloaded', (_, build) => (long[build]?.receivedMb === undefined ? NONE : `${thousands(long[build].receivedMb)} MB`)),
+  row('Fast second swipe grades one card', PROBE('doubleSwipe', (tries) => `${tries.filter((one) => one === 1).length} of ${tries.length} tries`), 'probes'),
+  row('Short fast flick counts', PROBE('shortFlick', (tries) => `${tries.filter((one) => one === 1).length} of ${tries.length} tries`), 'probes'),
+  row('Cold start: first frame', ({ paths }) => showSpread(paths.coldstart?.total, ' ms'), 'coldstart'),
+  row('Cold start: first screen is drawn', ({ paths }) => showSpread(paths.coldstart?.visible, ' ms'), 'coldstart'),
+  row('Long run: memory in the last minute', (_, build) => show(long[build]?.lastMinuteMb && Math.round(long[build].lastMinuteMb), ' MB'), 'sustained'),
+  row('Long run: downloaded', (_, build) => (long[build]?.receivedMb === undefined ? NONE : `${thousands(long[build].receivedMb)} MB`), 'sustained'),
   row('APK', (_, build) => `${mb(phones[build].apk.bytes)} MB`),
 )}
 
 Medians, with the lowest and highest run in brackets. For the two swipe rows, the brackets have the number of cards graded in each try.`);
 
+const cold = (key) => BUILDS.map((build) => data[build]?.paths.coldstart?.[key]);
 if (official) {
-  parts.push(`**Better:** the collection, the swipes that count, and the data that is downloaded. **Worse:** the first frame, the work of the challenge, and the APK size. **About the same:** memory in the long run, janky frames in the challenge, and the time until the first screen is drawn. The reasons are in [Where ours is worse](#where-ours-is-worse-and-why).`);
+  const wrong = (name) => BUILDS.map((build) => single(data[build].paths.probes[name].gradedPerTry.filter((one) => one !== 1).length));
+  const compared = [
+    ['janky frames in the collection', spreads('fling', (run) => run.gfx.jankyPercent)],
+    ['the slowest frames of the collection (p99)', spreads('fling', (run) => run.gfx.p99)],
+    ['the CPU time of the collection', spreads('fling', (run) => run.cpuMs.total)],
+    ['the data that is downloaded', spreads('fling', (run) => run.receivedMb)],
+    ['fast second swipes', wrong('doubleSwipe')],
+    ['short flicks', wrong('shortFlick')],
+    ['janky frames in the challenge', spreads('challenge', (run) => run.gfx.jankyPercent)],
+    ['the slowest frames of the challenge (p99)', spreads('challenge', (run) => run.gfx.p99)],
+    ['the CPU time of the challenge', spreads('challenge', (run) => run.cpuMs.total)],
+    ['the memory in the challenge', spreads('challenge', (run) => run.memoryAfter.totalPss)],
+    ['the first frame', cold('total')],
+    ['the time until the first screen is drawn', cold('visible')],
+    ['the APK size', BUILDS.map((build) => single(phones[build].apk.bytes))],
+    ['the memory at the end of the long run', BUILDS.map((build) => { const [min, max] = rangeFrom(build, 4); return { min, max }; })],
+  ];
+  const lines = [['better', 'Better'], ['worse', 'Worse'], ['same', 'About the same (the ranges overlap)']]
+    .map(([key, title]) => [title, compared.filter(([, both]) => verdict(both) === key).map(([name]) => name)])
+    .filter(([, names]) => names.length)
+    .map(([title, names]) => `- **${title}:** ${listed(names)}.`);
+  parts.push(`${lines.join('\n')}
+
+The reasons are in [Where ours is worse](#where-ours-is-worse-and-why).`);
 }
 
 parts.push(`## Device and builds
@@ -187,13 +243,8 @@ ${table(
 if (official) {
   parts.push(`- **More RAM than your emulator.** You test with 2 GB. We set 2,048 MB, but emulator ${anyPhone.emulatorVersion} raises it to its minimum for API 34, which is 2,560 MB.
 - **The PC's graphics card draws** (GPU mode \`host\`). With software drawing, all frame numbers change. We did not measure that.
-- **Same conditions for both:** the same emulator on the same morning, a cold boot and 60 seconds of waiting before each build, and a quiet PC. The control is the same scrolling in Android's own Settings. It shows that the emulator kept its speed.
+- **Same conditions for both:** the same emulator, one build after the other, a cold boot and 60 seconds of waiting before each build, and a quiet PC. The control is the same scrolling in Android's own Settings.${anySlow ? '' : ' It shows that the emulator kept its speed.'}
 - **Not a real phone.** Compare the two columns. Do not read the values as those of a phone.`);
-}
-
-const controls = BUILDS.flatMap((build) => (data[build]?.control ?? []).map((one) => one.p90));
-if (Math.max(...controls) > Math.min(...controls) * constants.CONTROL.slower) {
-  parts.push(`> **The device did not keep the same speed.** The control went from ${Math.min(...controls)} to ${Math.max(...controls)} ms. Do a cold boot and measure both builds again.`);
 }
 
 mkdirSync(charts, { recursive: true });
@@ -207,7 +258,7 @@ if (groups.length) {
   const file = path.join(charts, 'frame-times.svg');
   writeFileSync(file, barChart({
     title: 'Frame time, all measured runs together',
-    note: `Milliseconds, lower is better. p90: 90% of the frames took this long or less${trial ? '. TRIAL RUN' : ''}`,
+    note: `Milliseconds, lower is better. p90: 90% of the frames took this long or less${trial ? '. TRIAL RUN' : ''}${chartNote('fling', 'challenge')}`,
     names: ['Starter', 'Ours'],
     groups,
   }));
@@ -228,6 +279,7 @@ for (const [name, title, note] of [
 ${note}
 
 ${table(
+    ...speedRow(name),
     ...frameLines(line, name === 'fling' ? constants.FLING.ms : constants.SWIPE.ms),
     ...(name === 'challenge' ? [line('Swipes that counted, each run', (runs) => runs.map((run) => show(run.counted)).join(' · ') || NONE)] : []),
   )}
@@ -243,7 +295,7 @@ ${failedRuns(name)}`);
 |${pictures.map(() => '---|').join('')}
 | ${pictures.map(([file, text]) => `<img src="${link(file)}" width="250" alt="${text}">`).join(' | ')} |`);
     if (official) {
-      parts.push(`- **Starter:** no photo is there when the list stops. One second later, 5 of the 9 cards in the three main rows are still empty.
+      parts.push(`- **Starter:** no photo is there when the list stops. In this run, none is there one second later either.
 - **Ours:** all photos are there at once.
 - **Why:** each tile of the starter loads the full photo. It downloaded about ${Math.round(middle(runsOf('starter', 'fling'), (run) => run.receivedMb))} MB in every run, also when it had shown the same photos before. Ours loads small copies (360 px) and keeps them on the phone.
 - **Limit:** this is one screenshot moment for each build. Ours had shown these photos before, in the warm-up. The first visit to a part of the list, with an empty cache, was not measured on its own.`);
@@ -262,6 +314,7 @@ if (official) {
 parts.push(`## Do swipes count?
 
 ${table(
+  ...speedRow('probes'),
   row(`Second swipe about ${constants.DOUBLE.gap} ms after the first, on the card that is flying away: cards graded in each try (1 is right)`, ({ paths }) => paths.probes?.doubleSwipe?.gradedPerTry.join(' · ')),
   row(`Short fast flick, ${constants.FLICK.dp} dp in ${constants.FLICK.ms} ms: cards graded in each try (1 is right)`, ({ paths }) => paths.probes?.shortFlick?.gradedPerTry.join(' · ')),
   row(`Normal swipe, ${constants.NORMAL.dp} dp in ${constants.NORMAL.ms} ms: counted`, ({ paths }) => (paths.probes?.normalSwipe ? `${show(paths.probes.normalSwipe.counted)} of ${paths.probes.normalSwipe.swipes}` : NONE)),
@@ -271,6 +324,7 @@ ${failedRuns('probes')}`);
 parts.push(`## Cold start
 
 ${table(
+  ...speedRow('coldstart'),
   row('First frame (`TotalTime`)', ({ paths }) => showSpread(paths.coldstart?.total, ' ms')),
   row('– starts counted', ({ paths }) => show(paths.coldstart?.total?.n)),
   row('Main element of the first screen is drawn', ({ paths }) => showSpread(paths.coldstart?.visible, ' ms')),
@@ -280,10 +334,17 @@ ${table(
 Median (lowest–highest start). The first start of each kind is thrown away.
 
 - **Both builds are measured to the moment the main element of the first screen is drawn:** the counter of the challenge in the starter, the button of Today in ours.
-- **The splash is not the same.** The starter's splash fades for 400 ms, and that is inside its time. Ours does not fade.
+- **The splash is not the same.** The starter's splash fades for 400 ms, and that is inside its time. Android removes ours with its own fade of about 350 ms. Today's parts wait 450 ms after the first render, so they move in after that fade and not under it. Both are inside our time.
 - **Ours starts signed in.** It restores the session and draws Today from saved data, without waiting for the network.
 - **How exact it is:** the second time is read from screenshots, one every 0.1 to 0.2 seconds. Use it to compare, not as an exact time.${official ? `
-- **What it proves:** the first frame of ours comes later. For the first screen the two ranges overlap, so we do not claim a gain. Without its fade, the starter would probably be faster.` : ''}
+- **What it proves:** ${{ worse: 'the first frame of ours comes later.', same: 'for the first frame the two ranges overlap.', better: 'the first frame of ours comes earlier.' }[verdict(cold('total'))]} ${{
+    worse: 'The first screen comes later too, and the two ranges do not overlap.',
+    same: 'For the first screen the two ranges overlap, so we claim no difference.',
+    better: 'The first screen comes earlier, and the two ranges do not overlap.',
+  }[verdict(cold('visible'))]} Without its fade, the starter would probably be faster still.
+- **The wait of 450 ms is our choice,** for how the start looks. In a separate test on an unplayed day, our older build needed 1373 ms (1081–1586) and the last build, which has the wait, 1720 ms (1523–2090). That is about 350 ms more. The last build has other changes in the start too, so the wait may not be all of it.
+- **What the end mark leaves out:** the button of Today is in its place, but the poster behind it still moves for about 0.2 to 0.6 seconds.
+- **Not the same state:** in this run our day was already finished. Today looks different on an unplayed day. The starter has no such state.` : ''}
 ${failedRuns('coldstart')}`);
 
 const reveal = data.ours?.paths.reveal;
@@ -297,7 +358,7 @@ if (reveal || finish.length) {
   parts.push(`## Reveal (only ours)
 
 The brief says the starter has no reveal, so there is no "before". Its screen only says "Reveal coming soon".
-
+${slow.ours.includes('reveal') ? '\n**The previews: the device had slowed, do not use them, repeat `reveal`.**\n' : ''}${slow.ours.includes('challenge') ? '\n**The real one: the device had slowed, do not use it, repeat `challenge`.**\n' : ''}
 | | ${kinds.map(([name]) => name).join(' | ')} |
 |---|${kinds.map(() => '---|').join('')}
 ${frameLines(line).join('\n')}
@@ -310,7 +371,7 @@ if (loopOf('starter').length || loopOf('ours').length) {
   const file = path.join(charts, 'memory.svg');
   writeFileSync(file, lineChart({
     title: 'Memory of the app during the long run',
-    note: `Total PSS in MB, one sample every ${constants.MEMORY_EVERY / 1000} seconds${trial ? '. TRIAL RUN' : ''}`,
+    note: `Total PSS in MB, one sample every ${constants.MEMORY_EVERY / 1000} seconds${trial ? '. TRIAL RUN' : ''}${chartNote('sustained')}`,
     series: BUILDS.filter((build) => loopOf(build).length).map((build) => ({
       name: build === 'ours' ? 'Ours' : 'Starter',
       kind: build === 'ours' ? 'after' : 'before',
@@ -326,6 +387,7 @@ Each round: 3 flings, open a card, back, 2 flings back, Today, collection.
 ![Memory of both builds over time](${link(file)})
 
 ${table(
+    ...speedRow('sustained'),
     ...minutes.map((minute) => row(`Minute ${minute + 1}, median (lowest–highest)`, has((build) => showSpread(inMinute(build, minute).map((one) => one.totalPss), ' MB', 0)))),
     row('Start', has((_, run) => `${Math.round(run.startMb)} MB`)),
     row('Peak', has((_, run) => `${Math.round(run.peakMb)} MB`)),
@@ -348,7 +410,7 @@ ${failedRuns('sustained')}`);
     const rest = (minute) => minuteMedian('ours', minute, 'privateOther');
     parts.push(`### What our memory does, and why
 
-1. **It climbs fast in the first minute and slowly after that.** After the third minute, the samples lie between ${Math.round(low)} and ${Math.round(high)} MB. The medians of minute 4 and minute 5 are ${minuteMedian('ours', 3)} and ${minuteMedian('ours', 4)} MB.
+1. **Most of the climb is in the first two minutes:** ${Math.round(long.ours.startMb)} MB at the start, ${minuteMedian('ours', 1)} MB in minute 2. After the third minute, the samples lie between ${Math.round(low)} and ${Math.round(high)} MB. The medians of minute 4 and minute 5 are ${minuteMedian('ours', 3)} and ${minuteMedian('ours', 4)} MB.
 2. **Most of the climb is the native heap:** ${Math.round(first.nativeHeap)} MB at the start, ${heap(1)} MB in minute 2, ${heap(4)} MB in minute 5. Android keeps the pixels of photos there. \`expo-image\` keeps shown photos in memory, up to a limit. We did not change that limit. The default of its library (Glide) is two screens full of pixels, about 20 MB here. So the photo cache explains a part of the climb, not all of it.
 3. **The rest is "private other", which has the JS memory in it:** ${Math.round(first.privateOther)} MB at the start, ${rest(2)} MB in minute 3, ${rest(4)} MB in minute 5. This fits what the code keeps. The list goes further down in each round, and every loaded page of 100 cards stays in memory for 30 minutes after its last use. An opened card stays for 24 hours. The catalogue has 1,993 cards, so the pages have an end. We did not take a heap snapshot to prove this.
 4. **The list itself does not grow.** FlashList uses the same rows again: ${rangeFrom('ours', 1, 'views').join(' to ')} views after the first minute, against ${rangeFrom('starter', 1, 'views').join(' to ')} in the starter.
@@ -356,7 +418,7 @@ ${failedRuns('sustained')}`);
 
 **Is there a leak?** Five minutes cannot answer that. A straight line through our samples gives ${trend('ours', 1)} MB per minute after the first minute, and ${trend('ours', 3)} after the third. The starter has ${trend('starter', 1)} and ${trend('starter', 3)}. But two of our samples next to each other differ by up to ${biggestStep('ours', 2).toFixed(0)} MB after the second minute, so a trend this small is not certain. After the loop, ours gave back ${Math.round(long.ours.endMb - long.ours.settledMb)} MB, so not all of the growth is a leak. A slow leak of 1 or 2 MB per minute is still possible. A longer run was not done.
 
-**Compared with the starter:** the level is about the same. We did not make memory lower. The starter's memory also stops growing after the first minute, so these 5 minutes do not show the complaint "slower the longer I use it".
+**Compared with the starter:** the level is about the same. We did not make memory lower. The starter's trend after the first minute is small too (${trend('starter', 1)} MB per minute), so these 5 minutes do not show the complaint "slower the longer I use it".
 
 **Not in this chart:** graphics memory. \`dumpsys meminfo\` reports 0 for it on this emulator. The rows "drawing memory" above are a second source, and there ours needs more in the challenge.`);
   }
@@ -364,33 +426,43 @@ ${failedRuns('sustained')}`);
 
 if (official) {
   const cell = (pathName, value, digits = 0) => BUILDS.map((build) => middle(runsOf(build, pathName), value).toFixed(digits));
-  const versus = (name, [before, after], unit) => `| ${name} | ${before}${unit} | ${after}${unit} |`;
+  // Only the rows where ours really is higher.
+  const versus = (name, both, unit) => {
+    const [before, after] = both.map(Number);
+    return after > before ? [`| ${name} | ${thousandsOr(both[0])}${unit} | ${thousandsOr(both[1])}${unit} |`] : [];
+  };
+  const thousandsOr = (value) => (Number(value) >= 1000 ? thousands(Number(value)) : value);
   const extra = (key) => {
     const [before, after] = cell('challenge', (run) => run.cpuMs[key]);
     return after - before;
   };
+  const jank = spreads('challenge', (run) => run.gfx.jankyPercent);
+  const [p50Before, p50After] = BUILDS.map((build) => pooledPercentile(runsOf(build, 'fling'), 50));
   const pooled = (pathName, p) => BUILDS.map((build) => pooledPercentile(runsOf(build, pathName), p));
   parts.push(`## Where ours is worse, and why
 
 | | Starter | Ours |
 |---|---|---|
 ${[
-    versus('Cold start, first frame', BUILDS.map((build) => data[build].paths.coldstart.total.median), ' ms'),
+    versus('Cold start, first frame', cold('total').map((one) => one.median), ' ms'),
+    versus('Cold start, first screen is drawn', cold('visible').map((one) => one.median), ' ms'),
+    versus('Challenge, janky frames', jank.map((one) => one.median), '%'),
     versus('Challenge, frame time p90', pooled('challenge', 90), ' ms'),
     versus('Challenge, frame time p99', pooled('challenge', 99), ' ms'),
-    versus('Challenge, CPU time of the whole app', cell('challenge', (run) => run.cpuMs.total).map(Number).map(thousands), ' ms'),
+    versus('Challenge, CPU time of the whole app', cell('challenge', (run) => run.cpuMs.total), ' ms'),
     versus('Challenge, CPU time of the UI thread', cell('challenge', (run) => run.cpuMs.ui), ' ms'),
     versus('Challenge, memory after (PSS)', cell('challenge', (run) => run.memoryAfter.totalPss), ' MB'),
     versus('Challenge, drawing memory after', cell('challenge', (run) => run.gfx.gpuCacheMb), ' MB'),
     versus('Collection, frame time p50', pooled('fling', 50), ' ms'),
-    versus('Collection, CPU time of the RenderThread', cell('fling', (run) => run.cpuMs.render).map(Number).map(thousands), ' ms'),
+    versus('Collection, CPU time of the RenderThread', cell('fling', (run) => run.cpuMs.render), ' ms'),
     versus('APK', BUILDS.map((build) => mb(phones[build].apk.bytes)), ' MB'),
-  ].join('\n')}
+  ].flat().join('\n')}
 
 - **Challenge, more to draw:** the starter moves one plain card. Ours has the top card, the next one behind it, a third one that loads its photo unseen, a card that shows the result, and three keys that react to the finger.
 - **Challenge, a slower way to move things:** Reanimated sends each animated frame through React Native's normal update (Fabric), on the UI thread. The UI thread has ${extra('ui')} of the ${extra('total')} ms that ours needs more. So this is the likely reason, but we did not prove it. Reanimated has a setting that avoids it (\`ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS\`). We left it off, because its docs warn that a \`Pressable\` inside a moving view can lose its press, and we have those. What we get for this cost: a swipe that does not wait for JS.
-- **Challenge, janky frames:** the medians are ${BUILDS.map((build) => `${spread(runsOf(build, 'challenge').map((run) => run.gfx.jankyPercent), 2).median}%`).join(' and ')}. Ours is a little higher, but the runs overlap, so this is no clear difference.
-- **Collection:** the tiles are larger and turned, and their photos are there when the list stops. This is the likely reason, not a proven one. The middle frame is 1 ms slower, but the slow frames are nearly gone.
+- **Challenge, janky frames:** the medians are ${jank.map((one) => `${one.median}%`).join(' and ')}. ${verdict(jank) === 'same' ? 'The runs overlap, so this is no clear difference.' : `The runs do not overlap, so ours is ${verdict(jank)}.`}
+- **Collection:** the tiles are larger and turned, and their photos are there when the list stops. This is the likely reason, not a proven one. The middle frame takes ${p50After} ms against ${p50Before} ms. But frames over 33 ms are ${share(runsOf('ours', 'fling'), 'over33')}, against ${share(runsOf('starter', 'fling'), 'over33')}.
+- **First screen:** Today's parts wait for the end of the splash. That is a choice: see [Cold start](#cold-start).
 - **First frame:** we did not measure the cause. Likely it is the larger app: more native libraries to load and a larger JS file (4.3 MB against 3.5 MB in the APK).
 - **APK:** the new native libraries (such as MMKV, SVG, AVIF and GIF pictures) are 10.8 of the 12.8 MB difference. Both APKs have every library twice, for \`arm64-v8a\` and \`x86_64\`, so each new one counts twice.
 
@@ -399,9 +471,9 @@ What we already changed to lower the cost of the challenge, with numbers: [TESTI
 
 parts.push(`## Read this before you use the numbers
 
-- **Frames never drawn are in no percentage.** That is why the gap and the number of frames during a finger movement are in the tables.
+${official ? `- **Compare the two columns of this run, not two runs.** The same APK of ours needed 920 ms of UI thread time for the challenge in a morning run and 1050 ms in an evening run. In that evening, three of our builds, measured one after the other, were within 5% of each other (1050, 1070 and 1090 ms).\n` : ''}- **Frames never drawn are in no percentage.** That is why the gap and the number of frames during a finger movement are in the tables.
 - **Android's two ways to count differ.** These tables use its own histogram, which has every frame. The single rows (\`framestats\`) give times that are some milliseconds higher.
-- **Drawing memory** is "Total GPU memory usage" of \`dumpsys gfxinfo\`. Most of it is cache that Android can free. It does not count everything on the graphics card.
+- **Drawing memory** is "Total GPU memory usage" of \`dumpsys gfxinfo\`. Most of it is cache that Android can free. It does not count everything on the graphics card.${official ? ` It also changes from run to run: after the collection ours had 106 MB in an earlier run and ${Math.round(middle(runsOf('ours', 'fling'), (run) => run.gfx.gpuCacheMb))} MB in this one. We do not know why, so we claim no gain.` : ''}
 - **Sizes:** the APK in millions of bytes. Memory and downloads in units of 1,048,576 bytes.`);
 
 const file = path.join(out, 'RESULTS.md');

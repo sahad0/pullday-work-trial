@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-25T02:19:12.079Z",
+  "date": "2026-12-25T17:32:14.252Z",
   "serial": "emulator-5556",
   "model": "sdk_gphone64_x86_64",
   "sdk": 34,
@@ -16,7 +16,7 @@
   "glesDriver": "emulation",
   "emulator": true,
   "emulatorVersion": "37.3.10.0",
-  "animationScale": "not set (1)",
+  "animationScale": "1",
   "compileMode": "verify",
   "compileResult": "Success",
   "compileState": "[status=verify] [reason=cmdline]",

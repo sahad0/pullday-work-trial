@@ -14,76 +14,77 @@
 <line x1="56" x2="670" y1="92" y2="92" stroke="#e6e6e6"/>
 <text x="48.0" y="96.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">300</text>
 <text x="56.0" y="356.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">0</text>
-<text x="178.8" y="356.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">1</text>
-<text x="301.6" y="356.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">2</text>
-<text x="424.4" y="356.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">3</text>
-<text x="547.2" y="356.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">4</text>
-<text x="670.0" y="356.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">5</text>
+<text x="174.8" y="356.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">1</text>
+<text x="293.7" y="356.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">2</text>
+<text x="412.5" y="356.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">3</text>
+<text x="531.4" y="356.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">4</text>
+<text x="650.2" y="356.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">5</text>
 <text x="363.0" y="374.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">minutes</text>
-<polyline fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" points="56.2,229.9 76.5,177.8 96.9,178.5 117.4,168.5 137.9,147.1 158.3,161.8 178.8,149.3 199.3,167.0 219.7,157.0 240.2,155.3 260.7,163.5 281.1,154.6 301.6,158.0 322.1,166.5 342.5,158.6 363.0,159.3 383.5,153.2 403.9,161.6 424.4,161.1 444.9,158.2 465.3,159.6 485.8,157.1 506.3,158.6 526.7,155.3 547.2,157.1 567.7,158.1 588.1,156.3 608.6,160.3 629.1,158.3 649.5,161.2 670.0,163.6"/>
-<circle cx="56.2" cy="229.9" r="6" fill="transparent"><title>Starter, 0.0 min: 130.4 MB</title></circle>
-<circle cx="76.5" cy="177.8" r="6" fill="transparent"><title>Starter, 0.2 min: 194.5 MB</title></circle>
-<circle cx="96.9" cy="178.5" r="6" fill="transparent"><title>Starter, 0.3 min: 193.6 MB</title></circle>
-<circle cx="117.4" cy="168.5" r="6" fill="transparent"><title>Starter, 0.5 min: 205.9 MB</title></circle>
-<circle cx="137.9" cy="147.1" r="6" fill="transparent"><title>Starter, 0.7 min: 232.3 MB</title></circle>
-<circle cx="158.3" cy="161.8" r="6" fill="transparent"><title>Starter, 0.8 min: 214.2 MB</title></circle>
-<circle cx="178.8" cy="149.3" r="6" fill="transparent"><title>Starter, 1.0 min: 229.5 MB</title></circle>
-<circle cx="199.3" cy="167.0" r="6" fill="transparent"><title>Starter, 1.2 min: 207.8 MB</title></circle>
-<circle cx="219.7" cy="157.0" r="6" fill="transparent"><title>Starter, 1.3 min: 220.1 MB</title></circle>
-<circle cx="240.2" cy="155.3" r="6" fill="transparent"><title>Starter, 1.5 min: 222.2 MB</title></circle>
-<circle cx="260.7" cy="163.5" r="6" fill="transparent"><title>Starter, 1.7 min: 212.1 MB</title></circle>
-<circle cx="281.1" cy="154.6" r="6" fill="transparent"><title>Starter, 1.8 min: 223 MB</title></circle>
-<circle cx="301.6" cy="158.0" r="6" fill="transparent"><title>Starter, 2.0 min: 218.9 MB</title></circle>
-<circle cx="322.1" cy="166.5" r="6" fill="transparent"><title>Starter, 2.2 min: 208.4 MB</title></circle>
-<circle cx="342.5" cy="158.6" r="6" fill="transparent"><title>Starter, 2.3 min: 218.1 MB</title></circle>
-<circle cx="363.0" cy="159.3" r="6" fill="transparent"><title>Starter, 2.5 min: 217.3 MB</title></circle>
-<circle cx="383.5" cy="153.2" r="6" fill="transparent"><title>Starter, 2.7 min: 224.7 MB</title></circle>
-<circle cx="403.9" cy="161.6" r="6" fill="transparent"><title>Starter, 2.8 min: 214.4 MB</title></circle>
-<circle cx="424.4" cy="161.1" r="6" fill="transparent"><title>Starter, 3.0 min: 215.1 MB</title></circle>
-<circle cx="444.9" cy="158.2" r="6" fill="transparent"><title>Starter, 3.2 min: 218.6 MB</title></circle>
-<circle cx="465.3" cy="159.6" r="6" fill="transparent"><title>Starter, 3.3 min: 216.9 MB</title></circle>
-<circle cx="485.8" cy="157.1" r="6" fill="transparent"><title>Starter, 3.5 min: 220 MB</title></circle>
-<circle cx="506.3" cy="158.6" r="6" fill="transparent"><title>Starter, 3.7 min: 218.1 MB</title></circle>
-<circle cx="526.7" cy="155.3" r="6" fill="transparent"><title>Starter, 3.8 min: 222.2 MB</title></circle>
-<circle cx="547.2" cy="157.1" r="6" fill="transparent"><title>Starter, 4.0 min: 220 MB</title></circle>
-<circle cx="567.7" cy="158.1" r="6" fill="transparent"><title>Starter, 4.2 min: 218.7 MB</title></circle>
-<circle cx="588.1" cy="156.3" r="6" fill="transparent"><title>Starter, 4.3 min: 221 MB</title></circle>
-<circle cx="608.6" cy="160.3" r="6" fill="transparent"><title>Starter, 4.5 min: 216 MB</title></circle>
-<circle cx="629.1" cy="158.3" r="6" fill="transparent"><title>Starter, 4.7 min: 218.5 MB</title></circle>
-<circle cx="649.5" cy="161.2" r="6" fill="transparent"><title>Starter, 4.8 min: 214.9 MB</title></circle>
-<circle cx="670.0" cy="163.6" r="6" fill="transparent"><title>Starter, 5.0 min: 212 MB</title></circle>
-<text x="678.0" y="172.2" font-size="12" fill="#191919" text-anchor="start" font-weight="400">Starter 212</text>
-<polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" points="56.0,226.5 76.5,184.6 96.9,176.1 117.4,182.7 137.9,182.5 158.3,162.4 178.8,172.0 199.3,171.7 219.7,158.9 240.2,156.5 260.7,157.1 281.1,164.5 301.6,167.4 322.1,166.3 342.5,163.7 363.0,159.7 383.5,154.1 403.9,160.2 424.4,156.7 444.9,160.4 465.3,165.5 485.8,163.6 506.3,156.1 526.7,157.5 547.2,155.4 567.7,160.4 588.1,157.6 608.6,161.7 629.1,165.8 649.5,153.2 670.0,156.8"/>
-<circle cx="56.0" cy="226.5" r="6" fill="transparent"><title>Ours, 0.0 min: 134.6 MB</title></circle>
-<circle cx="76.5" cy="184.6" r="6" fill="transparent"><title>Ours, 0.2 min: 186.2 MB</title></circle>
-<circle cx="96.9" cy="176.1" r="6" fill="transparent"><title>Ours, 0.3 min: 196.6 MB</title></circle>
-<circle cx="117.4" cy="182.7" r="6" fill="transparent"><title>Ours, 0.5 min: 188.5 MB</title></circle>
-<circle cx="137.9" cy="182.5" r="6" fill="transparent"><title>Ours, 0.7 min: 188.7 MB</title></circle>
-<circle cx="158.3" cy="162.4" r="6" fill="transparent"><title>Ours, 0.8 min: 213.5 MB</title></circle>
-<circle cx="178.8" cy="172.0" r="6" fill="transparent"><title>Ours, 1.0 min: 201.7 MB</title></circle>
-<circle cx="199.3" cy="171.7" r="6" fill="transparent"><title>Ours, 1.2 min: 202 MB</title></circle>
-<circle cx="219.7" cy="158.9" r="6" fill="transparent"><title>Ours, 1.3 min: 217.7 MB</title></circle>
-<circle cx="240.2" cy="156.5" r="6" fill="transparent"><title>Ours, 1.5 min: 220.7 MB</title></circle>
-<circle cx="260.7" cy="157.1" r="6" fill="transparent"><title>Ours, 1.7 min: 219.9 MB</title></circle>
-<circle cx="281.1" cy="164.5" r="6" fill="transparent"><title>Ours, 1.8 min: 210.8 MB</title></circle>
-<circle cx="301.6" cy="167.4" r="6" fill="transparent"><title>Ours, 2.0 min: 207.3 MB</title></circle>
-<circle cx="322.1" cy="166.3" r="6" fill="transparent"><title>Ours, 2.2 min: 208.7 MB</title></circle>
-<circle cx="342.5" cy="163.7" r="6" fill="transparent"><title>Ours, 2.3 min: 211.8 MB</title></circle>
-<circle cx="363.0" cy="159.7" r="6" fill="transparent"><title>Ours, 2.5 min: 216.8 MB</title></circle>
-<circle cx="383.5" cy="154.1" r="6" fill="transparent"><title>Ours, 2.7 min: 223.7 MB</title></circle>
-<circle cx="403.9" cy="160.2" r="6" fill="transparent"><title>Ours, 2.8 min: 216.1 MB</title></circle>
-<circle cx="424.4" cy="156.7" r="6" fill="transparent"><title>Ours, 3.0 min: 220.4 MB</title></circle>
-<circle cx="444.9" cy="160.4" r="6" fill="transparent"><title>Ours, 3.2 min: 215.9 MB</title></circle>
-<circle cx="465.3" cy="165.5" r="6" fill="transparent"><title>Ours, 3.3 min: 209.6 MB</title></circle>
-<circle cx="485.8" cy="163.6" r="6" fill="transparent"><title>Ours, 3.5 min: 212 MB</title></circle>
-<circle cx="506.3" cy="156.1" r="6" fill="transparent"><title>Ours, 3.7 min: 221.2 MB</title></circle>
-<circle cx="526.7" cy="157.5" r="6" fill="transparent"><title>Ours, 3.8 min: 219.5 MB</title></circle>
-<circle cx="547.2" cy="155.4" r="6" fill="transparent"><title>Ours, 4.0 min: 222 MB</title></circle>
-<circle cx="567.7" cy="160.4" r="6" fill="transparent"><title>Ours, 4.2 min: 215.9 MB</title></circle>
-<circle cx="588.1" cy="157.6" r="6" fill="transparent"><title>Ours, 4.3 min: 219.4 MB</title></circle>
-<circle cx="608.6" cy="161.7" r="6" fill="transparent"><title>Ours, 4.5 min: 214.3 MB</title></circle>
-<circle cx="629.1" cy="165.8" r="6" fill="transparent"><title>Ours, 4.7 min: 209.3 MB</title></circle>
-<circle cx="649.5" cy="153.2" r="6" fill="transparent"><title>Ours, 4.8 min: 224.8 MB</title></circle>
-<circle cx="670.0" cy="156.8" r="6" fill="transparent"><title>Ours, 5.0 min: 220.3 MB</title></circle>
-<text x="678.0" y="156.2" font-size="12" fill="#191919" text-anchor="start" font-weight="400">Ours 220</text>
+<polyline fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" points="56.0,201.3 75.8,170.6 95.6,168.5 115.4,163.4 135.2,156.8 155.0,169.8 174.8,145.4 194.6,164.9 214.5,157.0 234.3,162.3 254.1,166.5 273.9,155.7 293.7,159.8 313.5,154.1 333.3,158.3 353.1,161.9 372.9,137.5 392.7,146.7 412.5,167.8 432.3,146.1 452.1,154.9 471.9,149.9 491.7,149.7 511.5,157.6 531.4,153.3 551.2,160.9 571.0,163.9 590.8,156.1 610.6,154.4 630.4,142.0 650.2,158.9"/>
+<circle cx="56.0" cy="201.3" r="6" fill="transparent"><title>Starter, 0.0 min: 165.6 MB</title></circle>
+<circle cx="75.8" cy="170.6" r="6" fill="transparent"><title>Starter, 0.2 min: 203.3 MB</title></circle>
+<circle cx="95.6" cy="168.5" r="6" fill="transparent"><title>Starter, 0.3 min: 206 MB</title></circle>
+<circle cx="115.4" cy="163.4" r="6" fill="transparent"><title>Starter, 0.5 min: 212.2 MB</title></circle>
+<circle cx="135.2" cy="156.8" r="6" fill="transparent"><title>Starter, 0.7 min: 220.3 MB</title></circle>
+<circle cx="155.0" cy="169.8" r="6" fill="transparent"><title>Starter, 0.8 min: 204.3 MB</title></circle>
+<circle cx="174.8" cy="145.4" r="6" fill="transparent"><title>Starter, 1.0 min: 234.4 MB</title></circle>
+<circle cx="194.6" cy="164.9" r="6" fill="transparent"><title>Starter, 1.2 min: 210.4 MB</title></circle>
+<circle cx="214.5" cy="157.0" r="6" fill="transparent"><title>Starter, 1.3 min: 220.1 MB</title></circle>
+<circle cx="234.3" cy="162.3" r="6" fill="transparent"><title>Starter, 1.5 min: 213.6 MB</title></circle>
+<circle cx="254.1" cy="166.5" r="6" fill="transparent"><title>Starter, 1.7 min: 208.4 MB</title></circle>
+<circle cx="273.9" cy="155.7" r="6" fill="transparent"><title>Starter, 1.8 min: 221.7 MB</title></circle>
+<circle cx="293.7" cy="159.8" r="6" fill="transparent"><title>Starter, 2.0 min: 216.7 MB</title></circle>
+<circle cx="313.5" cy="154.1" r="6" fill="transparent"><title>Starter, 2.2 min: 223.6 MB</title></circle>
+<circle cx="333.3" cy="158.3" r="6" fill="transparent"><title>Starter, 2.3 min: 218.5 MB</title></circle>
+<circle cx="353.1" cy="161.9" r="6" fill="transparent"><title>Starter, 2.5 min: 214 MB</title></circle>
+<circle cx="372.9" cy="137.5" r="6" fill="transparent"><title>Starter, 2.7 min: 244.1 MB</title></circle>
+<circle cx="392.7" cy="146.7" r="6" fill="transparent"><title>Starter, 2.8 min: 232.8 MB</title></circle>
+<circle cx="412.5" cy="167.8" r="6" fill="transparent"><title>Starter, 3.0 min: 206.8 MB</title></circle>
+<circle cx="432.3" cy="146.1" r="6" fill="transparent"><title>Starter, 3.2 min: 233.5 MB</title></circle>
+<circle cx="452.1" cy="154.9" r="6" fill="transparent"><title>Starter, 3.3 min: 222.7 MB</title></circle>
+<circle cx="471.9" cy="149.9" r="6" fill="transparent"><title>Starter, 3.5 min: 228.8 MB</title></circle>
+<circle cx="491.7" cy="149.7" r="6" fill="transparent"><title>Starter, 3.7 min: 229 MB</title></circle>
+<circle cx="511.5" cy="157.6" r="6" fill="transparent"><title>Starter, 3.8 min: 219.4 MB</title></circle>
+<circle cx="531.4" cy="153.3" r="6" fill="transparent"><title>Starter, 4.0 min: 224.6 MB</title></circle>
+<circle cx="551.2" cy="160.9" r="6" fill="transparent"><title>Starter, 4.2 min: 215.3 MB</title></circle>
+<circle cx="571.0" cy="163.9" r="6" fill="transparent"><title>Starter, 4.3 min: 211.6 MB</title></circle>
+<circle cx="590.8" cy="156.1" r="6" fill="transparent"><title>Starter, 4.5 min: 221.2 MB</title></circle>
+<circle cx="610.6" cy="154.4" r="6" fill="transparent"><title>Starter, 4.7 min: 223.3 MB</title></circle>
+<circle cx="630.4" cy="142.0" r="6" fill="transparent"><title>Starter, 4.8 min: 238.5 MB</title></circle>
+<circle cx="650.2" cy="158.9" r="6" fill="transparent"><title>Starter, 5.0 min: 217.8 MB</title></circle>
+<text x="658.2" y="154.9" font-size="12" fill="#191919" text-anchor="start" font-weight="400">Starter 218</text>
+<polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" points="56.0,207.2 75.8,187.1 95.6,177.8 115.4,184.5 135.2,182.2 155.0,171.7 174.8,163.7 194.6,172.8 214.5,164.5 234.3,161.8 254.1,157.1 273.9,165.6 293.7,157.1 313.5,166.5 333.3,161.5 353.1,154.7 372.9,156.9 392.7,156.7 412.5,151.5 432.3,159.0 452.1,159.8 471.9,163.3 491.7,154.3 511.5,146.2 531.4,158.3 551.2,151.3 571.0,154.5 590.8,167.3 610.6,164.2 630.4,159.4 650.2,160.0 670.0,158.9"/>
+<circle cx="56.0" cy="207.2" r="6" fill="transparent"><title>Ours, 0.0 min: 158.4 MB</title></circle>
+<circle cx="75.8" cy="187.1" r="6" fill="transparent"><title>Ours, 0.2 min: 183.1 MB</title></circle>
+<circle cx="95.6" cy="177.8" r="6" fill="transparent"><title>Ours, 0.3 min: 194.5 MB</title></circle>
+<circle cx="115.4" cy="184.5" r="6" fill="transparent"><title>Ours, 0.5 min: 186.3 MB</title></circle>
+<circle cx="135.2" cy="182.2" r="6" fill="transparent"><title>Ours, 0.7 min: 189.1 MB</title></circle>
+<circle cx="155.0" cy="171.7" r="6" fill="transparent"><title>Ours, 0.8 min: 202 MB</title></circle>
+<circle cx="174.8" cy="163.7" r="6" fill="transparent"><title>Ours, 1.0 min: 211.9 MB</title></circle>
+<circle cx="194.6" cy="172.8" r="6" fill="transparent"><title>Ours, 1.2 min: 200.6 MB</title></circle>
+<circle cx="214.5" cy="164.5" r="6" fill="transparent"><title>Ours, 1.3 min: 210.9 MB</title></circle>
+<circle cx="234.3" cy="161.8" r="6" fill="transparent"><title>Ours, 1.5 min: 214.2 MB</title></circle>
+<circle cx="254.1" cy="157.1" r="6" fill="transparent"><title>Ours, 1.7 min: 219.9 MB</title></circle>
+<circle cx="273.9" cy="165.6" r="6" fill="transparent"><title>Ours, 1.8 min: 209.5 MB</title></circle>
+<circle cx="293.7" cy="157.1" r="6" fill="transparent"><title>Ours, 2.0 min: 219.9 MB</title></circle>
+<circle cx="313.5" cy="166.5" r="6" fill="transparent"><title>Ours, 2.2 min: 208.4 MB</title></circle>
+<circle cx="333.3" cy="161.5" r="6" fill="transparent"><title>Ours, 2.3 min: 214.6 MB</title></circle>
+<circle cx="353.1" cy="154.7" r="6" fill="transparent"><title>Ours, 2.5 min: 222.9 MB</title></circle>
+<circle cx="372.9" cy="156.9" r="6" fill="transparent"><title>Ours, 2.7 min: 220.2 MB</title></circle>
+<circle cx="392.7" cy="156.7" r="6" fill="transparent"><title>Ours, 2.8 min: 220.4 MB</title></circle>
+<circle cx="412.5" cy="151.5" r="6" fill="transparent"><title>Ours, 3.0 min: 226.8 MB</title></circle>
+<circle cx="432.3" cy="159.0" r="6" fill="transparent"><title>Ours, 3.2 min: 217.6 MB</title></circle>
+<circle cx="452.1" cy="159.8" r="6" fill="transparent"><title>Ours, 3.3 min: 216.6 MB</title></circle>
+<circle cx="471.9" cy="163.3" r="6" fill="transparent"><title>Ours, 3.5 min: 212.3 MB</title></circle>
+<circle cx="491.7" cy="154.3" r="6" fill="transparent"><title>Ours, 3.7 min: 223.4 MB</title></circle>
+<circle cx="511.5" cy="146.2" r="6" fill="transparent"><title>Ours, 3.8 min: 233.4 MB</title></circle>
+<circle cx="531.4" cy="158.3" r="6" fill="transparent"><title>Ours, 4.0 min: 218.5 MB</title></circle>
+<circle cx="551.2" cy="151.3" r="6" fill="transparent"><title>Ours, 4.2 min: 227.1 MB</title></circle>
+<circle cx="571.0" cy="154.5" r="6" fill="transparent"><title>Ours, 4.3 min: 223.1 MB</title></circle>
+<circle cx="590.8" cy="167.3" r="6" fill="transparent"><title>Ours, 4.5 min: 207.4 MB</title></circle>
+<circle cx="610.6" cy="164.2" r="6" fill="transparent"><title>Ours, 4.7 min: 211.2 MB</title></circle>
+<circle cx="630.4" cy="159.4" r="6" fill="transparent"><title>Ours, 4.8 min: 217.1 MB</title></circle>
+<circle cx="650.2" cy="160.0" r="6" fill="transparent"><title>Ours, 5.0 min: 216.4 MB</title></circle>
+<circle cx="670.0" cy="158.9" r="6" fill="transparent"><title>Ours, 5.2 min: 217.7 MB</title></circle>
+<text x="678.0" y="170.9" font-size="12" fill="#191919" text-anchor="start" font-weight="400">Ours 218</text>
 </svg>

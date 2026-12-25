@@ -8,44 +8,48 @@ Made by `perf/report.mjs` from `results/official-starter/starter/` and `results/
 
 | | Starter (before) | Ours (after) |
 |---|---|---|
-| Collection: janky frames | 14.73% (9.11–18.1) | 3.23% (2.96–3.78) |
-| Collection: frame time p50 / p90 / p99 | 21 / 36 / 105 ms | 22 / 27 / 32 ms |
-| Collection: downloaded per run | 63.3 MB (57.5–67.3) | 0 MB (0–0.3) |
-| Challenge: janky frames | 3.95% (3.67–4.29) | 4.19% (4–5.01) |
-| Challenge: frame time p50 / p90 / p99 | 9 / 17 / 20 ms | 11 / 21 / 31 ms |
-| Challenge: CPU time, whole app | 1770 ms (1760–1890) | 2550 ms (2520–2760) |
+| Collection: janky frames | 11.52% (9.78–13.47) | 3.2% (3.19–3.47) |
+| Collection: frame time p50 / p90 / p99 | 22 / 34 / 65 ms | 25 / 28 / 32 ms |
+| Collection: downloaded per run | 55.5 MB (50.8–60.6) | 0 MB (0–0.2) |
+| Challenge: janky frames | 3.61% (3.48–3.82) | 4.51% (4.21–4.98) |
+| Challenge: frame time p50 / p90 / p99 | 15 / 18 / 18 ms | 16 / 24 / 34 ms |
+| Challenge: CPU time, whole app | 1650 ms (1510–1810) | 2920 ms (2910–2930) |
 | Fast second swipe grades one card | 0 of 4 tries (2, 2, 2, 2) | 4 of 4 tries (1, 1, 1, 1) |
 | Short fast flick counts | 0 of 4 tries (0, 0, 0, 0) | 4 of 4 tries (1, 1, 1, 1) |
-| Cold start: first frame | 373 ms (308–529) | 531 ms (506–637) |
-| Cold start: first screen is drawn | 1247 ms (1059–1393) | 1118 ms (1013–1517) |
-| Long run: memory in the last minute | 219 MB | 219 MB |
-| Long run: downloaded | 1,700 MB | 15 MB |
+| Cold start: first frame | 387 ms (332–521) | 636 ms (540–828) |
+| Cold start: first screen is drawn | 1356 ms (1019–1528) | 1883 ms (1730–1923) |
+| Long run: memory in the last minute | 221 MB | 217 MB |
+| Long run: downloaded | 1,772 MB | 15 MB |
 | APK | 53.8 MB | 66.6 MB |
 
 Medians, with the lowest and highest run in brackets. For the two swipe rows, the brackets have the number of cards graded in each try.
 
-**Better:** the collection, the swipes that count, and the data that is downloaded. **Worse:** the first frame, the work of the challenge, and the APK size. **About the same:** memory in the long run, janky frames in the challenge, and the time until the first screen is drawn. The reasons are in [Where ours is worse](#where-ours-is-worse-and-why).
+- **Better:** janky frames in the collection, the slowest frames of the collection (p99), the CPU time of the collection, the data that is downloaded, fast second swipes and short flicks.
+- **Worse:** janky frames in the challenge, the slowest frames of the challenge (p99), the CPU time of the challenge, the memory in the challenge, the first frame, the time until the first screen is drawn and the APK size.
+- **About the same (the ranges overlap):** the memory at the end of the long run.
+
+The reasons are in [Where ours is worse](#where-ours-is-worse-and-why).
 
 ## Device and builds
 
 | | Starter (before) | Ours (after) |
 |---|---|---|
-| Measured | 2026-12-25 02:19 UTC | 2026-12-25 02:51 UTC |
+| Measured | 2026-12-25 17:32 UTC | 2026-12-25 17:51 UTC |
 | Device | Emulator, sdk_gphone64_x86_64, API 34, 1080x2400 at 420 dpi, 60 Hz | Emulator, sdk_gphone64_x86_64, API 34, 1080x2400 at 420 dpi, 60 Hz |
 | CPU cores | 2 | 2 |
-| RAM seen by Android (`MemTotal`) | 2,534,552 kB | 2,534,552 kB |
+| RAM seen by Android (`MemTotal`) | 2,534,552 kB | 2,534,556 kB |
 | Emulator version | 37.3.10.0 | 37.3.10.0 |
 | Drawn by | Google (NVIDIA Corporation), Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 5060/PCIe/SSE2), OpenGL ES 3.1 (4.5.0 NVIDIA 621.24) | Google (NVIDIA Corporation), Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 5060/PCIe/SSE2), OpenGL ES 3.1 (4.5.0 NVIDIA 621.24) |
 | Compile state | `[status=verify] [reason=cmdline]` | `[status=verify] [reason=cmdline]` |
 | Build | Release | Release |
-| APK | pullday-starter-release.apk, 53,831,901 bytes | pullday-release-final.apk, 66,637,817 bytes |
-| SHA-256 | `34a936548de245e4…` | `1ba25e0f6c70918b…` |
-| Control: Android Settings, frame time p90, at the start and after each path | 20 · 17 · 18 · 18 · 17 · 18 · 18 ms | 17 · 17 · 18 · 17 · 17 · 21 · 17 ms |
+| APK | pullday-starter-release.apk, 53,831,901 bytes | pullday-release-final4.apk, 66,616,218 bytes |
+| SHA-256 | `34a936548de245e4…` | `86fdc949725b94fc…` |
+| Control: Android Settings, frame time p90, at the start and after each path | 21 · 17 · 18 · 17 · 18 · 18 · 17 ms | 18 · 18 · 18 · 18 · 19 · 20 · 18 ms |
 | Crashes and JS errors in the log | 0 | 0 |
 
 - **More RAM than your emulator.** You test with 2 GB. We set 2,048 MB, but emulator 37.3.10.0 raises it to its minimum for API 34, which is 2,560 MB.
 - **The PC's graphics card draws** (GPU mode `host`). With software drawing, all frame numbers change. We did not measure that.
-- **Same conditions for both:** the same emulator on the same morning, a cold boot and 60 seconds of waiting before each build, and a quiet PC. The control is the same scrolling in Android's own Settings. It shows that the emulator kept its speed.
+- **Same conditions for both:** the same emulator, one build after the other, a cold boot and 60 seconds of waiting before each build, and a quiet PC. The control is the same scrolling in Android's own Settings. It shows that the emulator kept its speed.
 - **Not a real phone.** Compare the two columns. Do not read the values as those of a phone.
 
 ## Frame times
@@ -60,26 +64,26 @@ Medians, with the lowest and highest run in brackets. For the two swipe rows, th
 
 | | Starter (before) | Ours (after) |
 |---|---|---|
-| **Janky frames**, median (lowest–highest run) | 14.73% (9.11–18.1) | 3.23% (2.96–3.78) |
-| Janky frames, each run | 9.11 · 18.1 · 17.46 · 14.73 · 11.36 % | 3.74 · 3.78 · 2.96 · 3.23 · 3.22 % |
-| **Frame time p50 / p90 / p99**, all runs together | 21 / 36 / 105 ms | 22 / 27 / 32 ms |
-| Frame time p90, each run | 31 · 46 · 38 · 34 · 40 ms | 29 · 27 · 26 · 25 · 26 ms |
-| Frame time p99, each run | 69 · 125 · 89 · 129 · 93 ms | 32 · 32 · 31 · 30 · 30 ms |
-| Frames over 16.7 ms | 1537 of 1982 (77.5%) | 1521 of 1861 (81.7%) |
-| Frames over 33 ms | 241 of 1982 (12.2%) | 3 of 1861 (0.2%) |
-| Frames drawn during one finger movement of 100 ms | 5 of about 6 | 6 of about 6 |
-| Longest time without a new frame while the finger moves, median and worst | 33 ms, 100 ms | 17 ms, 33 ms |
-| **CPU time, whole app**, median (lowest–highest run) | 5900 ms (5620–6300) | 3060 ms (3000–3140) |
-| – UI thread | 830 ms (740–870) | 750 ms (730–770) |
-| – RenderThread | 810 ms (750–960) | 1090 ms (1080–1120) |
-| – JS thread | 830 ms (780–850) | 540 ms (520–560) |
-| – Picture threads | 470 ms (430–530) | 240 ms (220–240) |
-| – All other threads | 3050 ms (2670–3330) | 450 ms (410–470) |
-| **Memory** (total PSS), before → after | 157 → 206 MB | 143 → 193 MB |
-| – Java heap / native heap, after | 16 / 103 MB | 14 / 96 MB |
-| – Drawing memory (`gfxinfo`, not in PSS here), after | 91 MB (69–104) | 106 MB (103–106) |
-| Downloaded per run (whole phone) | 63.3 MB (57.5–67.3) | 0 MB (0–0.3) |
-| PC busy during the runs | 44% (42–46) | 23% (21–26) |
+| **Janky frames**, median (lowest–highest run) | 11.52% (9.78–13.47) | 3.2% (3.19–3.47) |
+| Janky frames, each run | 9.78 · 13.47 · 11.48 · 11.52 · 12.13 % | 3.47 · 3.22 · 3.19 · 3.2 · 3.2 % |
+| **Frame time p50 / p90 / p99**, all runs together | 22 / 34 / 65 ms | 25 / 28 / 32 ms |
+| Frame time p90, each run | 34 · 36 · 38 · 32 · 34 ms | 29 · 28 · 29 · 28 · 28 ms |
+| Frame time p99, each run | 53 · 65 · 81 · 65 · 65 ms | 32 · 32 · 32 · 32 · 32 ms |
+| Frames over 16.7 ms | 1644 of 2107 (78.0%) | 1631 of 1874 (87.0%) |
+| Frames over 33 ms | 236 of 2107 (11.2%) | 10 of 1874 (0.5%) |
+| Frames drawn during one finger movement of 100 ms | 6 of about 6 | 6 of about 6 |
+| Longest time without a new frame while the finger moves, median and worst | 17 ms, 71 ms | 17 ms, 33 ms |
+| **CPU time, whole app**, median (lowest–highest run) | 6210 ms (5670–6350) | 3510 ms (3460–3550) |
+| – UI thread | 800 ms (770–870) | 930 ms (920–940) |
+| – RenderThread | 870 ms (800–990) | 1270 ms (1240–1310) |
+| – JS thread | 940 ms (870–1050) | 570 ms (550–580) |
+| – Picture threads | 480 ms (370–650) | 250 ms (250–260) |
+| – All other threads | 3040 ms (2710–3190) | 480 ms (450–530) |
+| **Memory** (total PSS), before → after | 155 → 204 MB | 160 → 189 MB |
+| – Java heap / native heap, after | 17 / 99 MB | 13 / 89 MB |
+| – Drawing memory (`gfxinfo`, not in PSS here), after | 93 MB (81–100) | 71 MB (70–72) |
+| Downloaded per run (whole phone) | 55.5 MB (50.8–60.6) | 0 MB (0–0.2) |
+| PC busy during the runs | 42% (31–45) | 17% (15–30) |
 | Measured runs | 5 | 5 |
 
 ### The screen after a hard fling is stopped
@@ -88,9 +92,9 @@ Medians, with the lowest and highest run in brackets. For the two swipe rows, th
 |---|---|---|
 | <img src="results/official-starter/starter/fling.stop-0s.png" width="250" alt="Starter, right after the stop"> | <img src="results/official-starter/starter/fling.stop-1s.png" width="250" alt="Starter, one second later"> | <img src="results/official-ours/ours/fling.stop-0s.png" width="250" alt="Ours, right after the stop"> |
 
-- **Starter:** no photo is there when the list stops. One second later, 5 of the 9 cards in the three main rows are still empty.
+- **Starter:** no photo is there when the list stops. In this run, none is there one second later either.
 - **Ours:** all photos are there at once.
-- **Why:** each tile of the starter loads the full photo. It downloaded about 63 MB in every run, also when it had shown the same photos before. Ours loads small copies (360 px) and keeps them on the phone.
+- **Why:** each tile of the starter loads the full photo. It downloaded about 56 MB in every run, also when it had shown the same photos before. Ours loads small copies (360 px) and keeps them on the phone.
 - **Limit:** this is one screenshot moment for each build. Ours had shown these photos before, in the warm-up. The first visit to a part of the list, with an empty cache, was not measured on its own.
 
 ## Challenge: 8 swipes
@@ -99,26 +103,26 @@ Left, right and up, 190 dp in 250 ms, with fixed pauses. Every run is a new chal
 
 | | Starter (before) | Ours (after) |
 |---|---|---|
-| **Janky frames**, median (lowest–highest run) | 3.95% (3.67–4.29) | 4.19% (4–5.01) |
-| Janky frames, each run | 4.29 · 3.98 · 3.71 · 3.67 · 3.95 % | 4.47 · 4.03 · 5.01 · 4.19 · 4 % |
-| **Frame time p50 / p90 / p99**, all runs together | 9 / 17 / 20 ms | 11 / 21 / 31 ms |
-| Frame time p90, each run | 18 · 17 · 17 · 17 · 18 ms | 21 · 19 · 21 · 21 · 22 ms |
-| Frame time p99, each run | 22 · 18 · 18 · 18 · 22 ms | 31 · 30 · 32 · 32 · 32 ms |
-| Frames over 16.7 ms | 596 of 1760 (33.9%) | 780 of 2005 (38.9%) |
-| Frames over 33 ms | 0 of 1760 (0.0%) | 7 of 2005 (0.3%) |
+| **Janky frames**, median (lowest–highest run) | 3.61% (3.48–3.82) | 4.51% (4.21–4.98) |
+| Janky frames, each run | 3.51 · 3.48 · 3.82 · 3.61 · 3.64 % | 4.48 · 4.98 · 4.21 · 4.51 · 4.71 % |
+| **Frame time p50 / p90 / p99**, all runs together | 15 / 18 / 18 ms | 16 / 24 / 34 ms |
+| Frame time p90, each run | 18 · 18 · 18 · 17 · 17 ms | 25 · 23 · 24 · 22 · 24 ms |
+| Frame time p99, each run | 19 · 18 · 18 · 18 · 18 ms | 36 · 32 · 34 · 34 · 36 ms |
+| Frames over 16.7 ms | 620 of 1605 (38.6%) | 985 of 2010 (49.0%) |
+| Frames over 33 ms | 0 of 1605 (0.0%) | 30 of 2010 (1.5%) |
 | Frames drawn during one finger movement of 250 ms | 14 of about 15 | 15 of about 15 |
-| Longest time without a new frame while the finger moves, median and worst | 26 ms, 34 ms | 17 ms, 50 ms |
-| **CPU time, whole app**, median (lowest–highest run) | 1770 ms (1760–1890) | 2550 ms (2520–2760) |
-| – UI thread | 390 ms (370–390) | 920 ms (900–940) |
-| – RenderThread | 810 ms (810–840) | 950 ms (940–1190) |
-| – JS thread | 310 ms (300–320) | 370 ms (360–400) |
-| – Picture threads | 160 ms (150–180) | 150 ms (130–150) |
-| – All other threads | 100 ms (70–200) | 160 ms (150–170) |
-| **Memory** (total PSS), before → after | 83 → 139 MB | 149 → 171 MB |
-| – Java heap / native heap, after | 8 / 65 MB | 10 / 72 MB |
-| – Drawing memory (`gfxinfo`, not in PSS here), after | 55 MB | 107 MB (100–108) |
-| Downloaded per run (whole phone) | 0 MB (0–2.6) | 0 MB |
-| PC busy during the runs | 23% (21–24) | 20% (18–22) |
+| Longest time without a new frame while the finger moves, median and worst | 27 ms, 35 ms | 17 ms, 47 ms |
+| **CPU time, whole app**, median (lowest–highest run) | 1650 ms (1510–1810) | 2920 ms (2910–2930) |
+| – UI thread | 380 ms (370–410) | 1150 ms (1140–1170) |
+| – RenderThread | 740 ms (680–780) | 1050 ms (1040–1060) |
+| – JS thread | 320 ms (310–340) | 410 ms (390–440) |
+| – Picture threads | 120 ms (80–120) | 150 ms (140–150) |
+| – All other threads | 90 ms (70–200) | 160 ms (140–180) |
+| **Memory** (total PSS), before → after | 83 → 130 MB | 150 → 189 MB |
+| – Java heap / native heap, after | 8 / 55 MB | 16 / 85 MB |
+| – Drawing memory (`gfxinfo`, not in PSS here), after | 45 MB (37–45) | 102 MB (100–107) |
+| Downloaded per run (whole phone) | 0 MB (0–2.9) | 0 MB |
+| PC busy during the runs | 11% (10–14) | 21% (17–27) |
 | Measured runs | 5 | 5 |
 | Swipes that counted, each run | 8 · 8 · 8 · 8 · 8 | 8 · 8 · 8 · 8 · 8 |
 
@@ -140,18 +144,21 @@ Left, right and up, 190 dp in 250 ms, with fixed pauses. Every run is a new chal
 
 | | Starter (before) | Ours (after) |
 |---|---|---|
-| First frame (`TotalTime`) | 373 ms (308–529) | 531 ms (506–637) |
+| First frame (`TotalTime`) | 387 ms (332–521) | 636 ms (540–828) |
 | – starts counted | 10 | 10 |
-| Main element of the first screen is drawn | 1247 ms (1059–1393) | 1118 ms (1013–1517) |
+| Main element of the first screen is drawn | 1356 ms (1019–1528) | 1883 ms (1730–1923) |
 | – starts counted | 5 | 5 |
 
 Median (lowest–highest start). The first start of each kind is thrown away.
 
 - **Both builds are measured to the moment the main element of the first screen is drawn:** the counter of the challenge in the starter, the button of Today in ours.
-- **The splash is not the same.** The starter's splash fades for 400 ms, and that is inside its time. Ours does not fade.
+- **The splash is not the same.** The starter's splash fades for 400 ms, and that is inside its time. Android removes ours with its own fade of about 350 ms. Today's parts wait 450 ms after the first render, so they move in after that fade and not under it. Both are inside our time.
 - **Ours starts signed in.** It restores the session and draws Today from saved data, without waiting for the network.
 - **How exact it is:** the second time is read from screenshots, one every 0.1 to 0.2 seconds. Use it to compare, not as an exact time.
-- **What it proves:** the first frame of ours comes later. For the first screen the two ranges overlap, so we do not claim a gain. Without its fade, the starter would probably be faster.
+- **What it proves:** the first frame of ours comes later. The first screen comes later too, and the two ranges do not overlap. Without its fade, the starter would probably be faster still.
+- **The wait of 450 ms is our choice,** for how the start looks. In a separate test on an unplayed day, our older build needed 1373 ms (1081–1586) and the last build, which has the wait, 1720 ms (1523–2090). That is about 350 ms more. The last build has other changes in the start too, so the wait may not be all of it.
+- **What the end mark leaves out:** the button of Today is in its place, but the poster behind it still moves for about 0.2 to 0.6 seconds.
+- **Not the same state:** in this run our day was already finished. Today looks different on an unplayed day. The starter has no such state.
 
 ## Reveal (only ours)
 
@@ -159,24 +166,24 @@ The brief says the starter has no reveal, so there is no "before". Its screen on
 
 | | Preview: common | Preview: rare | Preview: holo | Real, after the challenge: streak, waiting card and turn |
 |---|---|---|---|---|
-| **Janky frames**, median (lowest–highest run) | 1.49% (0–1.54) | 1.85% (1.83–4.76) | 1.72% (1.15–1.73) | 1.67% (1.29–1.86) |
-| Janky frames, each run | 0 · 1.49 · 1.54 % | 1.83 · 1.85 · 4.76 % | 1.73 · 1.72 · 1.15 % | 1.85 · 1.29 · 1.67 · 1.86 · 1.29 % |
-| **Frame time p50 / p90 / p99**, all runs together | 24 / 32 / 36 ms | 22 / 27 / 42 ms | 21 / 31 / 38 ms | 17 / 19 / 26 ms |
-| Frame time p90, each run | 25 · 34 · 27 ms | 27 · 26 · 32 ms | 32 · 32 · 26 ms | 22 · 19 · 17 · 18 · 21 ms |
-| Frame time p99, each run | 42 · 36 · 32 ms | 34 · 31 · 44 ms | 44 · 42 · 31 ms | 26 · 26 · 24 · 25 · 28 ms |
-| Frames over 16.7 ms | 193 of 198 (97.5%) | 295 of 322 (91.6%) | 448 of 521 (86.0%) | 1779 of 2702 (65.8%) |
-| Frames over 33 ms | 13 of 198 (6.6%) | 11 of 322 (3.4%) | 25 of 521 (4.8%) | 0 of 2702 (0.0%) |
-| **CPU time, whole app**, median (lowest–highest run) | 440 ms (440–460) | 660 ms (620–700) | 1090 ms (1020–1090) | 2820 ms (2690–3020) |
-| – UI thread | 130 ms (110–140) | 190 ms (190–200) | 260 ms (260–270) | 780 ms (770–790) |
-| – RenderThread | 260 ms (210–270) | 380 ms (370–410) | 670 ms (640–700) | 1620 ms (1520–1800) |
-| – JS thread | 30 ms | 20 ms (20–30) | 40 ms (30–40) | 110 ms (110–130) |
+| **Janky frames**, median (lowest–highest run) | 3.03% (1.52–3.12) | 2.78% (2.78–4.63) | 1.71% (1.69–2.86) | 1.64% (1.28–2.04) |
+| Janky frames, each run | 3.12 · 3.03 · 1.52 % | 2.78 · 4.63 · 2.78 % | 1.69 · 1.71 · 2.86 % | 1.64 · 1.83 · 1.28 · 1.47 · 2.04 % |
+| **Frame time p50 / p90 / p99**, all runs together | 25 / 32 / 42 ms | 22 / 28 / 36 ms | 23 / 32 / 38 ms | 17 / 22 / 30 ms |
+| Frame time p90, each run | 26 · 30 · 36 ms | 28 · 28 · 27 ms | 31 · 28 · 34 ms | 25 · 25 · 18 · 19 · 18 ms |
+| Frame time p99, each run | 32 · 44 · 42 ms | 38 · 32 · 36 ms | 38 · 38 · 42 ms | 31 · 31 · 28 · 28 · 26 ms |
+| Frames over 16.7 ms | 191 of 196 (97.4%) | 288 of 324 (88.9%) | 486 of 528 (92.0%) | 1736 of 2724 (63.7%) |
+| Frames over 33 ms | 17 of 196 (8.7%) | 6 of 324 (1.9%) | 36 of 528 (6.8%) | 5 of 2724 (0.2%) |
+| **CPU time, whole app**, median (lowest–highest run) | 540 ms (480–540) | 770 ms (740–770) | 1260 ms (1120–1290) | 3370 ms (3330–3420) |
+| – UI thread | 150 ms (150–160) | 230 ms (220–230) | 330 ms (330–350) | 1020 ms (1020–1040) |
+| – RenderThread | 290 ms (240–300) | 450 ms (440–460) | 750 ms (640–810) | 1830 ms (1800–1910) |
+| – JS thread | 30 ms (30–40) | 20 ms (20–30) | 30 ms (20–30) | 140 ms (130–170) |
 | – Picture threads | 0 ms | 0 ms | 0 ms | 0 ms (0–10) |
-| – All other threads | 40 ms (30–60) | 60 ms (40–70) | 100 ms (80–110) | 300 ms (280–330) |
-| **Memory** (total PSS), before → after | 139 → 131 MB | 143 → 135 MB | 142 → 141 MB | 187 → 197 MB |
-| – Java heap / native heap, after | 10 / 39 MB | 10 / 44 MB | 10 / 49 MB | 15 / 95 MB |
-| – Drawing memory (`gfxinfo`, not in PSS here), after | 31 MB (25–31) | 31 MB (27–31) | 32 MB (32–38) | 108 MB (104–108) |
+| – All other threads | 60 ms (50–60) | 60 ms (50–70) | 130 ms (120–130) | 360 ms (340–380) |
+| **Memory** (total PSS), before → after | 143 → 132 MB | 148 → 136 MB | 145 → 145 MB | 192 → 196 MB |
+| – Java heap / native heap, after | 10 / 40 MB | 11 / 44 MB | 11 / 52 MB | 15 / 87 MB |
+| – Drawing memory (`gfxinfo`, not in PSS here), after | 29 MB (29–30) | 30 MB (29–30) | 37 MB | 106 MB (104–107) |
 | Downloaded per run (whole phone) | 0 MB | 0 MB | 0 MB | 0 MB |
-| PC busy during the runs | 19% (16–22) | 24% (23–29) | 32% (30–34) | 22% (21–23) |
+| PC busy during the runs | 26% (19–29) | 28% (26–28) | 27% (25–36) | 17% (15–24) |
 | Measured runs | 3 | 3 | 3 | 5 |
 
 The previews start at the tap that turns the card, and last 3 seconds. The server chooses the rarity of the real one.
@@ -189,34 +196,35 @@ Each round: 3 flings, open a card, back, 2 flings back, Today, collection.
 
 | | Starter (before) | Ours (after) |
 |---|---|---|
-| Minute 1, median (lowest–highest) | 200 MB (130–232) | 189 MB (135–214) |
-| Minute 2, median (lowest–highest) | 221 MB (208–230) | 214 MB (202–221) |
-| Minute 3, median (lowest–highest) | 218 MB (208–225) | 214 MB (207–224) |
-| Minute 4, median (lowest–highest) | 218 MB (215–222) | 218 MB (210–221) |
-| Minute 5, median (lowest–highest) | 219 MB (215–221) | 218 MB (209–225) |
-| Start | 130 MB | 135 MB |
-| Peak | 232 MB | 225 MB |
-| End of the loop | 213 MB | 222 MB |
-| 15 s after going to the home screen | 210 MB | 210 MB |
-| 15 s after Android then asks for memory back (`send-trim-memory`) | 206 MB | 197 MB |
-| Trend after the first minute / after the third | -0.4 / -1.3 MB per minute | +2.3 / +1.4 MB per minute |
-| Views after the first minute, lowest–highest | 829–1074 | 328–387 |
-| Downloaded (whole phone) | 1,700 MB | 15 MB |
+| Minute 1, median (lowest–highest) | 205 MB (166–220) | 188 MB (158–202) |
+| Minute 2, median (lowest–highest) | 217 MB (208–234) | 211 MB (201–220) |
+| Minute 3, median (lowest–highest) | 221 MB (214–244) | 220 MB (208–223) |
+| Minute 4, median (lowest–highest) | 226 MB (207–234) | 221 MB (212–233) |
+| Minute 5, median (lowest–highest) | 222 MB (212–239) | 218 MB (207–227) |
+| Minute 6, median (lowest–highest) | 218 MB | 217 MB (216–218) |
+| Start | 166 MB | 158 MB |
+| Peak | 244 MB | 233 MB |
+| End of the loop | 209 MB | 213 MB |
+| 15 s after going to the home screen | 205 MB | 206 MB |
+| 15 s after Android then asks for memory back (`send-trim-memory`) | 201 MB | 193 MB |
+| Trend after the first minute / after the third | +1.2 / +1.0 MB per minute | +1.8 / -3.1 MB per minute |
+| Views after the first minute, lowest–highest | 829–1064 | 326–390 |
+| Downloaded (whole phone) | 1,772 MB | 15 MB |
 | Length | 5 minutes, 21 rounds | 5 minutes, 22 rounds |
 | A card was really open when checked | 4 of 4 | 5 of 5 |
 | Closed by itself | no | no |
 
 ### What our memory does, and why
 
-1. **It climbs fast in the first minute and slowly after that.** After the third minute, the samples lie between 209 and 225 MB. The medians of minute 4 and minute 5 are 218 and 218 MB.
-2. **Most of the climb is the native heap:** 49 MB at the start, 102 MB in minute 2, 104 MB in minute 5. Android keeps the pixels of photos there. `expo-image` keeps shown photos in memory, up to a limit. We did not change that limit. The default of its library (Glide) is two screens full of pixels, about 20 MB here. So the photo cache explains a part of the climb, not all of it.
-3. **The rest is "private other", which has the JS memory in it:** 21 MB at the start, 42 MB in minute 3, 42 MB in minute 5. This fits what the code keeps. The list goes further down in each round, and every loaded page of 100 cards stays in memory for 30 minutes after its last use. An opened card stays for 24 hours. The catalogue has 1,993 cards, so the pages have an end. We did not take a heap snapshot to prove this.
-4. **The list itself does not grow.** FlashList uses the same rows again: 328 to 387 views after the first minute, against 829 to 1074 in the starter.
-5. **After the loop, memory goes down:** 222 MB at the end, 210 MB on the home screen, 197 MB after Android asked for memory back. The starter: 213, 210 and 206 MB. So a part of ours could be given back. Both stay well above their start.
+1. **Most of the climb is in the first two minutes:** 158 MB at the start, 211 MB in minute 2. After the third minute, the samples lie between 207 and 233 MB. The medians of minute 4 and minute 5 are 221 and 218 MB.
+2. **Most of the climb is the native heap:** 52 MB at the start, 101 MB in minute 2, 104 MB in minute 5. Android keeps the pixels of photos there. `expo-image` keeps shown photos in memory, up to a limit. We did not change that limit. The default of its library (Glide) is two screens full of pixels, about 20 MB here. So the photo cache explains a part of the climb, not all of it.
+3. **The rest is "private other", which has the JS memory in it:** 21 MB at the start, 41 MB in minute 3, 40 MB in minute 5. This fits what the code keeps. The list goes further down in each round, and every loaded page of 100 cards stays in memory for 30 minutes after its last use. An opened card stays for 24 hours. The catalogue has 1,993 cards, so the pages have an end. We did not take a heap snapshot to prove this.
+4. **The list itself does not grow.** FlashList uses the same rows again: 326 to 390 views after the first minute, against 829 to 1064 in the starter.
+5. **After the loop, memory goes down:** 213 MB at the end, 206 MB on the home screen, 193 MB after Android asked for memory back. The starter: 209, 205 and 201 MB. So a part of ours could be given back. Both stay well above their start.
 
-**Is there a leak?** Five minutes cannot answer that. A straight line through our samples gives +2.3 MB per minute after the first minute, and +1.4 after the third. The starter has -0.4 and -1.3. But two of our samples next to each other differ by up to 16 MB after the second minute, so a trend this small is not certain. After the loop, ours gave back 25 MB, so not all of the growth is a leak. A slow leak of 1 or 2 MB per minute is still possible. A longer run was not done.
+**Is there a leak?** Five minutes cannot answer that. A straight line through our samples gives +1.8 MB per minute after the first minute, and -3.1 after the third. The starter has +1.2 and +1.0. But two of our samples next to each other differ by up to 16 MB after the second minute, so a trend this small is not certain. After the loop, ours gave back 19 MB, so not all of the growth is a leak. A slow leak of 1 or 2 MB per minute is still possible. A longer run was not done.
 
-**Compared with the starter:** the level is about the same. We did not make memory lower. The starter's memory also stops growing after the first minute, so these 5 minutes do not show the complaint "slower the longer I use it".
+**Compared with the starter:** the level is about the same. We did not make memory lower. The starter's trend after the first minute is small too (+1.2 MB per minute), so these 5 minutes do not show the complaint "slower the longer I use it".
 
 **Not in this chart:** graphics memory. `dumpsys meminfo` reports 0 for it on this emulator. The rows "drawing memory" above are a second source, and there ours needs more in the challenge.
 
@@ -224,21 +232,24 @@ Each round: 3 flings, open a card, back, 2 flings back, Today, collection.
 
 | | Starter | Ours |
 |---|---|---|
-| Cold start, first frame | 373 ms | 531 ms |
-| Challenge, frame time p90 | 17 ms | 21 ms |
-| Challenge, frame time p99 | 20 ms | 31 ms |
-| Challenge, CPU time of the whole app | 1,770 ms | 2,550 ms |
-| Challenge, CPU time of the UI thread | 390 ms | 920 ms |
-| Challenge, memory after (PSS) | 139 MB | 171 MB |
-| Challenge, drawing memory after | 55 MB | 107 MB |
-| Collection, frame time p50 | 21 ms | 22 ms |
-| Collection, CPU time of the RenderThread | 810 ms | 1,090 ms |
+| Cold start, first frame | 387 ms | 636 ms |
+| Cold start, first screen is drawn | 1,356 ms | 1,883 ms |
+| Challenge, janky frames | 3.61% | 4.51% |
+| Challenge, frame time p90 | 18 ms | 24 ms |
+| Challenge, frame time p99 | 18 ms | 34 ms |
+| Challenge, CPU time of the whole app | 1,650 ms | 2,920 ms |
+| Challenge, CPU time of the UI thread | 380 ms | 1,150 ms |
+| Challenge, memory after (PSS) | 130 MB | 189 MB |
+| Challenge, drawing memory after | 45 MB | 102 MB |
+| Collection, frame time p50 | 22 ms | 25 ms |
+| Collection, CPU time of the RenderThread | 870 ms | 1,270 ms |
 | APK | 53.8 MB | 66.6 MB |
 
 - **Challenge, more to draw:** the starter moves one plain card. Ours has the top card, the next one behind it, a third one that loads its photo unseen, a card that shows the result, and three keys that react to the finger.
-- **Challenge, a slower way to move things:** Reanimated sends each animated frame through React Native's normal update (Fabric), on the UI thread. The UI thread has 530 of the 780 ms that ours needs more. So this is the likely reason, but we did not prove it. Reanimated has a setting that avoids it (`ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS`). We left it off, because its docs warn that a `Pressable` inside a moving view can lose its press, and we have those. What we get for this cost: a swipe that does not wait for JS.
-- **Challenge, janky frames:** the medians are 3.95% and 4.19%. Ours is a little higher, but the runs overlap, so this is no clear difference.
-- **Collection:** the tiles are larger and turned, and their photos are there when the list stops. This is the likely reason, not a proven one. The middle frame is 1 ms slower, but the slow frames are nearly gone.
+- **Challenge, a slower way to move things:** Reanimated sends each animated frame through React Native's normal update (Fabric), on the UI thread. The UI thread has 770 of the 1270 ms that ours needs more. So this is the likely reason, but we did not prove it. Reanimated has a setting that avoids it (`ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS`). We left it off, because its docs warn that a `Pressable` inside a moving view can lose its press, and we have those. What we get for this cost: a swipe that does not wait for JS.
+- **Challenge, janky frames:** the medians are 3.61% and 4.51%. The runs do not overlap, so ours is worse.
+- **Collection:** the tiles are larger and turned, and their photos are there when the list stops. This is the likely reason, not a proven one. The middle frame takes 25 ms against 22 ms. But frames over 33 ms are 10 of 1874 (0.5%), against 236 of 2107 (11.2%).
+- **First screen:** Today's parts wait for the end of the splash. That is a choice: see [Cold start](#cold-start).
 - **First frame:** we did not measure the cause. Likely it is the larger app: more native libraries to load and a larger JS file (4.3 MB against 3.5 MB in the APK).
 - **APK:** the new native libraries (such as MMKV, SVG, AVIF and GIF pictures) are 10.8 of the 12.8 MB difference. Both APKs have every library twice, for `arm64-v8a` and `x86_64`, so each new one counts twice.
 
@@ -246,7 +257,8 @@ What we already changed to lower the cost of the challenge, with numbers: [TESTI
 
 ## Read this before you use the numbers
 
+- **Compare the two columns of this run, not two runs.** The same APK of ours needed 920 ms of UI thread time for the challenge in a morning run and 1050 ms in an evening run. In that evening, three of our builds, measured one after the other, were within 5% of each other (1050, 1070 and 1090 ms).
 - **Frames never drawn are in no percentage.** That is why the gap and the number of frames during a finger movement are in the tables.
 - **Android's two ways to count differ.** These tables use its own histogram, which has every frame. The single rows (`framestats`) give times that are some milliseconds higher.
-- **Drawing memory** is "Total GPU memory usage" of `dumpsys gfxinfo`. Most of it is cache that Android can free. It does not count everything on the graphics card.
+- **Drawing memory** is "Total GPU memory usage" of `dumpsys gfxinfo`. Most of it is cache that Android can free. It does not count everything on the graphics card. It also changes from run to run: after the collection ours had 106 MB in an earlier run and 71 MB in this one. We do not know why, so we claim no gain.
 - **Sizes:** the APK in millions of bytes. Memory and downloads in units of 1,048,576 bytes.
