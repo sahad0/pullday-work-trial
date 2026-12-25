@@ -43,3 +43,11 @@ yarn-error.*
 # private
 baseline/
 *.zip
+
+# performance runs: only the two official ones are in git, with three of their screenshots
+/perf/results/*
+!/perf/results/official-starter/
+!/perf/results/official-ours/
+/perf/results/**/*.png
+!/perf/results/official-starter/starter/fling.stop-*.png
+!/perf/results/official-ours/ours/fling.stop-0s.png

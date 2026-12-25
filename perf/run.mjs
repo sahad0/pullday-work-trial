@@ -1,0 +1,184 @@
+// Measures one build on one device. See README.md in this folder.
+//   node perf/run.mjs --apk <file> --build starter|ours --device emulator-5556
+//        [--only coldstart,fling,challenge,reveal,probes,sustained] [--minutes 5] [--repeats 5]
+//        [--label <name of the device folder>] [--trial "<why these are not final numbers>"]
+import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+
+import { ADB, connect, run as adb, sleep } from './lib/adb.mjs';
+import { createApp } from './lib/app.mjs';
+import * as config from './lib/config.mjs';
+import * as paths from './lib/paths.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ORDER = ['coldstart', 'fling', 'challenge', 'reveal', 'probes', 'sustained'];
+const { PACKAGE } = config;
+
+const { values: options } = parseArgs({
+  options: {
+    apk: { type: 'string' }, build: { type: 'string' }, device: { type: 'string' }, only: { type: 'string' },
+    minutes: { type: 'string', default: String(config.SUSTAINED_MINUTES) },
+    repeats: { type: 'string', default: String(config.REPEATS) },
+    label: { type: 'string' }, trial: { type: 'string' }, password: { type: 'string' },
+  },
+});
+
+function stopWith(message) {
+  console.error(message);
+  process.exit(1);
+}
+
+const { build, apk } = options;
+if (!['starter', 'ours'].includes(build)) stopWith('--build must be starter or ours');
+if (!apk || !existsSync(apk)) stopWith('--apk must be the path of an APK file');
+const minutes = Number(options.minutes);
+const repeats = Number(options.repeats);
+if (!(minutes > 0) || !(repeats >= 1)) stopWith('--minutes and --repeats must be numbers above 0');
+const chosen = options.only?.split(',') ?? ORDER;
+const unknown = chosen.filter((name) => !ORDER.includes(name));
+if (unknown.length) stopWith(`Unknown path: ${unknown.join(', ')}. Choose from ${ORDER.join(', ')}`);
+
+const log = (message) => console.log(`${new Date().toTimeString().slice(0, 8)} [${build}] ${message}`);
+
+async function chooseDevice() {
+  const { out } = await adb(['devices']);
+  const ready = [...out.matchAll(/^(\S+)\tdevice$/gm)].map(([, serial]) => serial);
+  if (options.device) {
+    if (!ready.includes(options.device)) stopWith(`${options.device} is not ready. Ready: ${ready.join(', ') || 'none'}`);
+    return options.device;
+  }
+  if (ready.length !== 1) stopWith(`Name the device with --device. Ready: ${ready.join(', ') || 'none'}`);
+  return ready[0];
+}
+
+// The emulator lies next to adb in the SDK. The phone itself does not know its version.
+function emulatorVersion() {
+  const file = path.join(path.dirname(ADB), '..', 'emulator', process.platform === 'win32' ? 'emulator.exe' : 'emulator');
+  return new Promise((resolve) => {
+    execFile(file, ['-version'], { timeout: 20_000, windowsHide: true }, (error, out) => resolve(out?.match(/version ([\d.]+)/)?.[1] ?? null));
+  });
+}
+
+// The password of the test accounts is written in the README of the repo.
+function testPassword() {
+  const readme = path.join(HERE, '..', 'README.md');
+  const found = existsSync(readme) && readFileSync(readme, 'utf8').match(/password for all of them is `([^`]+)`/);
+  return options.password ?? (found ? found[1] : stopWith('Give the password of the test accounts with --password'));
+}
+
+const device = connect(await chooseDevice());
+const prop = async (name) => (await device.shell(`getprop ${name}`)).trim();
+const lastPair = (text) => [...text.matchAll(/(\d+)x(\d+)/g)].at(-1).slice(1).map(Number); // an override comes last
+const [width, height] = lastPair(await device.shell('wm size'));
+const density = Number([...(await device.shell('wm density')).matchAll(/: (\d+)/g)].at(-1)[1]);
+const screen = { width, height, density };
+
+const model = await prop('ro.product.model');
+const sdk = await prop('ro.build.version.sdk');
+const label = (options.label ?? `${model}-api${sdk}`).replace(/[^\w.-]+/g, '-');
+const folder = path.join(HERE, 'results', label, build);
+const summaryFile = path.join(folder, 'summary.json');
+if (!options.only) rmSync(folder, { recursive: true, force: true }); // A full run replaces the last one.
+mkdirSync(folder, { recursive: true });
+const save = (name, data) => writeFileSync(path.join(folder, name), data);
+
+const sha256 = createHash('sha256').update(readFileSync(apk)).digest('hex');
+const before = existsSync(summaryFile) ? JSON.parse(readFileSync(summaryFile, 'utf8')) : undefined;
+if (before && before.apk.sha256 !== sha256) {
+  stopWith(`${folder} has numbers of another APK. Run without --only, or use another --label.`);
+}
+
+log(`adb: ${ADB}. Device: ${device.serial} (${model}, API ${sdk}). Results: ${folder}`);
+
+// ---------------------------------------------------------------- install
+
+async function isInstalled() {
+  const file = (await device.shell(`pm path ${PACKAGE}`)).match(/package:(\S+)/)?.[1];
+  return file !== undefined && (await device.shell(`sha256sum ${file}`)).startsWith(sha256);
+}
+
+const app = createApp(device, build, screen, log);
+await device.shell('input keyevent 224; wm dismiss-keyguard; svc power stayon true');
+if (!options.only || !(await isInstalled())) {
+  log('installing a fresh copy ...');
+  await device.on(['uninstall', PACKAGE]);
+  const { out, err } = await device.on(['install', apk], { timeout: 300_000 });
+  if (!out.includes('Success')) stopWith(`Install failed: ${out} ${err}`);
+}
+const compiled = (await device.shell(`cmd package compile -m ${config.COMPILE_MODE} -f ${PACKAGE}`, { timeout: 180_000 })).trim();
+await device.shell('logcat -c');
+await app.fresh();
+if (app.ours) await app.signIn(testPassword());
+await app.findTabs();
+
+const serialIsEmulator = device.serial.startsWith('emulator-');
+const memTotal = (await device.shell('grep MemTotal /proc/meminfo')).match(/\d+/)[0];
+const installed = await device.shell(`dumpsys package ${PACKAGE}`);
+const info = {
+  date: new Date().toISOString(),
+  serial: device.serial,
+  model,
+  sdk: Number(sdk),
+  fingerprint: await prop('ro.build.fingerprint'),
+  screen,
+  refreshRate: Number((await device.shell('dumpsys display')).match(/fps=([\d.]+)/)?.[1]) || null,
+  cores: Number((await device.shell('nproc')).trim()),
+  memTotalKb: Number(memTotal),
+  renderer: (await device.shell('dumpsys SurfaceFlinger')).match(/^\s*GLES: (.*)$/m)?.[1] ?? null,
+  glesDriver: await prop('ro.hardware.egl'),
+  emulator: (await prop('ro.kernel.qemu')) === '1' || model.includes('sdk_gphone'),
+  emulatorVersion: serialIsEmulator ? await emulatorVersion() : null, // of the SDK on this computer
+  animationScale: (await device.shell('settings get global animator_duration_scale')).trim().replace('null', 'not set (1)'),
+  compileMode: config.COMPILE_MODE,
+  compileResult: compiled,
+  compileState: installed.match(/\[status=[^\]]+\] \[reason=[^\]]+\]/)?.[0] ?? null,
+  versionName: installed.match(/versionName=(\S+)/)?.[1] ?? null,
+  apk: { file: path.basename(apk), bytes: statSync(apk).size, sha256 },
+  trial: options.trial ?? null,
+  computer: `${process.platform} ${process.arch}, node ${process.version}`,
+  constants: { ...config },
+};
+save(options.only ? `device.${chosen.join('-')}.json` : 'device.json', JSON.stringify(info, null, 2));
+if (!existsSync(path.join(folder, 'device.json'))) save('device.json', JSON.stringify(info, null, 2));
+
+// ---------------------------------------------------------------- the paths
+
+const summary = before ?? { build, label, date: info.date, trial: info.trial, apk: info.apk, paths: {} };
+if (options.trial) summary.trial = options.trial;
+const ctx = { device, app, log, save, screen, repeats, minutes };
+let failed = false;
+summary.control ??= [];
+async function checkSpeed(when) {
+  const now = await paths.control(ctx, when);
+  summary.control = [...summary.control.filter((one) => one.when !== when), now];
+  const fastest = Math.min(...summary.control.map((one) => one.p90));
+  if (now.p90 > fastest * config.CONTROL.slower) log('! THE DEVICE IS MUCH SLOWER THAN BEFORE. Restart it (cold boot) and measure again.');
+  if (when === 'start' && now.uptime > config.CONTROL.freshMinutes) log('! The device has been running for a while. For numbers to keep, do a cold boot first.');
+}
+await checkSpeed('start').catch((error) => log(`! control: ${error.message}`));
+for (const name of ORDER.filter((one) => chosen.includes(one))) {
+  log(`---- ${name} ----`);
+  try {
+    summary.paths[name] = { date: new Date().toISOString(), ...(await paths[name](ctx)) };
+  } catch (error) {
+    failed = true;
+    summary.paths[name] = { date: new Date().toISOString(), error: error.message };
+    log(`! ${name} stopped: ${error.message}`);
+    save(`${name}.failed.png`, (await app.screenshot()).data);
+  }
+  await checkSpeed(`after-${name}`).catch((error) => log(`! control: ${error.message}`));
+  save('summary.json', JSON.stringify(summary, null, 2)); // After each path, so a stopped run loses little.
+}
+
+const crashes = await device.read('logcat -d -s AndroidRuntime:E ReactNativeJS:E libc:F DEBUG:F');
+save(options.only ? `logcat.${chosen.join('-')}.txt` : 'logcat.txt', crashes);
+summary.crashLines = crashes.split('\n').filter((line) => /FATAL|Fatal signal|ReactNativeJS/.test(line) && line.includes(' ')).length;
+save('summary.json', JSON.stringify(summary, null, 2));
+await device.shell(`rm -rf ${config.ON_DEVICE}; svc power stayon false`);
+await sleep(200);
+log(`done. ${summary.crashLines ? `${summary.crashLines} error lines, see logcat` : 'No crash and no JS error in the log.'} Next: node perf/report.mjs${label.startsWith('official-') ? '' : ` --label ${label}`}`);
+process.exitCode = failed ? 1 : 0;
