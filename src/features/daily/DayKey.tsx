@@ -4,6 +4,7 @@ import { AppText } from '@/components/AppText';
 import { PopIn, POP_STEP_MS } from '@/components/PopIn';
 import { radius, useTheme, type ColorName } from '@/theme';
 
+import { MISSED } from './missed';
 import type { DayStatus } from './week';
 
 // Parts of the width of the key.
@@ -23,7 +24,7 @@ const LOOKS: Record<DayStatus | 'todayDone', Look> = {
   done: { face: 'primary', edge: 'primaryEdge', letter: 'textOnPrimary' },
   todayDone: { face: 'accent', edge: 'accentEdge', letter: 'onAccent' },
   today: { face: 'accentSoft', edge: 'primary', frame: 'primary', letter: 'primary' },
-  missed: { frame: 'textFaded', letter: 'textFaded' },
+  missed: { frame: MISSED.color, letter: MISSED.color },
   empty: { face: 'surfaceMuted', letter: 'textSecondary' },
 };
 
@@ -56,7 +57,7 @@ export function DayKey({ letter, status, isToday, order, width }: Props) {
           alignItems: 'center',
           justifyContent: 'center',
           borderWidth: look.frame ? width * (missed ? KEY.dashes : KEY.frame) : 0,
-          borderStyle: missed ? 'dashed' : 'solid',
+          borderStyle: missed ? MISSED.border : 'solid',
           borderColor: look.frame && theme[look.frame],
           backgroundColor: look.face && theme[look.face],
         }}

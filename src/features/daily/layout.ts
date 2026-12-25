@@ -15,5 +15,8 @@ export const LOGO_ROW = MIN_TOUCH;
 // The card of the challenge: its middle and its width, on the page of the drawing (see onboarding/Page).
 export const CARD_PLACE = { x: 206, y: 484, size: 250 };
 
+// Where the touch area of the challenge begins, on the same page: just below the back arrow.
+export const TOUCH_TOP = 116;
+
 // How many cards of the challenge are drawn: the one on top, the one behind it, and one unseen.
 export const PILE_SIZE = 3;

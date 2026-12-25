@@ -3,16 +3,18 @@ import { Page } from '@/features/onboarding/Page';
 
 import { EightInGrid } from './AllSorted';
 import { GradeKey } from './GradeKey';
+import { KeyStar } from './KeyStar';
 import { CARD_PLACE } from './layout';
 import { GRADES } from './rarity';
-import { ResultCards } from './ResultCard';
 import { SwipeDeck } from './SwipeDeck';
 import { SwipeHint } from './SwipeHint';
 import { TopWord } from './TopWord';
+import { useAtRest } from './useAtRest';
 import type { Result } from './useChallenge';
 import type { SwipeCardState } from './useSwipeCard';
 
 export const KEYS_Y = 744; // the top of the three keys
+const keyX = (index: number) => 22 + index * 125.5;
 
 type Props = {
   cards: ServerCard[];
@@ -26,24 +28,33 @@ type Props = {
 // While the result of the last card is shown, the eight already take the empty place.
 export function Sorting({ cards, answered, result, isFirstTime, swipe }: Props) {
   const card = cards[answered];
+  const atRest = useAtRest(swipe, answered);
 
   return (
     <>
       <Page>
-        <TopWord isLast={answered === cards.length - 1} result={result} swipe={swipe} />
+        <TopWord isLast={answered === cards.length - 1} result={result} atRest={atRest} swipe={swipe} />
         {card ? null : <EightInGrid rarities={cards.map(({ rarity }) => rarity)} arrive />}
       </Page>
-      {card ? (
-        <>
-          <SwipeDeck cards={cards} top={answered} swipe={swipe} />
-          <ResultCards card={card} result={result} />
-        </>
-      ) : null}
+      {card ? <SwipeDeck cards={cards} top={answered} swipe={swipe} /> : null}
       {/* A page of its own that starts below the card: a screen reader on Android reads from top to bottom. */}
       <Page from={KEYS_Y}>
         {GRADES.map((grade, index) => (
-          <GradeKey key={grade.rarity} grade={grade} x={22 + index * 125.5} disabled={!card} result={result} swipe={swipe} />
+          <GradeKey
+            key={grade.rarity}
+            grade={grade}
+            x={keyX(index)}
+            disabled={!card}
+            answered={answered}
+            result={result}
+            atRest={atRest}
+            swipe={swipe}
+          />
         ))}
+        {/* After the keys, so it lies on top of them. A new one for each card, so it pops in each time. */}
+        {result?.correct ? (
+          <KeyStar key={result.card.id} keyX={keyX(GRADES.findIndex(({ rarity }) => rarity === result.guess))} atRest={atRest} />
+        ) : null}
       </Page>
       {isFirstTime ? <SwipeHint y={CARD_PLACE.y + 216} /> : null}
     </>

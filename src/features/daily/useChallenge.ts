@@ -10,7 +10,7 @@ import { storage } from '@/utils/storage';
 
 import { countAnswers, saveAnswer } from './progress';
 
-export const RESULT_MS = 900; // Long enough to read. The next card does not wait for it.
+const RESULT_MS = 900; // Long enough to read. The next card does not wait for it.
 
 // Was a card ever sorted on this phone? Not made with userKey, because signing out and the resets remove those
 // files, and then the hint would play again.

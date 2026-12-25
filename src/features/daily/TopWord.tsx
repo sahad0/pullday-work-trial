@@ -1,12 +1,13 @@
 import { StyleSheet, View } from 'react-native';
-import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
+import Animated, { interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
 import type { Rarity } from '@/api/contract';
 import { Word } from '@/features/onboarding/Word';
 import { RARITIES } from '@/theme';
 
 import { GRADES } from './rarity';
-import { strengthOf, strongest } from './swipeRules';
+import { ShownAtRest } from './ShownAtRest';
+import { strengthOf } from './swipeRules';
 import type { Result } from './useChallenge';
 import type { SwipeCardState } from './useSwipeCard';
 
@@ -18,13 +19,10 @@ const ANSWER_SIZE: Record<Rarity, number> = { common: 60, holo: 94, rare: 94 };
 
 export const WORD_PLACE = { position: 'absolute', left: 0, right: 0, top: 100, height: 140 } as const;
 
-type Props = { isLast: boolean; result: Result | null; swipe: SwipeCardState };
+type Props = { isLast: boolean; result: Result | null; atRest: SharedValue<number>; swipe: SwipeCardState };
 
 // The question, or the answer to the last card. While the card moves, the way it goes takes its place.
-export function TopWord({ isLast, result, swipe }: Props) {
-  const { wayX: x, wayY: y } = swipe;
-  const restStyle = useAnimatedStyle(() => ({ opacity: interpolate(strongest(x.value, y.value), [0.05, 0.3], [1, 0], 'clamp') }));
-
+export function TopWord({ isLast, result, atRest, swipe }: Props) {
   let word = isLast ? <Big size={92}>last one</Big> : <Big size={112} dot={NO_RARITY}>guess</Big>;
   if (result) {
     const { rarity } = result.card;
@@ -45,9 +43,9 @@ export function TopWord({ isLast, result, swipe }: Props) {
       accessibilityLabel={result ? result.text : 'What rarity is this?'}
       style={WORD_PLACE}
     >
-      <Animated.View importantForAccessibility="no-hide-descendants" style={restStyle}>
+      <ShownAtRest atRest={atRest} importantForAccessibility="no-hide-descendants">
         {word}
-      </Animated.View>
+      </ShownAtRest>
       {GRADES.map(({ rarity }) => (
         <WayWord key={rarity} rarity={rarity} swipe={swipe} />
       ))}

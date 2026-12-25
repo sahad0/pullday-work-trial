@@ -36,12 +36,17 @@ export function Burst({ width, color = 'accent' }: Props) {
   );
 }
 
+// The star of the app, and the size of its drawing.
+export const SPARKLE_SIZE = { width: 40, height: 46 };
+export const SPARKLE =
+  'M20 0L24.6 15.5Q25.4 18.3 28 19L40 23 28 27Q25.4 27.7 24.6 30.5L20 46 15.4 30.5Q14.6 27.7 12 27L0 23 12 19Q14.6 18.3 15.4 15.5z';
+
 export function Sparkle({ width, color = 'textOnPrimary' }: Props) {
   const theme = useTheme();
 
   return (
-    <Svg width={width} height={width * 1.15} viewBox="0 0 40 46">
-      <Path d="M20 0L24.6 15.5Q25.4 18.3 28 19L40 23 28 27Q25.4 27.7 24.6 30.5L20 46 15.4 30.5Q14.6 27.7 12 27L0 23 12 19Q14.6 18.3 15.4 15.5z" fill={theme[color]} />
+    <Svg width={width} height={(width * SPARKLE_SIZE.height) / SPARKLE_SIZE.width} viewBox={`0 0 ${SPARKLE_SIZE.width} ${SPARKLE_SIZE.height}`}>
+      <Path d={SPARKLE} fill={theme[color]} />
     </Svg>
   );
 }

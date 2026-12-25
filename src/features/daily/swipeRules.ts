@@ -39,6 +39,16 @@ export function strongest(x: number, y: number): number {
   return way ? strengthOf(way, x, y) : 0;
 }
 
+// Is a touch on the card? `x` and `y` count from the middle of the card, and `angle` is its tilt in degrees.
+// The touch is turned back by the tilt, so it can be compared with a card that stands straight.
+export function isOnCard(x: number, y: number, angle: number, card: { width: number; height: number }): boolean {
+  'worklet';
+  const turn = (angle * Math.PI) / 180;
+  const straightX = x * Math.cos(turn) + y * Math.sin(turn);
+  const straightY = y * Math.cos(turn) - x * Math.sin(turn);
+  return Math.abs(straightX) <= card.width / 2 && Math.abs(straightY) <= card.height / 2;
+}
+
 export function gradeOnRelease(x: number, y: number, velocityX: number, velocityY: number): Rarity | null {
   'worklet';
   // Dragged far enough, unless the finger was flicking the card back.
