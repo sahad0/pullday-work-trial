@@ -37,8 +37,7 @@ Sign in with `today@pullday.test` and the password `pullday123`.
 | `data/` | The card catalogue as given (`schema.sql`, `data.sql`, `cards.json`). Not changed |
 | `DECISIONS.md` | What was decided, and why. Start here |
 | `REQUIREMENTS.md` | Every requirement of the brief, its state and the proof |
-| `perf/` | The performance script, its results and the test log |
-| `PLAN.md` | The plan, the checklist and the test list |
+| `perf/` | The performance script, its results and the tests by hand |
 
 ## Backend
 
@@ -124,7 +123,7 @@ Sign in with one of the test accounts above.
 
 ### Testing offline on an emulator
 
-Keep the emulator's Wi-Fi on when you switch airplane mode on and off. With Wi-Fi off, the emulator's modem leaves a dead connection open after airplane mode, and every request then waits until the app is restarted. The starter app does the same. A real phone (Pixel 7a, Android 17) is back in seconds with mobile data only. Details: [perf/TESTING.md](perf/TESTING.md), entry D2.
+Keep the emulator's Wi-Fi on when you switch airplane mode on and off. With Wi-Fi off, the emulator's modem leaves a dead connection open after airplane mode, and every request then waits until the app is restarted. The starter app does the same. A real phone (Pixel 7a, Android 17) is back in seconds with mobile data only.
 
 ### Developer menu
 
@@ -155,23 +154,19 @@ Or with EAS: `npx eas-cli build --profile preview --platform android`.
 
 ## Performance
 
-- [perf/RESULTS.md](perf/RESULTS.md): the starter against this app, on release builds. Ours is the handed-in build.
-- [perf/README.md](perf/README.md): how to run the test, and what each number means. A run takes about 15 minutes for each build. The published numbers are from this normal run.
-- [perf/TESTING.md](perf/TESTING.md): what was found during release testing, and what was changed.
+**Both APKs:** [the `final14` release on GitHub](https://github.com/sahad0/pullday-work-trial/releases/tag/final14)
 
-If you run it on an emulator:
-
-- **Before a run, cold boot the emulator and wait a minute.**
-- **A PC that is short of memory slows the emulator,** and then any app looks worse.
-- **The script checks Android's own Settings before and after,** and marks the numbers it does not trust.
+- [perf/README.md](perf/README.md): what you need, and how to run the test. About 15 minutes for each build.
+- [perf/RESULTS.md](perf/RESULTS.md): the starter against this app, with charts.
+- [perf/TESTING.md](perf/TESTING.md): what was tested by hand, and the rare cases.
 
 ## What to hand in
 
 | Item | Where |
 | --- | --- |
 | Repo with its full history | `https://github.com/sahad0/pullday-work-trial`, starter first (`8e0f1db`) |
-| Our APK | `pullday-release-final14.apk`, 66,642,262 bytes, sent directly to the reviewers. SHA-256 and commit: [perf/TESTING.md](perf/TESTING.md#the-handed-in-build) |
-| Starter APK, the "before" of the script | `pullday-starter-release.apk`, 53,831,901 bytes, sent next to our APK |
+| Our APK | `pullday-release-final14.apk`, 66,642,262 bytes, built from commit `3df371a`. SHA-256: [perf/README.md](perf/README.md#what-you-need) |
+| Starter APK, the "before" of the script | `pullday-starter-release.apk`, 53,831,901 bytes, built from commit `8e0f1db` |
 | Decisions | [DECISIONS.md](DECISIONS.md), with [REQUIREMENTS.md](REQUIREMENTS.md) as the checklist |
 | Performance script, results and raw output | `perf/run.mjs`, `perf/RESULTS.md`, `perf/results/` |
 | Screen recording, 3 to 5 minutes on a real phone, with a kill | Not done yet. The author records it on the phone before hand-in |

@@ -1,87 +1,105 @@
 # Performance test
 
-One script drives a release build on an Android emulator and measures it. A second one puts both builds next to each other.
+One script drives a release build of the app on an Android emulator and measures it. A second script puts the starter (before) and our build (after) next to each other.
 
-- **Our numbers:** [`RESULTS.md`](RESULTS.md)
-- **Details** (making the APKs and the emulator, what each number means, limits) **and our test log:** [`TESTING.md`](TESTING.md#the-performance-script-in-detail)
+- What came out: [RESULTS.md](RESULTS.md)
+- What was tested by hand, and the rare cases: [TESTING.md](TESTING.md)
 
 ## What you need
 
-- Node 22 or newer, and the Android SDK. Set `ANDROID_HOME` to it. No `npm install` is needed for the script.
-- An emulator with API 34, 2 cores, 2 GB RAM and 1080x2400. [How to make it](TESTING.md#the-emulator).
-- The two release APKs: the starter and ours. [How to build them](TESTING.md#the-two-apks).
-- Internet: our build signs in with a test account, and both builds load photos.
+- **Node 22 or newer.** The script needs no `npm install`.
+- **The Android SDK,** with `ANDROID_HOME` set to it. It has `adb` and the emulator.
+- **Internet.** Our build signs in with a test account.
+- **The emulator:** API 34 Google APIs image, 2 CPU cores, 2 GB RAM, 1080x2400 at 420 dpi.
+- **The two APKs.** Put them in any folder and give the path with `--apk`.
+
+**Both APKs:** [the `final14` release on GitHub](https://github.com/sahad0/pullday-work-trial/releases/tag/final14)
+
+| | Starter (before) | Ours (after) |
+|---|---|---|
+| File | `pullday-starter-release.apk` | `pullday-release-final14.apk` |
+| Size | 53,831,901 bytes | 66,642,262 bytes |
+| Built from commit | `8e0f1db` | `3df371a` |
+
+SHA-256 of the starter: `34a936548de245e44843428829a6eed241eba7dba7b6fd3d7a44d2e7cd518189`
+
+SHA-256 of ours: `bc38538be8d8e6d12a88c0810739200e69359b81a1431434b278f0b87ffee153`
+
+**Make the emulator** in Android Studio:
+
+1. Device Manager > **+** > Create Virtual Device > **Pixel 7**.
+2. System image: API **34**, **Google APIs**.
+3. Additional settings: **2** CPU cores, **2 GB** RAM, default boot **Cold**.
 
 ## Run it
 
-Start the emulator with a cold boot, and wait one minute after it is ready:
+The commands are for a Unix shell (Git Bash on Windows). `emulator -list-avds` shows the name of your emulator.
 
-```
-"$ANDROID_HOME/emulator/emulator" -avd pullday_review_api34 -port 5556 -no-snapshot
-```
+**Apple Silicon Mac and Linux:** the same commands, in a terminal. The script was tested on Windows only.
 
-Measure the starter. Then close the emulator, cold boot it again, and measure ours:
-
-```
-node perf/run.mjs --apk ../starter.apk --build starter --device emulator-5556 --label my-run
-node perf/run.mjs --apk ../ours.apk --build ours --device emulator-5556 --label my-run
-```
-
-Make the report:
-
-```
-node perf/report.mjs --label my-run
-```
-
-**Time:** 13 minutes for the starter and 15 for ours, on our PC. 5 of them are the long run. The script prints the total at the end. The numbers in `RESULTS.md` are from exactly this run. Ours takes longer because it signs in, starts a new day before each challenge, and has a reveal.
-
-Do not touch the emulator during a run, and close other heavy programs.
-
-## What it measures
-
-The same path for both builds. Every run starts in a new process.
-
-| Part | What happens | How often |
+| | Emulator image | `ANDROID_HOME` is usually |
 |---|---|---|
-| `coldstart` | Time until the first frame. Then time until the first screen is drawn, read from screenshots | 6 and 4 starts, the first of each is dropped |
-| `fling` | 11 hard flings in the collection, and 3 times a finger that stops the list | 3 runs, after 1 warm-up |
-| `challenge` | 8 swipes. In ours also the streak and the real reveal. The starter has no reveal | 3 runs |
-| `probes` | Do fast swipes and short flicks count? | 3 tries of each |
-| `sustained` | 5 minutes: fling down, open a card, back, fling up, Today, collection. Memory every 10 seconds | 1 run |
+| Windows, Linux (Intel or AMD) | `x86_64` | `%LOCALAPPDATA%\Android\Sdk`, `~/Android/Sdk` |
+| Apple Silicon Mac | `arm64-v8a` | `~/Library/Android/sdk` |
 
-The frame, CPU and memory numbers are taken in `fling` and `challenge`. The reveal is measured apart from the swipes. The three rarities one by one are not in the normal run, because every challenge of ours ends with a real reveal. For them use `--only reveal`.
+Both APKs have both types. Keep a Mac awake with `caffeinate -i node perf/run.mjs ...`.
 
-Each round of `sustained` flings up as often as down, so it comes back to where it started. The device is checked 4 times during a run.
+1. Start the emulator with a cold boot. Wait one minute after it is ready.
 
-## What you get
+   ```
+   "$ANDROID_HOME/emulator/emulator" -avd <name> -port 5556 -no-snapshot
+   ```
 
-In `perf/results/my-run/`:
+2. Measure the starter (13 minutes).
 
-| File | What |
-|---|---|
-| `RESULTS.md`, `*.svg` | The report and its charts |
-| `starter/`, `ours/` | The raw output of Android for every run, `sustained.memory.csv`, screenshots |
-| `device.json`, `summary.json` in each | The device and the build, and all numbers |
+   ```
+   node perf/run.mjs --apk <folder>/pullday-starter-release.apk --build starter --device emulator-5556 --label my-run
+   ```
+
+3. Close the emulator and do step 1 again. Then measure ours (15 minutes).
+
+   ```
+   node perf/run.mjs --apk <folder>/pullday-release-final14.apk --build ours --device emulator-5556 --label my-run
+   ```
+
+4. Make the report.
+
+   ```
+   node perf/report.mjs --label my-run
+   ```
+
+The report, the charts and the raw files are in `perf/results/my-run/`.
+
+**Keep the PC quiet and do not touch the emulator.** A busy PC slows every app. The script checks this by scrolling Android's own Settings four times. About 17 ms is healthy. If a check is more than 1.5 times the fastest one, the report says which results not to use. Then cold boot and run again.
+
+## What the script does
+
+| Path | What it does | What it measures |
+|---|---|---|
+| `coldstart` | Opens the app from zero, 6 and 4 times | Time to the first frame, and to the first screen |
+| `fling` | 11 hard flings in the collection, and stops the list 3 times. 3 runs | Frames, CPU time, memory, download |
+| `challenge` | 8 swipes. In ours also the reveal. 3 runs | Frames, CPU time, memory |
+| `probes` | Two very fast swipes, and short flicks | Does each swipe count, and only once? |
+| `sustained` | 5 minutes: scroll, open a card, go back, change tabs | Memory every 10 seconds |
+| Speed check | Scrolls Android's own Settings | Is the emulator still as fast as before? |
 
 ## Options
 
 | Option | Meaning |
 |---|---|
-| `--only fling,challenge` | Only these parts. The other results of the same label stay |
-| `--only reveal` | Ours: the reveal of a common, a rare and a holo card, from the developer menu |
-| `--repeats 5` | Measured runs of `fling` and `challenge` |
-| `--minutes 10` | Length of the long run |
-| `--label my-run` | Folder of the results. Always use your own: without it, the report script writes our official `RESULTS.md` again |
-| `--long` | More repeats, and the three reveals. About 30 minutes for ours |
-| `--stop-when-slow` | Stop as soon as the emulator has slowed down |
-| `--help` | All options |
+| `--label my-run` | Name of the results folder. Always use it |
+| `--only fling,challenge` | Only these paths |
+| `--only reveal` | Ours: the common, rare and holo reveal, one by one |
+| `--minutes 30` | A longer `sustained` run |
 
-## What could be improved in the script
+## Build the APKs yourself
 
-- **The emulator gets slower over time.** The script scrolls Android's own Settings at the start, twice between the parts, and at the end. When that is 1.5 times slower than at its best, the report marks the parts next to it. It cannot repair them: cold boot, and repeat them with `--only`.
-- **Finger timing is not exact.** Swipes are sent with `adb shell input`, and each command needs some milliseconds to start.
-- **Emulator only for now.** The script opens Android's Settings and keeps the screen on, so we did not run it on a personal phone.
-- **Three runs are few.** They show large differences. For small ones use `--repeats` or `--long`.
-- **Five minutes can show steady growth, but not rule out a slow leak.** Use `--minutes 30`. What we found: [the memory run](TESTING.md#memory-in-a-long-run).
-- **The reveal depends on the day.** The server chooses the rarity. `--only reveal` measures all three.
-- **Only tested on Windows.** It is written to run on macOS and Linux too.
+You need JDK 17. This builds ours, from the root of the repo:
+
+```
+yarn install --frozen-lockfile
+npx expo prebuild --platform android --no-install
+cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
+```
+
+The APK is `android/app/build/outputs/apk/release/app-release.apk`. For the starter, do the same in a copy of commit `8e0f1db`, but install with `npm install --save-exact react-native-worklets@0.13.3 react-native-reanimated@4.7.1`. It has no lockfile, and newer versions do not compile.

@@ -136,4 +136,4 @@ Each seeded completion has a reward card.
 
 ## Tests
 
-Integration tests against a base URL, using fresh signups and the debug routes. They cover every case listed in `PLAN.md`.
+Integration tests against a base URL, using fresh signups and the debug routes. They are in `test/`, one file for each topic.
