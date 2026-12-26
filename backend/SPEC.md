@@ -73,7 +73,7 @@ Nothing is stored. The streak is counted from the user's finished days. Each fin
 
 ## Routes
 
-All bodies and responses are JSON in the shapes of `api/contract.ts`. Errors are `{ "error": { "code": string, "message": string } }`. Every route except signup, login and health needs `Authorization: Bearer <token>`; a missing, expired or revoked token is a 401.
+All bodies and responses are JSON in the shapes of `src/api/contract.ts`. Errors are `{ "error": { "code": string, "message": string } }`. Every route except signup, login and health needs `Authorization: Bearer <token>`; a missing, expired or revoked token is a 401.
 
 | Route | Behaviour |
 |---|---|

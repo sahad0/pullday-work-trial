@@ -126,7 +126,7 @@ Each phase gets its own checklist and test list in this file before its work sta
 - **Saved on the phone:** MMKV for app data, SecureStore for the login token.
 - **Lists and images:** FlashList and expo-image.
 - **Motion:** Gesture Handler and Reanimated.
-- **Keyboard:** react-native-keyboard-controller, used once inside `Screen`.
+- **Keyboard:** react-native-keyboard-controller, used inside `Screen`, and by the sign-in form, which measures the keyboard.
 - **Scaling:** React Native sizes are already independent of pixel density. One small `scale()` helper adjusts sizes by screen width, with a limit so tablets do not blow up. System font scaling stays on.
 - **Text:** one `AppText` component. Variants (`display`, `title`, `body`, `label`, `caption`) and weights live in one typography file. A font change is one file.
 - **Colours:** components use names (`background`, `surface`, `textPrimary`, `primary`, `danger`), never hex values. One light palette now. Dark mode later is a second palette.
@@ -147,7 +147,7 @@ src/
 | # | Step | Passes when | Done |
 |---|---|---|---|
 | 2 | Packages installed | `npx expo install --check` is clean, `expo-doctor` is clean | [x] |
-| 3 | Development build | The app opens on the emulator (done) and on the phone (not yet) | [ ] |
+| 3 | Development build | The app opens on the emulator (done) and on the phone (not yet: only the release build was used there) | [ ] |
 | 4 | Folders moved to `src/` | Typecheck clean, every old screen still opens, test IDs unchanged | [x] |
 | 5 | Theme | Colours, spacing, radius and type in one place; no hex value in a screen | [x] |
 | 6 | Fonts | Built into the app with the `expo-font` plugin; no flash of the system font | [x] |
@@ -188,7 +188,7 @@ From the independent review of the server and offline code, 24 Dec 2026. This ta
 | Id | What it is | Status | How it was checked, or why later |
 |---|---|---|---|
 | M1 | A day finished offline after flying east was refused and lost | Fixed, 24 Dec 2026 | Seen on the emulator: New York to India in airplane mode, finish, reconnect. The first fix was changed later the same day, see F1 |
-| M2 | Setting the phone's clock back while offline can rescue a missed day. The documents said it could not | Text fixed, 24 Dec 2026. The gap is left as is | It is the cost of offline play: `DECISIONS.md`, section 10 |
+| M2 | Setting the phone's clock back while offline can rescue a missed day. The documents said it could not | Text fixed, 24 Dec 2026. The gap is left as is | It is the cost of offline play: `DECISIONS.md`, section 4 |
 | M3 | The temporary A/B switch is still in the app, and the developer menu was missing | Fixed, 24 Dec 2026 | The owner picked the looks and the switch was removed. The developer menu exists, as its own piece of work with its own checks |
 | S1 | An expired login deleted the card not revealed yet and the half-done swipes | Fixed, 24 Dec 2026 | Seen on the emulator: killed during the reveal, login refused, signed in again. The card was still waiting. Half-done swipes: tested in code |
 | S2 | Today could offer a finished day again after signing back in | Fixed, 24 Dec 2026 | Tested in code. On the emulator, a normal finish asks for no extra `/daily`. Every finish still asks for `/collection` again |
@@ -248,7 +248,7 @@ From the independent reviews of 24 Dec 2026, one per category, after the looks w
 | B-S5 | The search shows the old count for a moment after typing | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
 | B-S6 | The list sorts by price and grade, and search matches set names, but no screen shows them | Fixed, 24 Dec 2026. Seen on the emulator | The Card page shows them as three small facts under the name |
 | B-S7 | A photo that failed offline stays failed when the internet returns | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
-| B-S8 | "Remove animations" only takes effect after the app is restarted | Accepted, written in `DECISIONS.md` section 10 | The animation library reads the setting once at start |
+| B-S8 | "Remove animations" only takes effect after the app is restarted | Accepted, written in `DECISIONS.md` section 4 | The animation library reads the setting once at start |
 | B-small | Cut names on tiles, weak contrast on the small filters and search hint, filters read as buttons, two repeated numbers, an untrue sentence about font scaling | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
 | R-S1 | Closing the sheet while a wheel still moves loses the chosen time | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
 | R-S2 | Tapping a row or using the screen reader makes the wheel jump before it slides | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
@@ -259,7 +259,7 @@ From the independent reviews of 24 Dec 2026, one per category, after the looks w
 | W-S3 | With reduced motion, a touch just after the fade can grade the next card by accident | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
 | W-S4 | A double tap on "Reveal my card" skips the whole reveal | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
 | W-S5 | The offline message after card 8 does not fit on a small phone at the largest font | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
-| W-S7 | The holo reveal had 9.7% janky frames in the debug build | Measured on the release build, 25 Dec 2026: 1.71% (1.69-2.86) in the holo preview, last build `pullday-release-final4.apk` | Debug numbers are inflated |
+| W-S7 | The holo reveal had 9.7% janky frames in the debug build | Measured on the release build, 25 Dec 2026: 1.71% (1.69-2.86) in the holo preview, build `pullday-release-final4.apk` | Debug numbers are inflated |
 | W-small | Hint hand after a button press, screen reader order and next card's name, iOS screen reader hiding, back button size, one colour and one number outside their one place | Fixed, 24 Dec 2026. Seen on the emulator unless the fix agent said otherwise | |
 
 W = Swipe and Reveal.

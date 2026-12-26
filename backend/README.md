@@ -98,4 +98,4 @@ All routes except health, signup and login need `Authorization: Bearer <token>`.
 | `POST /debug/reset-today` | Undoes today's finish |
 | `POST /debug/reset-account` | Puts the account back to its start |
 
-The `/debug` routes only exist when `DEBUG_TOOLS=1`.
+The `/debug` routes only exist when `DEBUG_TOOLS=1`. Then they work for any signed-in user, not only for test accounts, and they change only that user. A real release must leave this switch off.

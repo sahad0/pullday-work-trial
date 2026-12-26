@@ -1,122 +1,114 @@
 # Decisions
 
-Every requirement and its state: `REQUIREMENTS.md`.
+Every requirement: [`REQUIREMENTS.md`](REQUIREMENTS.md). The test log: [`perf/TESTING.md`](perf/TESTING.md).
 
-## 1. What was fixed in the starter, and how it was found
+## 1. What was fixed and built
 
-Found by reading the code for each complaint in `KNOWN_ISSUES.md` and using the app. Results: release builds, emulator.
+A real server decides the day, cards, streak and reward. The app shows it, works offline, and never counts a finish twice. **Order:** server, app, offline, reminder, developer menu, release tests, new Today and swipe.
+
+**Fixed in the starter.** Numbers: release builds on an emulator.
 
 | Complaint | Cause | Fix | Result |
 |---|---|---|---|
-| "collection screen lags" | Each tile downloaded the full photo, 1 to 4 MB. | Small photos, pages of 100, recycling list. | Janky frames 11.5% → 3.2% |
-| "swiping feels sticky" | The swipe ran on the JS thread and ignored speed. | Gesture and animation on the UI thread. | Short flicks counted: 0 → 4 of 4 |
-| "graded two cards at once" | A card could be swiped again while flying out. | A touch catches it. Graded once, after it leaves. | Double swipe: 2 grades → 1 |
-| "some cards are just blank" | A failed or slow photo left an empty tile. | A placeholder; small photos. | After a stopped fling: no photos → all |
-| "names overlap at large font" | Fixed heights around text. | Text grows, up to a limit. | – |
-| "slower the longer I use it" | Listeners were never removed. | Removed on close. | No gain shown: 221 → 217 MB |
-| Interruptions | Answers only in memory, no server. | Each swipe saved at once. | Section 3 |
+| Collection lags | Each tile loaded the full photo, 1 to 4 MB | Small photos, pages of 100, recycled rows | Janky frames 10.0% → 3.0% |
+| Swipes feel sticky | The swipe ran on the JS thread and ignored speed | It runs on the UI thread | Short flicks counted: 0 → 3 of 3 |
+| Two cards graded at once | A flying card could be swiped again | A grade is final once | Same card twice: 4 → 0 of 6 tries |
+| Blank cards | A slow or failed photo left a hole | Placeholder, small photos | Photos there after a stopped fling |
+| Names overlap | Fixed heights | Text grows | – |
+| Slower over time | Listeners stayed | Removed on close | No gain shown in 5 minutes |
 
-**Found in release testing** ([log](perf/TESTING.md)):
-- A swipe right after a card flew out was lost: the touch area waited for JS.
-- About 1 in 80 to 100 starts crashed inside Android's memory checker (a fault in Android and Hermes). We switched it off, losing its reports.
-- A moving card's shadow was drawn in every frame. Now once: drawing thread 1715 → 985 ms.
-- The splash came back in 11 of 30 signed-in starts, because its library shows a copy. Now Android removes its own (`plugins/with-system-splash-exit.js`): 0 of 40.
-- In 11 of 34 starts the challenge was 8% too small: React Native can give the height without the system bars. Now `useSafeAreaFrame()`: 0 of 30.
-- ESLint found about 15 effects with incomplete dependencies, all rewritten.
-
-**Measured** on the last build ([all results](perf/RESULTS.md); bold is worse):
+**Measured** on the handed-in build. [All results](perf/RESULTS.md). Bold is worse.
 
 | | Starter | Ours |
 |---|---|---|
-| Janky frames: collection/challenge | 11.5%/3.6% | 3.2%/**4.5%** |
-| Slowest 1% of frames: collection/challenge | 65/18 ms | 32/**34** ms |
-| CPU time: collection/challenge | 6,210/1,650 ms | 3,510/**2,920** ms |
-| Downloaded in 5 minutes | 1,772 MB | 15 MB |
-| Cold start: first frame/first screen | 387/1,356 ms | **636/1,883** ms |
-| Drawing memory after the challenge | 45 MB | **102 MB** |
-| APK | 53.8 MB | **66.6 MB** |
+| Janky frames: collection/challenge | 10.0%/3.7% | 3.0%/**4.1%** |
+| CPU time: collection/challenge | 6.4/1.6 s | 3.0/**2.4** s |
+| Downloaded in 5 minutes | 1,698 MB | 1 MB |
+| Memory after 5 minutes | 204 MB | **229 MB** |
+| Cold start: first frame/first screen | 400/1,258 ms | **586/1,678** ms |
 
-Our challenge draws more, and its animations cost more but never wait for JS.
+**Why worse:** the challenge draws more, on the UI thread. The starter loses or doubles swipes, which frame numbers hide. Our app is larger (66.6 against 53.8 MB), and Today waits 450 ms for the splash.
 
-**Two costs we chose:**
-- Three large cards are ready, one hidden, so the next photo is there and two fast swipes both count. Cost: graphics memory.
-- On a cold start, Today's entrance waits 450 ms, or it would play under the splash. In a separate test the first screen came about 350 ms later than before.
+## 2. The decisions that matter
 
-## 2. What was built, in what order
+**Swipes and animations run on the UI thread, with Reanimated.** React Native's own way is simpler, but then busy JavaScript stops the card. With JavaScript blocked (developer menu), three swipes, the flame and the reveal's turn still move; buttons wait. *Cost:* harder code, more CPU and memory. A few janky frames are better than a stuck card.
 
-Backend; app foundation; Today, Challenge, Reveal, Card; Binder; offline sending, reminder, developer menu; final looks; release testing. Commit `947e36f` is large: its files need each other.
+**A swipe never waits, and the keys show the result.** The card is what you swipe. The word on top and the three keys tell at once if it was right. A finger on the flying card catches it; a finger elsewhere takes the next card. *Cost:* the brief asks for the result on the card, but the card has already left.
 
-## 3. The rules for day, clock and offline
+**The server counts the streak from the finished days. The phone only shows it.** A stored counter goes wrong when an offline day arrives late. *Cost:* the days are read each time.
 
-**The server decides the day, the streak, the cards and the reward. The phone only shows them.**
+**The day is the server's clock in the user's time zone.** A finish counts for the local day of the 8th swipe, so 11:58 pm counts for that day. *Cost:* offline, the server must trust the phone's day, within limits (section 6).
 
-- **Today** is the server's clock read in the user's time zone. It never goes back. A finish counts for the local day of the 8th swipe.
-- **Phone clock changed:** online, nothing happens: the phone corrects itself by the server's time. Offline, a finish is never dated before its cards; a future day is refused.
-- **Time zone, west:** the day does not go back. No second set of cards.
-- **Time zone, east, a date skipped:** the skipped date gives no card and no count. The streak continues only if the next finish arrives while it is still the next day in the place the user left. So a fake time zone cannot repair a missed day.
-- **Offline:** the phone holds one day of cards. Once loaded, the whole challenge works offline, and each swipe is saved at once. The finish is sent by itself later (known issue: section 10) and counts for its own day however late.
-- **Today's card while offline:** not shown. Only the server picks it, so the reveal waits for its answer.
-- **Order:** send the finish, reveal its card, then the next pull. Never more than one card waits.
-- **Tried and removed:** downloading tomorrow's cards (a card could miss its reveal), and forgiving any time zone change within 48 hours (it brought back a missed day).
+**Offline, the phone holds one day of cards.** The whole challenge works, is sent later by itself, and counts for its own day. The reward waits, because only the server picks it. *Cost:* no second day offline. I tried it, but a card could miss its reveal.
 
-## 4. Backend choices
+**A finish and its reward are saved once.** The server saves both in one step. A retry sends the same id and gets the same card. The phone saves every swipe, and keeps the won card until its reveal was seen, so a kill on the same day loses nothing. *Cost:* the next pull waits for the reveal.
 
-- **Supabase free plan:** the data is already Postgres, and one service has database, API and photos. The given `cards` table is unchanged.
-- **The 8 daily cards** are a fixed shuffle: cards ordered by a hash of user + date + a server secret. Nothing to store, and nobody can guess another day. *At scale:* save the 8 ids on first request.
-- **The streak is counted from the finished days, never stored.** A stored counter goes wrong when an offline day arrives late. *At scale:* a cached counter, rebuilt then.
-- **Exactly one finish and one card:** the database key is user + day, and finish and reward are saved in one step. Each finish has an id made on the phone; after a lost answer the same id gets the same card. The won card stays on the phone until seen.
+**Signing out removes the user's files from the phone.** The next user starts clean. *Cost:* a half-done challenge starts again at card 1, an unsent day is lost (the app warns first), and an unseen reveal is skipped. The card is still won.
 
-## 5. Platform capability: a daily reminder
+**An expired login only signs out.** The contract has no refresh token, so a 401 ends the session. Unsent work stays on the phone, and is sent when the same user signs in again. *Cost:* one more sign-in. With a refresh endpoint I would refresh once and repeat the request inside the interceptor.
 
-One local notification a day, at a time the user picks, if the day is unfinished. It works closed and offline, without a push server. It stops after 3 days away. Permission is asked once, after the first reveal. Not a widget: native code per platform.
+**The platform capability is a daily reminder.** It brings people back when the app is closed. It is planned on the phone, without a push server, only for unfinished days. It asks once, after the first reveal. *Cost:* it knows only what this phone knows.
 
-## 6. What was cut
+**No native module, only two small config plugins.** One lets Android remove its own splash, because the library's copy came back in 11 of 30 starts. The other turns off a memory checker that crashed about 1 in 80 to 100 starts. *Cost:* no widget, and no reports from that checker.
 
-A rich card page, a second offline day, a push server, a limit on wrong passwords.
+**I rewrote the screens and the data layer.** The starter decided everything on the phone and kept it in memory. I kept Expo's managed workflow, the contract and the card table.
 
-## 7. Design choices
+**Supabase, free plan:** one service for database, API and photos. *Cost:* it pauses after 7 unused days.
 
-Bold and playful, one task per screen. Each rarity has its own colour and reveal. Text follows the system size, up to a limit. No dark mode or rotation.
+**Design:** bold and playful, one task per screen, own colours and reveal per rarity. A missed day is never red. No dark mode or rotation.
 
-## 8. Platform differences
+**Cut:** a sign-up screen, a rich card page, a limit on wrong passwords.
 
-| | Android | iOS |
-|---|---|---|
-| Tested | Emulator only | Not built |
-| Reminder | Needs a channel; can arrive up to about an hour late | No channel; permission is asked only once |
-| Storage | Uninstall deletes everything | The Keychain may survive an uninstall |
+## 3. Changes to the contract
 
-## 9. Contract changes
+`contract.ts` is unchanged. Additions are in `src/api/types.ts`.
 
-The starter's `contract.ts` is unchanged; additions are typed in `src/api/types.ts`.
+- `GET /daily`: server time, settings, and the reward when finished.
+- `GET /me`: `today`, `todayCompleted`, `bestStreak`, `onboarded`, `debugOffsetDays`.
+- `Card`: `thumbUrl`, `largeUrl`, `placeholder`, `imageOk`.
+- `POST /auth/login`: optional time zone. `POST /daily/complete` returns `reward: null` when every card is owned.
+- `GET /cards`: `order`, `filter`, three more sorts, a light `view=tile`. `GET /collection`: the day each card was won.
+- New: `POST /auth/logout`, `POST /me/onboarded`, `GET /catalogue` (not used by the app), `GET /health`, `/debug`.
 
-- `GET /daily`: adds the server's time, the settings, and the reward when the day is finished.
-- `GET /me`: adds `today`, `todayCompleted`, `bestStreak`, `onboarded`, `debugOffsetDays`.
-- `Card`: adds `thumbUrl`, `largeUrl`, `placeholder`, `imageOk`.
-- `POST /auth/login` accepts the time zone. `POST /daily/complete` returns `reward: null` when every card is owned.
-- `GET /cards`: adds `order`, `filter`, three more sorts and a light `view=tile`. `GET /collection`: adds the day each card was won.
-- New: `POST /auth/logout`, `POST /me/onboarded`, `GET /catalogue`, `GET /health`, the `/debug` routes.
+## 4. iOS
 
-## 10. What is still broken or not done
+Not built or tested: the brief judges on a real Android phone, and the time went there.
 
-**Cheats no server can close** (each looks like an honest offline user):
-- Opening the app, not playing, and later playing offline with the clock set back. It repairs one day at most.
-- A challenge finished offline with the clock a day ahead can count for the next day. Nothing is gained.
-- A faked time zone can bring tomorrow's card up to a day early, once.
+- **Should work, untested:** swipe, animations, photos, storage, reminder. Their libraries support iOS.
+- **Build:** I would add signing and a build profile, and check the splash. Both plugins change only Android.
+- **Reminder:** I would test the permission. iOS asks only once, and has no channels.
+- **Sign-in:** I would test the form with the iOS keyboard. One fix uses an Android-only keyboard type.
+- **Look:** I would check safe areas, iPad sizes and font names.
+- **Speed:** I would measure with Xcode. The script needs `adb`, and one drawing setting is Android-only.
 
-**Known issue, emulator only:** with Wi-Fi off, requests hang after airplane mode until the app is restarted (5 of 5). The starter does the same: the emulator's modem leaves a dead connection open, and the network library keeps using it. A Pixel 7a recovers in seconds (3 of 3). On an emulator, keep Wi-Fi on.
+## 5. Not done, and next
 
-**Not done:**
-- No real phone (arm64) test, recording or APK hand-in yet.
-- Not tested: iOS, a screen reader by ear, software rendering, the performance script outside Windows.
-- The free Supabase project pauses after 7 unused days.
+- **Memory:** it rose from 210 to 271 MB in 30 minutes. Closed card pages stay in memory until Reanimated cleans up ([its open issue](https://github.com/software-mansion/react-native-reanimated/issues/11501)). In one longer test it peaked at 258 MB, then fell by itself. I changed nothing: a rewrite the night before hand-in is too risky. I would take the library's fix, then measure again.
+- No performance numbers from a real phone. A Pixel 7a was used for other checks.
+- Not tested: a screen reader by ear, split screen, the script outside Windows.
+- The debug routes are on for this test. A real release turns them off.
 
-**Known limits:**
-- Some starts show plain cream between the logo and the first screen. Status bar icons are light at first.
-- 5 minutes do not rule out a slow leak.
-- A key and a swipe at the same instant can grade nothing, never two.
-- Clearing the app's storage loses an unsent offline day.
-- A half-done challenge is lost if closed after midnight.
-- Offline, the Binder has only the first page of each filter.
-- Changing reduced motion needs an app restart.
-- The debug routes are on in this test build.
+**Next:** measure on a cheap phone; lower the challenge's cost; build iOS; limit wrong passwords.
+
+## 6. Known limits and rare cases
+
+More on some: [`TESTING.md`](perf/TESTING.md#rare-cases-in-detail).
+
+- **Half-done challenge:** lost when it is closed and next opened after midnight.
+- **Clock set back, offline:** can repair one missed day, the last one downloaded. Direct API calls can finish more.
+- **Clock set forward, offline:** works only in a challenge that is already open. Sent early, it counts for the cards' day.
+- **Fake time zone:** can bring tomorrow's card early, once.
+- **Flying east over a date:** the streak survives only if the next finish arrives in time.
+- **Lost answer:** Today can show the won card before its reveal.
+- **Wi-Fi login page or wrong server:** counts as no connection. The unsent day stays.
+- **Unknown time zone name:** sign-in keeps the server's last one.
+- **Fast swipes:** a fourth very fast one can be lost.
+- **Key and swipe at the same instant:** can grade nothing, never two.
+- **Test account on two phones:** the day's first sign-in rebuilds it, so the other phone's finish can be refused.
+- **Reminder:** does not know a finish on another phone. Stops after three unopened days. Can be an hour late.
+- **Every card owned:** the day gets no key in the week row. The streak counts it.
+- **Binder offline:** only the first page, newest first. Another sort shows the offline note.
+- **Reduced motion:** a change needs a restart.
+- **Clearing the app's storage:** loses an unsent day.
+- **Start:** sometimes a moment of plain cream.
+- **Emulator only:** with Wi-Fi off, requests hang after airplane mode until a restart, also in the starter.

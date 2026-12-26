@@ -1,39 +1,126 @@
 # Requirements checklist
 
-Every requirement in the brief, where it is answered, and its state. Section numbers refer to `DECISIONS.md`.
+Every requirement of the brief, in its order. **Done** means built and checked. **Partly** says what is missing. "Decisions 2" is section 2 of [`DECISIONS.md`](DECISIONS.md). "T" is [`perf/TESTING.md`](perf/TESTING.md), with the name of the entry.
 
-| The brief asks | Our answer | State |
+## Make what exists solid
+
+| The brief asks | State | Where, and proof |
 |---|---|---|
-| Take over the starter and fix it | Section 1 | Done |
-| A real hosted backend, no mock or fake | Section 4 | Done |
-| 8 cards a day; swipe left, right or up; every swipe is final and shows right or wrong | Section 4 | Done |
-| The swipe follows the finger, respects a fast flick, can be caught mid-flight, shows its direction before release | UI-thread gesture (section 1) | Done |
-| A first-time user knows what to do | A hand hint on the first card, or a text with reduced motion | Done |
-| A swipe is never graded twice | Section 1 | Done |
-| An accessible way to grade | Three buttons under the card | Done |
-| One new server-chosen card as reward, with a reveal that responds to touch | Section 4 | Done |
-| The reward is saved exactly once, even if the app is killed during the reveal | Section 4 | Done |
-| Reduced motion is respected | Read at app start (section 10) | Done |
-| The whole catalogue, cards not owned greyed out, search and sort, a tap opens details | Binder and Card page | Done |
-| About 2,000 cards, smooth on a cheap Android, also flung hard and stopped | Section 1; `perf/RESULTS.md`, "Collection" | Measured on the emulator: 3.2% janky frames, 11.5% in the starter. Not measured on a real phone |
-| A failed photo shows a placeholder | Section 1 | Done |
-| The day is the user's local day | Section 3 | Done |
-| Changing the phone's clock does not change the streak | Section 3 | Done online; offline gaps in section 10 |
-| The whole challenge works offline and counts once, for the day it was done | Section 3 | Done. Known issue, emulator only: after airplane mode with Wi-Fi off, the app must be restarted before it is sent (section 10). A real phone does not need it |
-| Whether the reward shows offline is our call | Section 3: only after the server answers | Done |
-| Kill, background and phone call resume | Section 3 | Done, except a half-done challenge after midnight (section 10) |
-| A lost network answer still gives exactly one finish | Section 4 | Done |
-| Five test accounts | Rebuilt at the first sign-in of a day, unless a challenge was finished that day | Done |
-| One platform capability, with a reason | Section 5 | Done |
-| Loading, empty, error and offline states on every data screen | All that apply, on Today, Challenge, Binder and Card | Done |
-| Touch targets, contrast, screen reader labels; nothing clips at the largest font | Section 7 | Checked on an emulator |
-| Expo managed workflow with development builds | `android/` is generated, not committed | Done |
-| Android required, iOS in principle | Section 8 | Emulator only; real phone not done yet |
-| Clearly a test app | Named "Pullday (test)", TEST band on icon and splash | Done |
-| Developer menu: time ±1 day, server URL, reset today, block JS 2 s | Settings → Developer menu with a test account; hold "pullday" on sign-in 2 s; or the link `pullday-test://dev-menu` | Done |
-| Contract changes are listed | Section 9 | Done |
-| README: a fresh clone runs in under 10 minutes | | Done on Windows: about 5 minutes, with JDK 17 set up and Gradle's downloads already there |
-| Performance script; before and after numbers; 5-minute memory run; cold start; raw output | `perf/run.mjs`, `perf/README.md`, `perf/RESULTS.md`, `perf/results/`; section 1 | Done on an emulator with 2 cores and 2,560 MB RAM (the emulator's minimum for API 34). Not on a real phone |
-| Release APK, and a recording on a real phone | | Not done yet |
-| One requirement change during the trial | | Not received yet |
+| Starter committed untouched first, full git history, small commits | Done. A few commits are large, such as `947e36f` | First commit `8e0f1db` |
+| Rewrites are explained | Done | Decisions 2 |
+| Find why the collection lags, swipes stick and interruptions go wrong, and fix it | Done | Decisions 1 and 2 |
+| Investigate on a real Android phone | Partly. The causes were found in the code and on an emulator. A Pixel 7a came later, and found the sign-in jump and the swipe problems | T: D6, D11 |
+| Before and after numbers on the same device | Done, on the emulator, with the handed-in build | `perf/RESULTS.md` |
 
+## The challenge
+
+| The brief asks | State | Where, and proof |
+|---|---|---|
+| 8 cards a day, one at a time: left common, right rare, up holo | Done | `src/features/daily/`, `swipeRules.ts` |
+| Every swipe is final, and the card shows whether you were right | Done, in another way: the word on top and the three keys show it at once, not the card. So fast swiping never waits | Decisions 2; T: D12 |
+| Finishing counts, the score does not | Done | `daily/complete.ts` on the server |
+| Follows the finger, respects a fast flick, can be caught and reversed | Done. Short flicks: 3 of 3 counted, starter 0 of 3 | `swipe.test.mjs`; T: D11 |
+| The way is visible before letting go | Done: the word and the key of that way | `TopWord.tsx`, `GradeKey.tsx` |
+| A first-time user knows what to do | Done: an introduction, and a hand on the first card. With reduced motion a text | `onboarding/`, `SwipeHint.tsx` |
+| A card is never graded twice | Done. In 6 tries of two fast swipes, never. The starter: in 4 of 6 | `swipe.test.mjs`, `saveAnswer` in `progress.ts` |
+| A way to grade without swiping | Done: three keys, and actions for a screen reader | `GradeKey.tsx`, `SwipeDeck.tsx` |
+
+## The reveal
+
+| The brief asks | State | Where, and proof |
+|---|---|---|
+| One card you do not own, chosen by the server, added to the collection | Done | Server test 6 |
+| A moment worth opening the app for; the card responds to touch | Done. Each rarity has its own reveal, and the card leans to the finger | `src/features/reveal/` |
+| Saved exactly once, even if killed during the reveal | Done. Signing out before the reveal skips it, but the card stays won | Decisions 2; server test 1; tried on the emulator (`PLAN.md`, S1) |
+| Respects reduced motion | Done. A change of the setting needs an app restart | T: "Full device pass" |
+
+## The collection
+
+| The brief asks | State | Where, and proof |
+|---|---|---|
+| Full catalogue; owned in colour, the rest greyed out | Done: 1,993 cards | `src/features/collection/` |
+| Search and sort | Done: by card or set name; five sorts | Server tests 10 and 11 |
+| A tap opens a details page that looks right and loads fast | Done. Its load time was not measured on its own | `src/features/card/` |
+| Smooth on a cheap Android, also flung hard and stopped | Partly. Good on the emulator: 2.97% janky frames, starter 10.02%. Not measured on a cheap phone | `perf/RESULTS.md` |
+| A failed image shows a placeholder | Done | T: "Full device pass" |
+
+## Streaks, offline and interruptions
+
+| The brief asks | State | Where, and proof |
+|---|---|---|
+| The streak grows each day, and a missed day resets it | Done | Server test 4 |
+| A day is the user's local day; 11:58 pm counts for that day | Done: the day of the 8th swipe | `cardsDay.test.mjs`; server tests 2 and 5 |
+| The phone's clock does not change the streak | Partly. True online. Offline, a clock set back can repair one missed day, and a clock set forward can count for the next day in an open challenge | Decisions 6; T: "Rare cases in detail" |
+| The whole challenge works offline and counts once, for its day | Done. Emulator only: after airplane mode with Wi-Fi off, the app needs a restart to send it | T: "Full device pass", D2 |
+| Explain what happens with today's card offline | Done | Decisions 2 |
+| Killed, backgrounded or called: back to where they were, nothing lost or counted twice | Partly. After a kill the app opens on Today, and one tap goes on with the same card. A half-done challenge is lost when it is closed and next opened after midnight, or when the user signs out. A phone call was not tried on its own | Decisions 6; T: P1 |
+| Lost answers: exactly one finish and the right card | Done on the server. Losing exactly that answer was not tried on a phone | Server test 1, `retryPending.test.mjs` |
+
+## The backend
+
+| The brief asks | State | Where, and proof |
+|---|---|---|
+| A real server behind the contract, no mock | Done: Postgres and one function on Supabase | `backend/`, 12 test files |
+| Reachable over the internet, running until the review | Partly. It is hosted, but the free plan pauses after 7 unused days, and nothing keeps it awake | Decisions 2 |
+| The APK points at it | Done | `src/api/client.ts` |
+| Server decides streak, daily card and collection | Done | Decisions 2 |
+| Contract changes listed | Done | Decisions 3 |
+| Five test accounts | Done. Each is rebuilt at the first sign-in of a day, unless a challenge was finished that day | Server test 9 |
+
+## Platform capability
+
+| The brief asks | State | Where, and proof |
+|---|---|---|
+| One capability that helps the daily loop, with a reason | Done: a daily reminder | Decisions 2 |
+| It handles edge cases | Done for refused permission, restart, sign-out, late delivery and a finished day. It does not know a finish on another phone | `schedule.test.mjs`; T: D10 |
+| No native code that was not needed | Done: no native module, two small config plugins | Decisions 2, `plugins/` |
+
+## Design and experience
+
+| The brief asks | State | Where, and proof |
+|---|---|---|
+| Today, the reveal and the collection are redesigned | Done | T: D7 |
+| Loading, empty, error and offline states on every screen that loads data | Done where they apply: Today, Challenge, Binder, Card | `StateView.tsx`, `EmptyBinder.tsx`, `SoftPoster.tsx` |
+| Comfortable touch targets, readable contrast, labels for screen readers | Partly. 48 dp targets and labels are there, and small text has a contrast of 4.6:1 or more on the page. With TalkBack on, the main controls have labels and a double tap on a key grades (emulator). Not listened to by a person | `src/theme/`; T: Q5 |
+| Nothing clips at the largest font | Done at font scale 2.0 on the emulator and the Pixel, also the new key results. Some large words and the keys grow only a little | T: D6, D7, Q5, "Full device pass" |
+| Stretch: rich card page, second capability | Not done | Decisions 2, "Cut" |
+
+## Platform and tooling
+
+| The brief asks | State | Where, and proof |
+|---|---|---|
+| Expo managed workflow, development builds | Done. `android/` is generated, not in git | `app.json`, `eas.json` |
+| Tested on a real Android phone | Partly. Pixel 7a (Android 17): looks, sign-in, swiping, airplane mode, reminder. No performance numbers | T: "The test setup" |
+| Runs on both platforms in principle; differences noted | Partly. The libraries support iOS, but it was never built | Decisions 4 |
+| Obviously a test app | Done: "Pullday (test)", and TEST on the icon and splash | `app.json` |
+
+## Performance evidence
+
+| The brief asks | State | Where, and proof |
+|---|---|---|
+| A script for fling and stop, challenge and reveal | Done. 13 minutes for the starter, 15 for ours | `perf/run.mjs`, `perf/README.md` |
+| Frames, memory and cold start, before and after | Done with the handed-in build. Better in the collection. Worse in the challenge and the cold start, with the reasons | `perf/RESULTS.md` |
+| 5 minutes or more of use, with memory explained | Done. Also 30 minutes. Memory rises because Reanimated keeps closed card pages for a while. Not fixed: we wait for the library. Not known: how it goes on a real phone | `perf/RESULTS.md`; T: "Memory in a long run" |
+| Release builds, the device, the raw output | Done | `perf/results/` |
+| Works on their emulator | Done on the same kind. It has 2,560 MB RAM, because the emulator raises 2 GB. The script ran only on Windows | T: E1, P3 |
+
+## Developer menu
+
+| The brief asks | State | Where, and proof |
+|---|---|---|
+| Reachable in the handed-in build | Done: Settings with a test account, holding "pullday" on sign-in, or a link | `README.md` |
+| Move the day for app and server | Done | `debug/routes.ts` |
+| Show and change the server URL | Done | `ServerSection.tsx` |
+| Reset today | Done | `DaySections.tsx` |
+| Block JavaScript for 2 seconds | Done. It starts 1 second after the press | `blockJs.ts` |
+
+## The trial and the hand-in
+
+| The brief asks | State | Where, and proof |
+|---|---|---|
+| One requirement change during the trial | Not received | – |
+| APK | Done: `pullday-release-final14.apk`, sent directly to the reviewers | T: "The handed-in build" |
+| README: app and backend from a fresh clone in under 10 minutes | Partly. The app took about 5 minutes on Windows, with the JDK set up and Gradle's downloads there. The backend was not timed, and it needs your own database | `README.md` |
+| Script, results and traces | Done with the handed-in build. Raw output of the two official runs is in the repo, the other tests are not | `perf/` |
+| DECISIONS.md, one to two pages | Done | `DECISIONS.md` |
+| A 3 to 5 minute recording on a real phone, with a kill | Not done yet. The author records it on the phone before hand-in | – |

@@ -4,6 +4,17 @@ Pullday is a card collecting app built around a daily habit: sort 8 cards by rar
 
 This is a work-trial project, not a real product. The repo starts from the starter app as received (the first commit) and builds on it.
 
+## Quick start
+
+You need Node, JDK 17, the Android SDK and an emulator or phone: see [Requirements](#requirements). The app uses the hosted server, so the backend does not have to run.
+
+```bash
+yarn install
+npx expo run:android
+```
+
+Sign in with `today@pullday.test` and the password `pullday123`.
+
 ## Status
 
 | Part | State |
@@ -24,7 +35,9 @@ This is a work-trial project, not a real product. The repo starts from the start
 | `src/api/` | The typed contract and the Axios client. The client uses the hosted server by default |
 | `backend/` | The server behind the contract |
 | `data/` | The card catalogue as given (`schema.sql`, `data.sql`, `cards.json`). Not changed |
-| `DECISIONS.md` | What was decided, and why |
+| `DECISIONS.md` | What was decided, and why. Start here |
+| `REQUIREMENTS.md` | Every requirement of the brief, its state and the proof |
+| `perf/` | The performance script, its results and the test log |
 | `PLAN.md` | The plan, the checklist and the test list |
 
 ## Backend
@@ -62,6 +75,8 @@ The password for all of them is `pullday123`. Each one is rebuilt to its startin
 
 ### Run the backend
 
+Only needed to change the server. It needs your own Postgres database, for example a free Supabase project. The time for this was not measured.
+
 ```bash
 cd backend
 cp .env.example .env.local   # then fill in the values, see backend/README.md
@@ -94,7 +109,7 @@ npx expo run:android     # builds and installs the development build, then start
 
 The first build took about 4 minutes on our Windows PC with Gradle's downloads already there. The first build on a new computer takes longer. The app uses the hosted server, so no `.env` file is needed.
 
-`yarn test` runs the app's unit tests with plain Node (22.18 or newer): the reminder, the day a finish counts for, the time until the next pull, sending a finished day again, the last 7 days of the streak, and how names, counts and prices are written. `yarn lint` checks the app's code with ESLint, and `yarn typecheck` checks its types.
+`yarn test` runs the app's unit tests with plain Node (22.18 or newer): the reminder, the day a finish counts for, the time until the next pull, sending a finished day again, the last 7 days of the streak, the sizes on Today's posters, the swipe, the result on the keys, and how names, counts and prices are written. `yarn lint` checks the app's code with ESLint, and `yarn typecheck` checks its types. `yarn format` formats the code with Prettier, and `yarn format:check` only checks it.
 
 After the first build, `yarn start` is enough. Build again when a native package was added, such as `expo-notifications`: an older build stops at the start.
 
@@ -140,6 +155,23 @@ Or with EAS: `npx eas-cli build --profile preview --platform android`.
 
 ## Performance
 
-- [perf/RESULTS.md](perf/RESULTS.md): the starter against this app, on release builds.
-- [perf/README.md](perf/README.md): how to run the test, and what each number means.
+- [perf/RESULTS.md](perf/RESULTS.md): the starter against this app, on release builds. Ours is the handed-in build.
+- [perf/README.md](perf/README.md): how to run the test, and what each number means. A run takes about 15 minutes for each build. The published numbers are from this normal run.
 - [perf/TESTING.md](perf/TESTING.md): what was found during release testing, and what was changed.
+
+If you run it on an emulator:
+
+- **Before a run, cold boot the emulator and wait a minute.**
+- **A PC that is short of memory slows the emulator,** and then any app looks worse.
+- **The script checks Android's own Settings before and after,** and marks the numbers it does not trust.
+
+## What to hand in
+
+| Item | Where |
+| --- | --- |
+| Repo with its full history | `https://github.com/sahad0/pullday-work-trial`, starter first (`8e0f1db`) |
+| Our APK | `pullday-release-final14.apk`, 66,642,262 bytes, sent directly to the reviewers. SHA-256 and commit: [perf/TESTING.md](perf/TESTING.md#the-handed-in-build) |
+| Starter APK, the "before" of the script | `pullday-starter-release.apk`, 53,831,901 bytes, sent next to our APK |
+| Decisions | [DECISIONS.md](DECISIONS.md), with [REQUIREMENTS.md](REQUIREMENTS.md) as the checklist |
+| Performance script, results and raw output | `perf/run.mjs`, `perf/RESULTS.md`, `perf/results/` |
+| Screen recording, 3 to 5 minutes on a real phone, with a kill | Not done yet. The author records it on the phone before hand-in |

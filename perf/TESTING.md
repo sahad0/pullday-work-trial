@@ -1,12 +1,25 @@
 # Test log: what we found and what we changed
 
-This file was written during release testing. Each entry says what was tested, what was found, what was changed, and how it was checked. The final numbers are in [`RESULTS.md`](RESULTS.md); this file is the story behind them.
+This file was written during release testing. Each entry says what was tested, what was found, what was changed, and how it was checked. The numbers are in [`RESULTS.md`](RESULTS.md); this file is the story behind them.
+
+**In a hurry?** Read "Official run", "Rare cases in detail" and "Still open after release testing". The rest is a log to look things up in.
 
 Many numbers here are from separate, smaller tests: the crash counts, the splash recordings, the sets of 12 cold starts, and the before and after of single fixes. Their raw files are not in the repo. Only the raw files of the official run are.
 
+**The order:** the test setup; what was found first (E1 to P3) and the fix list (R1 to R11); the official performance run; the pass on the device and what it led to (D1 to D12); the handed-in build and the memory run; the code review (Q1 to Q4); rare cases; what is still open; the performance script in detail.
+
 States: **Fixed and checked**, **Fixed, check open**, **Open**, **Accepted**.
 
-In P1 and in the fix list (R1 to R11), "final build" means the build of commit `6471dbc`. The app changed after that: see S1, I1, D1 and "Code review after release testing". The last build is named in "Full device pass on the release build".
+In P1 and in the fix list (R1 to R11), "final build" means the build of commit `6471dbc`. The app changed after that: see S1, I1, "Code review after release testing" and D1 to D12.
+
+Four later builds have short names here. The APKs are called `pullday-release-<name>.apk`:
+
+| Name | What it is |
+|---|---|
+| `final4` | An older build, used for many checks below |
+| `final12` | Has the new Today. Used for the 30-minute memory run |
+| `final13` | Also has the new swipe and the new key results |
+| `final14` | The handed-in build, and the build of the official performance numbers |
 
 ## The test setup
 
@@ -18,9 +31,9 @@ In P1 and in the fix list (R1 to R11), "final build" means the build of commit `
 | RAM | Set to 2,048 MB. The emulator raises it to 2,560 MB (see finding E1). |
 | Graphics | The PC's graphics card (`host`). Not measured with software rendering. |
 | Builds | Release builds only: the starter (first commit) and ours. Both contain `x86_64` and `arm64-v8a`. |
-| Real phone | Not done yet. |
+| Real phone | Pixel 7a (Android 17, arm64), for the looks, the sign-in keyboard, swiping, airplane mode and the reminder (D2, D5 to D7, D10, D11). No performance numbers: the script opens Android's Settings for its control, and that was not allowed on a personal phone. |
 
-How to create the same emulator: see [`README.md`](README.md) in this folder.
+How to create the same emulator: see [The emulator](#the-emulator).
 
 ## Findings
 
@@ -35,10 +48,11 @@ How to create the same emulator: see [`README.md`](README.md) in this folder.
 
 - **Found by:** reading every animation and gesture for work that waits for the JS thread, before the release tests. This matches the old testers' complaint "half my swipes don't register".
 - **Cause:** one invisible touch area catches the finger, and it moves with the top card. When a card flew out, the touch area went off the screen with it. It came back only when the JS thread had run and React had drawn again. A finger put down before that touched nothing. On a fast phone the gap is a few milliseconds. On a slow phone it is longer, after every card. With the developer menu's "Block JS" it is up to 2 seconds.
+- **Changed later:** the touch area does not move any more, and a card's grade can be final before it has left the screen. See D11. The rest of this entry is about the swipe before that.
 - **Fix:** when a card lands off the screen, the UI thread itself points the touch area at the next card and moves it back to the middle. It no longer waits for JS. JS is still told about each grade, once and in order.
 - **Checked on the development build:** two swipes inside one 2-second JS block both flew and the counter went up by exactly 2 afterwards; catching a flying card graded nothing; three fast presses on a grade button graded one card; a full challenge of 8 reached the reveal with one card won; after a kill at card 3 it resumed at card 4; with reduced motion all 8 were graded and none came back.
 - **Found in review of the fix:** a grade button pressed while JS was busy, followed by a swipe of the same card, would have graded the next card when JS woke up. A press now carries the card it was pressed for and is dropped if the pile has moved on.
-- **Known limits, accepted:** a second swipe that starts less than about 150 ms after the first is not counted, because the first card is still flying (183 ms and more: both count). While JS is blocked, at most three cards can be swiped, because three are drawn. If the app is killed during a JS block, the swipes made in that block are not saved yet.
+- **Known limits then:** a second swipe that starts less than about 150 ms after the first is not counted, because the first card is still flying (183 ms and more: both count). While JS is blocked, at most three cards can be swiped, because three are drawn. If the app is killed during a JS block, the swipes made in that block are not saved yet.
 - **State:** Fixed and checked on the release build too (see P1), commit `c82ce68`.
 
 ### A2. In the introduction, a released card hung in the air while JS was busy
@@ -79,7 +93,7 @@ How to create the same emulator: see [`README.md`](README.md) in this folder.
 | Checker off (chosen, final APK) | 0 of 20 | 20 of 20, on an earlier build with the same setting | 0 of 10 |
 
 - **Why the property still crashes it:** Android lets the property `libc.debug.gwp_asan.process_sampling.<app>` win over the manifest. It can only be set by hand with `adb`. The compat switch respects the manifest, so it is the fair test.
-- **What stays:** the fault in Android and Hermes is still there. With the checker off, nothing walks that stack, so it cannot crash the app this way. The price: this app no longer gets GWP-ASan reports about real memory errors. Real arm64 phones were not tested. Remove the plugin when the upstream issue is fixed.
+- **What stays:** the fault in Android and Hermes is still there. With the checker off, nothing walks that stack, so it cannot crash the app this way. The price: this app no longer gets GWP-ASan reports about real memory errors. The checker was not tested on a real arm64 phone. Remove the plugin when the upstream issue is fixed.
 - **State:** Fixed with a workaround, commit `1994d9f`.
 
 ### S1. A flicker when the splash screen goes away
@@ -116,11 +130,11 @@ How to create the same emulator: see [`README.md`](README.md) in this folder.
 | All changes | 0 of 40 | 0 of 20 |
 | All changes and the entrance below (the next build) | 0 of 32 | 0 of 10 |
 
-- **Counted again later:** 0 of 40 in the full device pass (four sets of 10 starts), and 0 of 10 on the last build.
+- **Counted again later:** 0 of 40 in the full device pass (four sets of 10 starts), and 0 of 10 on `final4`.
 - **No white frame** in any start of the table. Signed out, the flicker was not seen before the fix either, so those rows prove no gain.
-- **The price, a plain cream moment:** Android fades the logo out first and then shows the app. In some starts the screen is plain cream in between. Only this fix: 11 of 40 signed in (longest 300 ms), 14 of 20 signed out (352 ms). Before: 2 of 30 (490 ms) and 0 of 15. All changes, signed in: 2 of the first 19 starts (403 ms), and 8 of the later 21, on a slowed emulator (728 ms). Signed out: 1 of 20 (425 ms). With the entrance below: 1 of 32 signed in (165 ms), 2 of 10 signed out (631 ms). Known, accepted by the owner.
+- **The price, a plain cream moment:** Android fades the logo out first and then shows the app. In some starts the screen is plain cream in between. Only this fix: 11 of 40 signed in (longest 300 ms), 14 of 20 signed out (352 ms). Before: 2 of 30 (490 ms) and 0 of 15. All changes, signed in: 2 of the first 19 starts (403 ms), and 8 of the later 21, on a slowed emulator (728 ms). Signed out: 1 of 20 (425 ms). With the entrance below: 1 of 32 signed in (165 ms), 2 of 10 signed out (631 ms). Known, accepted.
 - **The entrance of Today played below the splash:** on an unfinished day it was already over when the splash was gone. Android's fade takes a fixed 349 ms, and the app gets no signal at its end without the listener. So on Android 12 and newer the entrances wait until 450 ms after the first render (`src/utils/splashLeft.ts`). Anything shown later does not wait.
-- **The price of the wait:** the first screen is complete later. On an unplayed day, each build after its own cold boot, it was there after 1373 ms (1081-1586) on the build of `6471dbc` and after 1720 ms (1523-2090) on the last build: about 350 ms later. First frame: 568 and 699 ms. The last build has the other changes of the start too, so the wait may not be all of it. In the official run the last build needed 1883 ms, on a finished day.
+- **The price of the wait:** the first screen is complete later. On an unplayed day, each build after its own cold boot, it was there after 1373 ms (1081-1586) on the build of `6471dbc` and after 1720 ms (1523-2090) on `final4`: about 350 ms later. First frame: 568 and 699 ms. `final4` has the other changes of the start too, so the wait may not be all of it.
 - **Its limit:** the 450 ms are Android's 349 ms and about 100 ms from the first render to the first frame. The 100 ms are an estimate. On a slow phone the entrance can still start under the fade.
 
 | Build with the entrance wait | Starts | First moving part, after the logo is gone |
@@ -129,7 +143,7 @@ How to create the same emulator: see [`README.md`](README.md) in this folder.
 | Missed day, not finished | 10 | 133 to 449 ms, median 334 ms |
 
 - In none of the 32 starts did anything move while the logo was visible. The missed day waits longer than needed in half of the starts. The reason is not known. Coming back to Today and the arrival after signing in looked the same as before, one recording each.
-- **State:** Fixed on the emulator. Not tested: a real phone, arm64, Android 13 and older, iOS.
+- **State:** Fixed on the emulator. Not counted on a real phone. Not tested: Android 13 and older, iOS.
 
 ### I1. The won card was blurred before its photo came
 
@@ -164,7 +178,7 @@ The build has R1, R2, R3 and the splash change. The main result: the drawing thr
 - **Cold start:** no clear change. 12 starts each, taken in turn on one boot. First frame 598 ms before, 610 ms after. Until the content is there: 1706 ms (1479-2536) before, 1582 ms (1195-2141) after. The runs overlap, both builds got slower in the last round, and the "before" build always went first in a round.
 - **An earlier cold start run was thrown away:** the same build went from 643 to 810 ms during it.
 
-Checked with scripts that send touches to the same build (`adb`), not by hand:
+Checked with scripts that send touches to the same build (`adb`), not by hand. This was the swipe before D11:
 
 | Check | Result |
 |---|---|
@@ -179,7 +193,7 @@ Checked with scripts that send touches to the same build (`adb`), not by hand:
 | Binder: fling, search, the three filters, open a card and go back | Works |
 | 20 cold starts | No crash |
 
-- **Not checked:** a real phone, iOS, graphics memory (`meminfo` reports 0 on the emulator), dragging the reveal card, the introduction, and a screen reader.
+- **Not checked in this test:** a real phone, iOS, graphics memory (`meminfo` reports 0 on the emulator), dragging the reveal card, the introduction, and a screen reader.
 
 ### P2. Fewer renders in the challenge
 
@@ -205,13 +219,13 @@ Checked with scripts that send touches to the same build (`adb`), not by hand:
 | A fling in the Binder | Keeps scrolling; new rows are blank until JS is back (rows are made by JS, as in any React Native list) |
 | Any tap on a button, a tab or Back | Waits for JS |
 
-This table is from reading the code. On the release build, P1 checked one part of it: two swipes while JS is blocked both fly and both count once. The other lines were not checked there.
+This table is from reading the code. On the release build, P1 checked one part of it: two swipes while JS is blocked both fly and both count once. The other lines were not checked there. The swipe was changed after that (D11).
 
 ## Open questions, and what the numbers answered
 
 - **The flame on Today** updates the screen on every frame for as long as Today is open. Still open: Today was not measured on its own, and the flame was not changed.
 - **Moving card shadows** are blurred shadows that move or scale. Answered for the swipe deck and the result card: they did cost a lot, and are now drawn once (R1, P1). Still open for the introduction and the waiting reveal card.
-- **The holo reveal** covers the whole screen. Answered for the emulator: median 1.7% janky frames, and it needs the most CPU time of the three previews (`RESULTS.md`).
+- **The holo reveal** covers the whole screen. Answered for the emulator: median 1.7% janky frames on `final4`, and it needed the most CPU time of the three previews. The official run measured only the real reveal of that day: 2.02%.
 
 ## Found during release review: fix list
 
@@ -235,43 +249,45 @@ The trial run showed that our challenge costs more than the starter's, and that 
 
 ## Official run
 
-25 December 2026, evening. The starter and our last build (`pullday-release-final4.apk`), one after the other on the same emulator, with a cold boot before each. This is the only run that is compared in `RESULTS.md`, and its raw files are in the repo.
-
-It replaces an earlier official run from that morning, on the build of commit `6471dbc`.
-
-The build that is handed in, `pullday-release-final6.apk`, came after this run. It differs by two small changes (entry D5), and neither is in a measured part.
+26 December 2026, 05:22 to 05:54 (IST). The starter and the handed-in build, one after the other on the same emulator, each after a cold boot. One run of the script for each build, with its normal counts: 3 measured runs of `fling` and `challenge`. It took 13 minutes for the starter and 15 for ours. This is the only run in [`RESULTS.md`](RESULTS.md), and its raw files are in the repo. It replaced two earlier official runs of 25 December, on older builds.
 
 | | Starter | Ours |
 |---|---|---|
-| Collection: janky frames | 11.52% (9.78-13.47) | 3.2% (3.19-3.47) |
-| Collection: frame time p50 / p90 / p99 | 22 / 34 / 65 ms | 25 / 28 / 32 ms |
-| Collection: CPU time, whole app | 6210 ms (5670-6350) | 3510 ms (3460-3550) |
-| Challenge: janky frames | 3.61% (3.48-3.82) | 4.51% (4.21-4.98) |
-| Challenge: frame time p50 / p90 / p99 | 15 / 18 / 18 ms | 16 / 24 / 34 ms |
-| Challenge: CPU time, whole app | 1650 ms (1510-1810) | 2920 ms (2910-2930) |
-| Fast second swipe grades one card | 0 of 4 tries | 4 of 4 tries |
-| Short fast flick counts | 0 of 4 tries | 4 of 4 tries |
-| Cold start: first frame | 387 ms (332-521) | 636 ms (540-828) |
-| Cold start: first screen is drawn | 1356 ms (1019-1528) | 1883 ms (1730-1923) |
-| 5 minutes: memory in the last minute | 221 MB | 217 MB |
-| 5 minutes: downloaded | 1,772 MB | 15 MB |
+| Collection: janky frames | 10.02% (8.26-11.5) | 2.97% (2.96-3.23) |
+| Collection: frame time p50 / p90 / p99 | 20 / 32 / 61 ms | 22 / 26 / 32 ms |
+| Collection: CPU time, whole app | 6360 ms (6120-6400) | 2990 ms (2950-3020) |
+| Collection: downloaded per run | 64 MB | 0 MB |
+| Challenge: janky frames | 3.68% (3.27-3.92) | 4.09% (4.08-4.31) |
+| Challenge: frame time p50 / p90 / p99 | 16 / 18 / 18 ms | 16 / 21 / 31 ms |
+| Challenge: CPU time, whole app | 1590 ms (1510-2010) | 2390 ms (2380-2460) |
+| Two fast swipes, the second on the next card | One card in 2 tries, the same card twice in 1 | Two different cards in 3 of 3 |
+| Two fast swipes, the second on the flying card | The same card twice in 3 of 3 | The finger catches the card, one grade, in 3 of 3 |
+| Short fast flick counts | 0 of 3 tries | 3 of 3 tries |
+| Cold start: first frame | 400 ms (337-444) | 586 ms (543-729) |
+| Cold start: first screen is drawn | 1258 ms (1122-1369) | 1678 ms (1650-1722) |
+| 5 minutes: memory in the last minute | 204 MB | 229 MB |
+| 5 minutes: downloaded | 1,698 MB | 1 MB |
+| APK | 53.8 MB | 66.6 MB |
 
-- **Compare the two columns, not two runs.** The same APK of ours (`6471dbc`) needed 920 ms of UI thread time for the challenge in the morning and 1050 ms in the evening. That is more than the difference between our builds: three of them, measured one after the other that evening, needed 1050, 1070 and 1090 ms.
-- **Control:** Android's own Settings had a p90 of 17 to 21 ms in the starter's run and 18 to 20 ms in ours. So the emulator kept its speed.
+- **The challenge is a little worse than the starter's.** Ours draws more and moves it on the UI thread. That is the likely reason, not a proven one. The starter's swipe runs on the JS thread, which had little else to do in this test. It also loses or doubles swipes, and no frame number shows that.
+- **The cold start is slower.** The first frame is likely later because the app is larger. We did not measure the cause. The first screen also waits for the end of the splash (S1).
+- **Why ours downloads almost nothing:** the warm-up already saved the small photos on the phone. The starter also had a warm-up, but it loads the full photos again.
+- **The 5-minute run shows only the first part of our memory curve.** The rest is in [Memory in a long run](#memory-in-a-long-run).
+- **Compare the two columns, not two runs.** The same APK of ours (`6471dbc`) needed 920 ms of UI thread time for the challenge one morning and 1050 ms the same evening.
+- **Control:** Android's own Settings had a p90 of 17 to 19 ms in the starter's run and 17 ms in ours. So the emulator kept its speed.
 - **Log:** no crash and no JS error in either run.
-- **More:** all paths, the memory chart, and where ours is worse: [`RESULTS.md`](RESULTS.md).
 
 ## Full device pass on the release build
 
-The whole app was tried again on the emulator described above (API 34, 2 cores, RAM set to 2 GB). **This full pass was on `pullday-release-final2.apk`.** It led to the fix of D1, the page size. That fix is the only code difference to the last build:
+The whole app was tried again on the emulator described above (API 34, 2 cores, RAM set to 2 GB). **This full pass was on `pullday-release-final2.apk`.** It led to the fix of D1, the page size. That fix is the only code difference to `final4`:
 
-| Last build | |
+| Build `final4` | |
 |---|---|
 | File | `pullday-release-final4.apk` |
 | Size | 66,616,218 bytes |
 | SHA-256 | `86fdc949725b94fca602f1e8128f11dd15cb35dc5aac2e32afb9ea82112b1bcd` |
 
-**Repeated on the last build:**
+**Repeated on `final4`:**
 
 | Part | Result |
 |---|---|
@@ -281,7 +297,7 @@ The whole app was tried again on the emulator described above (API 34, 2 cores, 
 | The Binder | Passed |
 | 10 starts for the splash | It came back in 0 (S1) |
 | Screenshots of every screen, before and after the fix | Look the same |
-| The whole official performance run | No crash and no JS error in the log |
+| A whole performance run | No crash and no JS error in the log |
 
 **The full pass, on `pullday-release-final2.apk`:**
 
@@ -314,10 +330,10 @@ The whole app was tried again on the emulator described above (API 34, 2 cores, 
 |---|---|---|
 | An older build | 8 of 20 | not counted |
 | Before the fix | 11 of 34 | 2 of 10 |
-| After, on the last build | 0 of 30 | 0 of 10 |
+| After, on `final4` | 0 of 30 | 0 of 10 |
 
 - **Also checked:** screenshots of the other screens look the same as in a start that was right before the fix.
-- **State:** Fixed on the emulator. Not checked: other screen sizes, other Android versions, a real phone.
+- **State:** Fixed on the emulator. Not counted on other screen sizes, other Android versions or a real phone.
 
 ### D2. On the emulator, after airplane mode on mobile data, requests hang until the app is restarted
 
@@ -334,7 +350,7 @@ The whole app was tried again on the emulator described above (API 34, 2 cores, 
 - **Real phone: it does not happen.** Pixel 7a, Android 17, Wi-Fi off, the same build: mobile internet was back about 4 s after airplane mode was switched off. A list that was not loaded yet came within 4 s (2 of 2), and a request cut by airplane mode had its answer within 9 s (1 of 1).
 - **If you test this on an emulator:** keep Wi-Fi on, or restart the app after airplane mode. With Wi-Fi on it comes back by itself.
 - **The fix we would try:** an OkHttp `pingInterval`, set with `OkHttpClientProvider.setOkHttpClientFactory` in a small config plugin. A dead connection should then be dropped within seconds. Not built and not tested.
-- **Why not now:** it is native code, and we could not test it on a real phone before the hand-in.
+- **Why not now:** it is native code, and the real phone we tried does not have the problem.
 - **State:** Open, known issue.
 
 ### D3. On a very slow network, the reveal turns over to a blurred card
@@ -360,14 +376,178 @@ The whole app was tried again on the emulator described above (API 34, 2 cores, 
 - **Developer menu:** a row in Settings opens it, for accounts that end with `@pullday.test`. The hold on Today's logo is gone. The hold on the word "pullday" of sign-in stays, so a signed-out tester can still change the server. The link stays.
 - **Not in the measured numbers:** the hint ends about 2.8 s after the challenge opens, and the script starts counting frames after 3 s and two reads of the screen.
 - **Checked on the emulator, on `pullday-release-final6.apk`:** the row (a button, 48 dp high, not clipped at font scale 2.0) opens the menu; Close and Back return to Today with the sheet closed; holding Today's logo does nothing; the hold on sign-in and the link still work; a fresh install shows the hand once, and not after "Reset today" or with another account; a full challenge, the reveal, the Binder; 5 cold starts (the splash did not come back, the page had its full size).
-- **Checked on a Pixel 7a (Android 17, arm64), on the build before these two changes:** install, sign-in, Today, the Binder, and airplane mode (D2).
+- **Checked on a Pixel 7a (Android 17, arm64), on a build before these two changes:** install, sign-in, Today, the Binder, and airplane mode (D2).
 - **Not checked:** that the row is hidden for an account outside `@pullday.test` (no such account exists), iOS.
 
-| Build that is handed in | |
+### D6. The sign-in form jumped with the keyboard
+
+- **What was seen,** by hand on a Pixel 7a: the form jumped 90 px when the eye of the password was pressed, and when moving between Email and Password.
+- **Cause, measured on the phone:** Gboard is 883 px high for an email and 972 px for a hidden password, because it adds a row of numbers. Showing the password made it a normal text field, so the keyboard went back to 883 px.
+- **Fix:**
+  - A shown password uses the `visible-password` keyboard, which has the same height as the hidden one. It is set just after `secureTextEntry`: when both change in one render, React Native on Android cancels it. This needs one `eslint-disable` line in `usePasswordEye.ts`.
+  - The form has one place while the keyboard is open: the measured keyboard height, and spare room of one row of keys (`MIN_TOUCH`). No keyboard height is written in the code. The fields scroll when they do not fit, and the button stays.
+  - A tap next to the form closes the keyboard.
+  - The old error of the server goes away on a new try or an edit.
+- **Checked on the Pixel 7a:** 0 px of movement for the eye and for switching fields, with and without errors. A tap outside closes the keyboard. The errors for a wrong password, empty fields and no internet are not clipped. At font scale 2.0 nothing is clipped.
+- **Not checked:** a phone of 360x640 dp with the keyboard open (the emulator did not show its keyboard), other keyboards than Gboard, TalkBack, iOS.
+- **Known, small:** Gboard sometimes shows a banner once, which makes it taller. After that the form keeps the larger room until the app restarts.
+- **State:** Fixed and checked on the Pixel 7a, commit `981db27`.
+
+### D7. Today was redrawn around one tilted poster
+
+- **Why:** the states of Today did not look like one screen.
+- **What was built:**
+
+| State | What it shows |
 |---|---|
-| File | `pullday-release-final6.apk` |
-| Size | 66,616,706 bytes |
-| SHA-256 | `5dff95ea9b56cf1f040283e15facd3df6d60a4bc1bddee8409f6abd80c87471d` |
+| Daily pull, first pull | A yellow poster with the title in giant words and two card backs |
+| Missed day | The same poster with "fresh start", and the best streak on a card |
+| Card not revealed, day not sent | The violet poster of the finished day, with a large face-down card |
+| Loading | The poster in soft colours, in the place of the yellow one |
+| Streak | A tap opens a sheet with the best streak |
+| Week | A row of letter keys. A missed day is a dashed key, not red |
+
+- A half-done day ("Resume pull") keeps its own layout. The pale oval behind the streak is gone.
+- **Review before the build,** by a separate reader: 13 findings, 3 of them must-fix, all fixed. The soft loading art showed for 1.5 s under the violet poster and inside the streak sheet. And the places where the cards land after signing in came from a height that shrinks while the keyboard closes.
+- **Memory, read line by line:** timers and listeners are cleaned up, the soft poster is removed after 1.5 s, and the closed sheet is not mounted. Hardware layers on Today: 0 before and 0 after.
+- **Checked on the review emulator (1080x2400) and the Pixel 7a:** every state of Today at the normal font size and at font scale 2.0, the flight of the cards after signing in, and cold starts. Nothing was clipped or overlapping. The only JS error was the crash of D8. This pass was on the build before `final12`. On `final12` most states were opened again, on the emulator.
+- **Not measured:** frame times and CPU time of the new Today.
+- **State:** Done, commit `acb2417`.
+
+### D8. The app closed when the window got narrower
+
+- **Found by** the pass of D7: `FontSize should be a positive value` (-126, -62 and -96). It happened when the window got narrower while the finished or the unrevealed day was open.
+- **Cause:** the small streak line took fixed parts away from the new window width. Those parts come from `scale()`, which keeps the width of the start of the app. So the room, and with it the font size, went below zero.
+- **Fix:** `streakLineLayout.ts` puts the number above the week when there is no room beside it. No giant text can be smaller than 1, and posters keep a minimum height. `layouts.test.mjs` checks five layouts at widths of 200 to 2000 and heights of 0 to 2000.
+- **Checked on `final12`:** 30 live changes of the size, on both days: no crash.
+- **Not tested:** a real split screen, a foldable.
+- **Known:** at 240 dp wide, which is not a real phone width, the button covers a part of the words on the poster.
+- **State:** Fixed and checked on the emulator, commit `acb2417`.
+
+### D9. Smaller things from the same pass
+
+| What was seen | Cause | State |
+|---|---|---|
+| The letters of "your first pull" touched | Lines too close | Fixed |
+| The letters of the week keys stood too low at font scale 2.0 | React Native 0.88 on Android limits the font size, but not the line height | Fixed |
+| Tilted letters had a jagged edge | The text was cut off at its own box | Fixed |
+| Signing in with the missed-day account shows an empty soft poster for about half a second before the yellow one | – | Accepted |
+| The shadow of the big card darkens the end of "over" | The shadow falls on the word | Accepted |
+
+### D10. The reminder was checked again
+
+- **Pixel 7a:** a reminder planned 2 minutes ahead arrived with the app closed.
+- **Emulator, notifications not allowed:** the row in Settings says "Blocked", and its page says "Notifications are off for Pullday." with "Open phone settings". Switching it off and on does not hang, and the state is kept after a restart. When notifications are allowed from outside the app, the message goes away and the alarms are planned. After "Not now" the question does not come back. Nothing is clipped at font scale 2.0.
+- **Limits:** `DECISIONS.md`, section 6.
+- **State:** Works.
+
+### D11. Swipe: waiting card and fast swiping
+
+- **What was seen,** by hand on a Pixel 7a, at the end: after a swipe the card went to the edge, waited there and then left. And swiping fast (left, right, left, up) did not work.
+- **Why no test found it:** scripted swipes are evenly spaced and never rush.
+- **Causes:**
+  - The waiting was designed. `ResultCard` brought the graded card back at the edge for 900 ms, to show the choice.
+  - Every flight took at least 150 ms, so a fast flick was braked when the finger let go.
+  - The touch area moved with the flying card, and any new touch stopped that card.
+- **Fix:**
+  - `ResultCard` is deleted. The choice still shows in the big word and the marks, and now also on the keys (D12).
+  - The minimum time is gone: the card leaves at the speed of the finger. The maximum of 350 ms stays, so a slow throw can still be caught.
+  - The touch area stays still. A finger on the flying card catches it, and it can still be turned back. A finger anywhere else makes the grade of that card final at once and takes the next card. The old card then leaves at once.
+- **Never graded twice:** one function makes a throw final, and it can do that only once for each card. The second guard is unchanged: `saveAnswer` accepts only the next card. So two fast swipes grade two different cards, each once. The same card twice stays the failure.
+- **Limits:** a swipe that starts on the flying card catches it. Three cards are drawn ahead, so a fourth very fast swipe can come before React has drawn its card. That touch does nothing, and the swipe must be made again.
+- **Checked:** unit tests. `swipe.test.mjs` runs the real swipe code with stand-ins for React and the animations: left, right, left, up without waiting grades four cards, each once and in order. By hand on the Pixel 7a.
+- **First run of the swipe probes on `final13`,** on the emulator, which was slow then: a second swipe that started on the flying card caught it in 4 of 4 tries, so one card was graded. Normal swipes: 8 of 8 counted. Short flicks: 3 of 4 counted. The reason for the missed one is not known.
+- **On the handed-in build:** a second swipe on the next card graded two different cards in 3 of 3 tries. On the flying card it caught the card in 3 of 3. Short flicks: 3 of 3 counted. Normal swipes: 8 of 8 in each of 3 runs. See "Official run".
+- **Older entries:** `ResultCard` in D1, R1 and R8 is the deleted card.
+- **State:** Fixed and checked.
+
+### D12. The three keys show the result
+
+- **Why:** since D11 the graded card is gone at once, so it cannot show if the guess was right. The brief asks for it on the card. We chose the word on top, as before, and now also the keys: they tell it at once, so fast swiping never waits.
+
+| | The swiped key | The true key | The other keys |
+|---|---|---|---|
+| Right | Goes up, with a tick and a yellow star on its corner | The same key | Pale |
+| Wrong | Lies flat, with a dashed outline and a cross | Goes up and keeps its arrow | Pale |
+
+- **Not by colour alone:** the tick, the cross, the dashes and the height say it too.
+- **An old result cannot show on the next card:** one value on the UI thread shows it only while the pile rests on that card. The word fades with it.
+- **Checked:** the unit tests pass, with `keyLook.test.mjs` for the keys.
+- **The cost, from a slow session:** this is how the swipe change was checked, `final12` against `final13` in one session. The emulator was slow for both: its own Settings had a p90 of about 31 ms, normally about 17 ms. So these numbers compare only with each other, never with the official table.
+
+| Challenge, 5 runs each | `final12`, before D11 and D12 | `final13`, with both |
+|---|---|---|
+| Janky frames, median (lowest-highest) | 12.9% (10.8-16.0) | 13.8% (11.9-18.1) |
+| Frame time p90, median | 34 ms | 32 ms |
+| CPU time of the whole app, median | 2510 ms | 2270 ms |
+
+- **Reading:** the ranges of the janky frames overlap, so no cost was measured. The official numbers are in "Official run".
+- **Cold start of `final13`,** when the emulator had its normal speed: first frame mostly 590 to 670 ms, with one start of 1290 ms. First screen 1856 to 1972 ms.
+- **Raw files:** `perf/results/ab-final12/ours`, `perf/results/final13b/ours`, and `perf/results/final13/ours` for the cold start and the probes of D11. They are on our PC, not in the repo.
+- **State:** Done. The new keys were not looked at again at font scale 2.0.
+
+### Screen sizes
+
+- **Seen on a screen:** the review emulator (1080x2400 at 420 dpi) and the Pixel 7a.
+- **Only partly seen:** 360x640 dp and 800x1280 dp. The finished and the unrevealed day were looked at, then that test was stopped.
+- **Calculated, not seen:** the rest, by `layouts.test.mjs`.
+
+### The handed-in build
+
+| | |
+|---|---|
+| File | `pullday-release-final14.apk` |
+| Size | 66,642,262 bytes |
+| SHA-256 | `bc38538be8d8e6d12a88c0810739200e69359b81a1431434b278f0b87ffee153` |
+| Code | Commit `3df371a`. The commits after it change only the performance script and documents |
+| Checks | 98 unit tests pass. Lint has 0 warnings. The type check and the Prettier check pass |
+
+It is sent to the reviewers directly, together with the starter APK (`pullday-starter-release.apk`, 53,831,901 bytes). Neither is in the repo.
+
+All numbers in [`RESULTS.md`](RESULTS.md) were measured on this build. The 30-minute memory run below is older: `final12`, built from commit `acb2417`, with 66,635,086 bytes. It has the new Today, but not the new swipe and keys.
+
+### Memory in a long run
+
+**In short:** memory grows while cards are opened and closed. Reanimated keeps the closed pages for a while. In our longest test this had a ceiling. We did not change our code.
+
+**What we saw.** The loop of the long run, for 30 minutes on the emulator with `final12`: 129 rounds, one card opened in each, no crash. Averages of 3 minutes, in MB:
+
+| Minutes | 0-3 | 3-6 | 6-9 | 9-12 | 12-15 | 15-18 | 18-21 | 21-24 | 24-27 | 27-30 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| All memory (PSS) | 210 | 225 | 228 | 233 | 239 | 245 | 252 | 260 | 264 | 271 |
+| Native heap | 98 | 106 | 109 | 114 | 118 | 121 | 127 | 132 | 134 | 139 |
+| "Private other" (has the JS memory) | 38 | 43 | 43 | 42 | 45 | 46 | 48 | 50 | 52 | 54 |
+
+- It rises about 2 MB per minute after the first 3 minutes, and does not flatten within 30 minutes.
+- The Java heap (14 to 16 MB) and the number of views (383 to 397) do not grow.
+- After the loop: 260 MB on the home screen, and 250 MB after Android asked for memory back.
+
+**How we found the cause.** We made test builds of the card page, each with one part taken out. The same card was opened and closed 40 times to warm up, and then 40 times more. This is how much native memory each of those 40 openings left behind:
+
+| Card page | Native memory per opening |
+|---|---|
+| As it is | 0.53 MB |
+| Without the gesture | 0.53 MB |
+| Without the calls from the UI thread back to JS (`scheduleOnRN`) | 0.43 MB |
+| Without the animated styles | -0.08 MB |
+| An empty page | 0.02 MB |
+| The starter's card page | 0.07 MB |
+
+**The cause.** Almost all of it comes with the animated styles. Reanimated 4.7.1 gives its UI runtime (the part that runs animations) a handle to each animated view. That handle keeps the native views of a closed page in memory until the UI runtime runs a garbage collection, and it does that rarely. When we forced one there, only as a test, the native memory in use went from 78 to 52 MB. This is an open issue of Reanimated: [#11501](https://github.com/software-mansion/react-native-reanimated/issues/11501). It was reported for Reanimated 4.8.0 with Worklets 0.14.0. We see it with 4.7.1 and 0.13.3.
+
+**Does it stop?** In one run of 320 openings, it did. Native memory in use rose to 112 MB at 160 openings, then fell by itself, and stayed between 72 and 89 MB. All memory (PSS) was 258 MB at its highest and 235 MB at the end. The 30-minute run had only 129 openings, so it ended before that point.
+
+**Other growth we measured, for scale:**
+
+| What | Growth |
+|---|---|
+| 25 switches between the tabs | 2.3 MB |
+| 80 flings deep into the list, 25 MB downloaded | 11 MB |
+| The sort sheet opened 40 times | 2.5 MB, native |
+
+**Why we changed nothing.** Forcing a garbage collection would be a workaround. Moving the card's flight away from Reanimated is a risky rewrite the night before the hand-in. We would take the fix of the library when it is there, and measure again.
+
+**Not known:** when the cleanup comes in normal mixed use, and how this looks on a real phone.
 
 ## Code review after release testing
 
@@ -383,9 +563,10 @@ The whole app was tried again on the emulator described above (API 34, 2 cores, 
 | `useEffectEvent` for the part that must not start the effect again | `useSwipeCard.ts`, `useMoment.ts` |
 | `useCallback` | `useNextPull.ts` |
 
-- **Two places are silenced,** both for `react-hooks/set-state-in-effect`, with the reason next to the code:
+- **Three places are silenced,** all for `react-hooks/set-state-in-effect`, with the reason next to the code:
   - `CollectionScreen.tsx`: only the render after the tap knows if the server has to answer, so the tap cannot show the empty cards. The cost is one more render, only for a filter that is not on the phone.
   - `useFilm.ts`: the sign-in status comes from outside React and starts the film, and the step must change together with the picture. The cost is one more render, at sign-in and when the server ends the session.
+  - `usePasswordEye.ts`, added later: the keyboard type must change just after the password is shown or hidden (D6). The cost is one more render for each press of the eye.
 - **Rules that are off:**
 
 | Rule | Why |
@@ -415,24 +596,81 @@ The source files of the app were read again after release testing. No bug that a
 - A late answer about the reminder permission is ignored.
 - Signing out removes an open reminder question at once. This is from the code: it could not be tried on the device.
 
-**Not done:** showing the hint hand only to first-time users.
+**Not done then:** showing the hint hand only to first-time users. Changed later: it plays once per phone (D5).
 
 - **State:** Done.
 
 ### Q3. Renders, repeated requests and leaks
 
-- **By reading these changes:** no extra re-render without a reason, no request that repeats, and no listener or timer that stays. The two extra renders we know are in Q1.
+- **By reading these changes:** no extra re-render without a reason, no request that repeats, and no listener or timer that stays. The extra renders we know are in Q1.
 - **On the device:** see the log line of the full device pass.
-- **Limit:** this was read, not measured. A slow memory leak is still not ruled out (see below).
+- **Limit:** this was read, not measured. The memory runs found one thing that reading did not: [Memory in a long run](#memory-in-a-long-run).
 - **State:** Done.
+
+### Q4. The final review
+
+Commit `3919659`, found by reading the code. All four are fixed.
+
+| What could happen | Now |
+|---|---|
+| After the phone's clock was set back, no card in the Binder opened: the guard against a double tap used that clock | The guard uses a clock that cannot go back (`openCard.ts`) |
+| An answer of 200 that is not from our server (a Wi-Fi login page, a wrong server URL) crashed Today, and could remove a finished day that was not sent | An answer that is not a JSON object counts as a network error. A waiting day is removed only when the answer has the streak, or when our server refuses the day |
+| Sign-in failed when the server did not know the name of the phone's timezone | It signs in once more without it. The server keeps the timezone it had |
+| In a very narrow or short window, the filter text and the card could get a size below 1 | They cannot (`compactLayout.ts`, `cardLayout.ts`) |
+
+- **Checked:** unit tests for the JSON check and the sizes. The clock was tried on the emulator (Q5). The timezone name was not tried on a device.
+- **After it:** the code was formatted with Prettier (`3df371a`). Layout only. 98 unit tests, lint, the type check and `yarn format:check` pass on that commit.
+- **State:** Fixed in code.
+
+### Q5. Last pass by hand on the handed-in build
+
+`pullday-release-final14.apk` on the emulator, 26 Dec 2026, driven with `adb`. No crash and no JS error in the log.
+
+| Checked | Result |
+|---|---|
+| Keys after a right and a wrong answer, the star on the Rare key at the screen edge | As designed |
+| Three very fast swipes | 3 counted. No old star or cross on the next card |
+| A key press in place of a swipe | The same result |
+| The challenge at font scale 2.0 | Nothing clipped |
+| A card in the Binder opens, also with the clock set back one day | Opens |
+| Sign-in against a server that answers with a web page | "Something went wrong. Try again." The developer menu still opens and "Back to default" works |
+| TalkBack on: Today's button, back arrow, the three keys, the card, the tabs, search, sort, a tile | All have a label. A double tap on a key grades |
+| 3 cards sorted, offline, 2 more, kill, reopen offline | Goes on at card 6 |
+| All 8 finished offline | Saved. The streak stays 12 until it is sent |
+| Back online | Sent by itself. Streak 12 → 13, once |
+| Kill in the middle of the reveal's turn | The reveal is offered again. Cards 12 → 13, once |
+| 30 seconds in the background in the middle of a challenge | The same card |
+| Binder: search, sort, a hard fling that is stopped | Works. Tiles have photos |
+| Binder offline, newest first | Saved cards and the offline note |
+| Binder offline, after another sort was chosen | **Empty, with the offline note.** Only the newest-first order is saved, but the chosen sort is remembered. Choosing "Newest acquired" brings the cards back. Not changed |
+| Reduced motion | The challenge and the reveal work |
+
+- **Not tried:** Today and the Binder against a web-page server, because changing the server signs out. A kill after the card is already face up counts the reveal as seen.
+
+## Rare cases in detail
+
+The short list is in [`DECISIONS.md`](../DECISIONS.md), section 6. Here are the ones that need more words. This part is from reading the code, unless it says otherwise.
+
+- **A half-done challenge at midnight.** The phone keeps the cards of one day. When the challenge stays open, it can be finished on the next day, and it counts for that day. When it is closed, before or after midnight, and opened after midnight, the new day's cards take its place. The half-done one cannot be continued.
+- **Clock set back, offline.** It can finish a missed day only if that is the last day the phone downloaded, and it was not played. With direct API calls, every day whose cards were downloaded can be finished late.
+- **Clock set forward, offline.** It works only in a challenge that is already open. Sent before the real next day, the server refuses it, and the app sends it again for the day of the cards. Sent later, it counts for the next day. Nothing is gained, because the same cards cannot finish both days. The exact rule: [`API.md`](../backend/API.md#the-day-of-a-finish).
+- **Flying.** West: the day never goes back, so there is no second set of cards. East over a date: the streak goes on only if the next finish arrives while it is still the next day in the place the user left.
+- **A lost answer.** The server saved the finish, but the phone did not get the answer. It keeps the day and sends it again. If Today loads fresh data before that works, it already shows the day as finished with the won card. The reveal waits, and comes after the day is sent.
+- **Signing out.** It deletes this user's files on the phone. A half-done challenge starts again at card 1 with the same cards. A finished day that was not sent is lost, and the dialog says so before. A card that was not revealed gets no reveal, but it is in the Binder.
+- **An expired login.** The app signs out on a 401, but only when the refused token is the current one. A wrong password and a late answer for an old token do not end a session. The files stay on the phone. After the same user signs in again, the waiting day is sent and a half-done day of today goes on.
+- **One test account on two phones.** The first sign-in of a day rebuilds the account, and removes the note that its cards were downloaded. A phone that was still signed in and already had its cards is then refused (`not_issued`). Today says "That day could not be counted." Today's cards load again and can be sorted again. A finish of an earlier day is lost. Normal accounts are never rebuilt.
+- **The reminder on two phones.** A day finished on one phone does not stop the reminder of the other, until the app is opened there.
 
 ## Still open after release testing
 
 **Open**
 
+- **Memory rises while cards are opened and closed.** The cause is in Reanimated, and we wait for its fix: see [Memory in a long run](#memory-in-a-long-run).
+- **The new Today was not measured on its own.** The new keys were not looked at again at font scale 2.0.
+- **No performance numbers from a real phone or any arm64 device,** and none with software rendering. A Pixel 7a was used for other checks only.
+- **Not seen on a screen:** most of the app on small phones and tablets, a real split screen, a foldable (D8, "Screen sizes"). The sign-in form with the keyboard open on a small phone, or with another keyboard than Gboard (D6).
+- **iOS was not run,** and no screen reader was tried by ear. The iOS font names were read from the files.
 - **On the emulator, after airplane mode on mobile data, requests hang until a restart** (D2). Not fixed: it is the emulator's modem, and a real phone (Pixel 7a) does not do it.
-- **Not measured:** a real phone, any arm64 device, and software rendering. The iOS font names were read from the files, but not run on iOS.
-- **Five minutes do not prove that there is no slow memory leak.**
 - **The test script was only tested on Windows** (P3).
 
 **Accepted**
@@ -440,12 +678,194 @@ The source files of the app were read again after release testing. No bug that a
 - **A plain cream moment between the logo and the first screen,** in some starts. The longest was 0.63 s, and 0.73 s when the emulator was slow. The counts are in S1.
 - **The status bar icons are light for a moment at the start of the splash,** before and after the fix. In the 28 starts of R7 it was about half of them.
 - **The entrance of Today waits for the splash,** so the first screen is complete later (S1).
-- **The challenge still costs more than the starter's:** CPU time (2920 against 1650 ms), janky frames, p90 and p99.
-- **The challenge needs more graphics memory than the starter's.** `meminfo` leaves graphics memory out on this emulator, because the PC's graphics card holds it. `gfxinfo` shows a part of it: 102 MB for ours, 45 MB for the starter's, after the challenge. Ours keeps three large cards ready: two visible, one hidden. So the photo of the next card is there, and two swipes in a row count while JS is busy. We did not measure which part needs how much. Keeping the visible cards as one picture (R1) did not raise this number.
-- **The first frame of a cold start is slower than the starter's.** After the first official run (`6471dbc`) the start changed: the fonts are built in and `useFonts` is gone, the login is read before the first render, our code does not hide the splash, and a finished day does not load eight large photos. It did not get faster. Our build before and after, 10 starts each until the first screen is there: 1810 ms (1376-2616) before, 1958 ms (1645-2338) after. First frame, 20 starts each: 625 ms (472-1005) before, 779 ms (600-2039) after. The emulator got slower during this test, so the order was before, after, after, before. The wait of Today's entrance came later and is not in these numbers. In the official run on the last build, the first frame came after 636 ms (starter 387 ms), and the first screen after 1883 ms (starter 1356 ms). We did not measure the cause of the later first frame. Likely it is the larger app.
+- **The challenge still costs more than the starter's:** CPU time (2390 against 1590 ms), janky frames (4.09% against 3.68%), p90 and p99.
+- **The challenge needs more graphics memory than the starter's.** `meminfo` leaves graphics memory out on this emulator, because the PC's graphics card holds it. `gfxinfo` shows a part of it: 108 MB for ours, 55 MB for the starter's, after the challenge. Ours keeps three large cards ready: two visible, one hidden. So the photo of the next card is there, and two swipes in a row count while JS is busy. We did not measure which part needs how much. Keeping the visible cards as one picture (R1) did not raise this number.
+- **The first frame of a cold start is slower than the starter's.** After the build of `6471dbc` the start changed: the fonts are built in and `useFonts` is gone, the login is read before the first render, our code does not hide the splash, and a finished day does not load eight large photos. It did not get faster. Our build before and after, 10 starts each until the first screen is there: 1810 ms (1376-2616) before, 1958 ms (1645-2338) after. First frame, 20 starts each: 625 ms (472-1005) before, 779 ms (600-2039) after. The emulator got slower during this test, so the order was before, after, after, before. The wait of Today's entrance came later and is not in these numbers. In the official run, the first frame came after 586 ms (starter 400 ms), and the first screen after 1678 ms (starter 1258 ms). We did not measure the cause of the later first frame. Likely it is the larger app.
 - **A grade key and a swipe at the same instant** can grade nothing. They never grade two.
-- **A blurred reveal card on a very slow network** (D3), and the smaller things in D4.
+- **A blurred reveal card on a very slow network** (D3), and the smaller things in D4, D6, D8 and D9.
+- **A fourth very fast swipe can be lost,** when React has not drawn its card yet (D11).
 
 **Done**
 
-- **The splash that came back** (S1), **the blurred won card** (I1), **the small page** (D1), **ESLint and the code review** (Q1 to Q3).
+- **The splash that came back** (S1), **the blurred won card** (I1), **the small page** (D1), **the jumping sign-in form** (D6), **the crash in a narrower window** (D8), **ESLint and the code review** (Q1 to Q4).
+
+## The performance script in detail
+
+How to run it is in [`README.md`](README.md). This part has what is too long for that page.
+
+### The short run and the long run
+
+The default run is short, so that both builds can be measured in about half an hour. The numbers in [`RESULTS.md`](RESULTS.md) are from this default run. `--long` has more repeats:
+
+```
+node perf/run.mjs --long --apk <file> --build starter --device emulator-5556 --label my-long-run
+node perf/run.mjs --long --apk <file> --build ours --device emulator-5556 --label my-long-run
+```
+
+| | Default | `--long` |
+|---|---|---|
+| Cold starts until the first frame / until the screen is drawn | 6 / 4 | 11 / 6 |
+| Measured runs of `fling` and `challenge` | 3 | 5 |
+| Warm-up of `fling` | 1 | 1 |
+| Warm-up of `challenge` and `reveal` | none | 1 |
+| Reveal of each rarity, from the developer menu | not in the run, use `--only reveal` | 3 each |
+| Tries of each probe | 3 | 4 |
+| 8 swipes of 150 dp in `probes` | no | yes |
+| Checks of the device | 4 | after every part |
+| Long run | 5 minutes | 5 minutes |
+
+- **Why the fling keeps its warm-up:** the first visit downloads the photos and fills the cache on disk.
+- **Why the challenge has none:** in an earlier run with a warm-up, ours needed as much CPU time in the warm-up as in the measured runs. The starter's was slightly above its measured runs. Both builds are treated the same.
+- **Why the three reveals are not in the default run:** every challenge of ours ends with the real reveal, with the streak and the waiting card, and that is measured each time. The three took almost 6 minutes.
+- **The long run flings up as often as down,** 3 times each, so every round comes back to where it started. An older version flung 3 down and 2 up. Its list went deeper in every round and met new cards, and that alone fills memory. The 30-minute memory run used that older version.
+
+### What is in git
+
+Only the two official runs, one for each build: the text of `gfxinfo`, `framestats`, `meminfo` and the threads for every run, the marks, the control, the cold starts, the long run as CSV, `device.json` and `summary.json`. Of the screenshots, only the three that the report shows. The other screenshots and all trial runs stay on our PC. `TESTING.md` has numbers from those trials, so their raw files are not here. This also counts for the 30-minute memory run (`perf/results/memory-30min-final12/`) and the notes of the tests that found its cause. We can share them.
+
+### Details of the paths
+
+- **Same for both builds:** a fresh install, the same compile state, and a new app process before every run. All movements, pauses and counts are in [`lib/config.mjs`](lib/config.mjs).
+- **Compile state `verify`:** this is what a plain `adb install` gives. `speed-profile` needs a usage profile, and a fresh install has no real one.
+- **Where the builds differ:** signing in, starting the challenge and resetting the day, and the reveal. These places are marked `ONLY OURS` in the code.
+- **The account:** ours signs in as `collector@pullday.test`, with 300 cards like the user of the starter. Nobody else should use it during a run, because the script resets its day.
+- **Two fast swipes:** the second starts about 100 ms after the first, once on the flying card and once on the next card. The starter's counter goes up by 2, also when one card was graded twice. Its next card comes 250 ms after a swipe ends. So the script measures the time between the ends of the two swipes: less than 250 ms means the same card twice. Ours saves an answer only for the next card, so its counter counts different cards.
+- **Finding buttons:** with `uiautomator dump`, only between measurements. It cannot read a screen that never stands still. Our Today has a flame that keeps moving, so the script finds its button from the place of the tab bar.
+- **On a Mac:** keep it awake with `caffeinate -i node perf/run.mjs ...`, use the power cable, and leave the emulator window visible.
+- **Which `adb`:** from `ANDROID_HOME` or `ANDROID_SDK_ROOT`, then `PATH`, then the usual SDK folder. The first line of a run says which one.
+- **More options:** `--trial "<text>"` marks the report as not final. `--password` gives the password of the test accounts, which is otherwise read from the `README.md` of the repo.
+
+| Exit code of `run.mjs` | Meaning |
+|---|---|
+| 0 | All chosen paths were measured. The device can still have slowed down: read the last lines |
+| 1 | A path stopped, or the script could not start |
+| 2 | `--stop-when-slow` found a slow device. Paths may be missing |
+
+### If the device slows down
+
+The short version:
+
+- **Before a run, cold boot the emulator and wait a minute.**
+- **A PC that is short of memory slows the emulator,** and then any app looks worse.
+- **The script checks Android's own Settings before and after,** and marks the numbers it does not trust.
+
+**What the control is.** At the start, after `fling`, after `probes` and at the end, the script scrolls Android's own Settings and measures the frame times. Settings has nothing to do with our app. When Settings gets slower too, the device got slower and not the app.
+
+**Why it is there.** In our trial the emulator became several times slower after about 45 minutes of heavy use, for every app, until a cold boot. We do not know why. Other work on the computer can do the same.
+
+**When it counts as slow:** its p90 is more than 1.5 times the fastest control under the same `--label`, of both builds. A part is marked when the check before it or after it was slow. With `--long` there is a check after every part. In the official runs it stayed between 17 and 19 ms.
+
+**What you see:**
+
+- The terminal warns at once. The last lines of the run say after which step it was slow, the values, and which results not to use. The same is in `summary.json` under `slowed`.
+- The report has a warning at the top. A result is marked "device had slowed, repeat".
+- With `--stop-when-slow`, the run stops at the first slow control with exit code 2.
+
+**What to do:**
+
+1. Close other programs. Cold boot the emulator (start it with `-no-snapshot`) and wait 60 seconds.
+2. Run again. To repeat only the spoiled paths, use the same `--label` and add `--only`, for example `--only challenge,reveal`. The last line of the run gives you the exact words.
+3. Make the report again.
+
+**What it cannot see:** the very first control has nothing to compare with. If the device is slow from the beginning and stays slow, there is no warning. The script does warn when the device has been on for more than 15 minutes. So start with a cold boot, and compare your first control with the later ones.
+
+### The two APKs
+
+If you already have both files, skip this part. You need JDK 17, Node and yarn. If `java` is not found on a Mac, use the one in Android Studio: `export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"`.
+
+**The starter** is the first commit of this repo, `8e0f1db`. It has no lockfile. A plain install picks a newer animation package that does not compile, so name the two versions that Expo recommends. No source file is changed ([`TESTING.md`](TESTING.md), entry B1).
+
+```
+mkdir ../pullday-before
+git archive 8e0f1db | tar -x -C ../pullday-before
+cd ../pullday-before
+npm install --save-exact react-native-worklets@0.13.3 react-native-reanimated@4.7.1
+npx expo prebuild --platform android --no-install
+cd android
+./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
+cp app/build/outputs/apk/release/app-release.apk ../../starter.apk
+```
+
+**Ours,** from the root of this repo:
+
+```
+yarn install --frozen-lockfile
+npx expo prebuild --platform android --no-install
+cd android
+./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
+cp app/build/outputs/apk/release/app-release.apk ../../ours.apk
+```
+
+Both files are then in the folder above the repo, so use `--apk ../starter.apk` and `--apk ../ours.apk`.
+
+**Processor types:** both APKs contain `arm64-v8a` (Apple Silicon emulators and phones) and `x86_64` (Intel and AMD). Keep the `-P` part: without it the build has four types, and the APK size cannot be compared with ours.
+
+### The emulator
+
+API 34 Google APIs image, 2 cores, 2 GB RAM, 1080x2400 at 420 dpi. Before a run, cold boot it and wait a minute: see [If the device slows down](#if-the-device-slows-down).
+
+**Android Studio** (labels can differ between versions):
+
+1. Device Manager > **+** > Create Virtual Device > **Pixel 7**.
+2. System image: API **34**, Services **Google APIs**. `x86_64` on Intel and AMD, `arm64-v8a` on an Apple Silicon Mac.
+3. Additional settings: **CPU cores 2**, **RAM 2 GB**, Graphics **Automatic**, Default boot **Cold**.
+
+**Command line.** `sdkmanager` and `avdmanager` come with "Android SDK Command-line Tools" (Android Studio > SDK Manager > SDK Tools). They need Java: see `JAVA_HOME` in [The two APKs](#the-two-apks). First choose the image for your processor:
+
+| Computer | Line to use |
+|---|---|
+| Apple Silicon Mac | `IMAGE="system-images;android-34;google_apis;arm64-v8a"` |
+| Intel or AMD | `IMAGE="system-images;android-34;google_apis;x86_64"` |
+
+Then, in the same terminal window:
+
+```
+sdkmanager "$IMAGE"
+echo no | avdmanager create avd -n pullday_review_api34 -k "$IMAGE" -d pixel_7
+```
+
+Open `~/.android/avd/pullday_review_api34.avd/config.ini` and set these. Change a line that is already there, and add the ones that are missing:
+
+```ini
+hw.cpu.ncore=2
+hw.ramSize=2048
+hw.lcd.width=1080
+hw.lcd.height=2400
+hw.lcd.density=420
+hw.gpu.enabled=yes
+hw.gpu.mode=host
+```
+
+Start it as in [`README.md`](README.md#run-it). `-no-snapshot` makes it a cold boot. An emulator made in Android Studio has its own name: `"$ANDROID_HOME/emulator/emulator" -list-avds` shows it.
+
+**Check it:** `adb -s emulator-5556 shell "nproc; wm size; wm density; getprop ro.product.cpu.abi"` must give 2, 1080x2400, 420, and `arm64-v8a` or `x86_64`.
+
+**Compare only the two builds of one run, on one computer.** Even here, the same APK gave different values in two runs: see the end of [`RESULTS.md`](RESULTS.md). On an Apple Silicon Mac the processor, the graphics and the image are different from ours, so your values will differ from the official ones. The difference between the two builds is what counts. We did not measure on a Mac.
+
+### What the numbers mean
+
+| Number | Meaning |
+|---|---|
+| Janky frames | Frames that missed their deadline, counted by Android (`dumpsys gfxinfo`). |
+| Frame time p50, p90, p99 | From the start of a frame until it is finished. p90 = 90% of the frames were faster. All runs together. |
+| Frames over 16.7 / 33 ms | Counted from Android's own histogram, which has every frame. It has whole milliseconds, so it counts from 17 and 34. The `framestats` rows give a second count. Those are some milliseconds higher, because Android takes some waiting time off in the histogram. They are in `summary.json`, not in the report. |
+| Frames during one finger movement, longest gap | What the eye sees. A frame that was never drawn is in no percentage, but it makes a gap here. |
+| CPU time | Processor time of the UI thread, RenderThread and JS thread (`mqt_v_js`) during the path. It is work done, not waiting time. |
+| Computer busy | How busy the computer was, "PC busy" in the report. A dash if Node cannot read it. Different values for the two builds make the comparison weaker. Part of it is the emulator itself: a build that does more work also makes the PC busier. |
+| `TotalTime` | From the start until the first frame of the app. It does not say that the content is there. |
+| Main element is drawn | Until `swipe-progress` (starter) or the button of Today (ours) looks as it will stay. The starter's splash fades for 400 ms, and that is inside its time. Android removes ours with its own fade of about 350 ms, and Today's parts wait 450 ms after the first render, so both are inside our time. The poster behind the button still moves for about 0.2 to 0.6 seconds after the end. Ours starts signed in: it restores the session and draws from saved data, without the network. |
+| Total PSS | Memory of the app, with its share of common libraries. |
+| Drawing memory | "Total GPU memory usage" of `dumpsys gfxinfo`: what Android's drawing code keeps on the graphics card, most of it as cache. Not in PSS on an emulator. |
+
+### Limits of the test
+
+- **Over 16.7 ms is not the same as dropped.** On the emulator even a smooth frame often takes longer, and Android allows about 33 ms. In the collection, 73% (starter) and 80% (ours) of the frames are over 16.7 ms.
+- **RAM is 2,560 MB, not 2,048,** on current emulator versions. They raise it for API 34. The raw `device.json` has the real value.
+- **Graphics card or software drawing changes all frame numbers.** Compare builds only with the same setting. It is in `device.json` under `renderer`.
+- **Graphics memory is 0 in `dumpsys meminfo` on an emulator.** So graphics memory is missing from the total, and the memory of both builds looks too low. "Drawing memory" shows a part of it.
+- **Empty cards are not in any number.** Look at the pictures in `RESULTS.md` (`fling.stop-0s.png` and `fling.stop-1s.png`).
+- **"Downloaded" is for the whole phone,** not only this app.
+- **Reading the frame list costs a little.** Android keeps only 120 frames, so the script reads them a few times during a path, at the same moments in both builds.
+- **No forced garbage collection.** Without root there is no command for it. At the end of the long run the script goes to the home screen and uses `am send-trim-memory ... COMPLETE`, then waits 15 seconds.
+- **Five minutes cannot prove that there is no leak.** It can show steady growth.
+- **The starter has no reveal,** so there is no "before" for it.

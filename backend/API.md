@@ -1,6 +1,6 @@
 # Pullday API
 
-The server decides everything that has value: which day it is for the user, which 8 cards they get, whether a day is finished, which reward card they win, and their streak. The phone only shows the cards and collects the swipes.
+The server decides everything that has value: which day it is for the user, which 8 cards they get, whether a day is finished, which reward card they win, and their streak. The phone shows the cards and collects the swipes. It also says for which day a finish is, because it may have been offline. The server checks that day: see [The day of a finish](#the-day-of-a-finish).
 
 | | |
 |---|---|
@@ -56,7 +56,7 @@ An unknown route without a valid token gives 401, because the token is checked f
 | POST | `/debug/reset-account` | yes | Put the account back to its start |
 | GET | `/health` | no | Check that the server and database work |
 
-In the tables below, **Source** says where a field comes from: `contract` is the original `api/contract.ts`, `added` is ours. Every route that needs login can return `unauthorized`, and every route can return `internal`. These two are not repeated.
+In the tables below, **Source** says where a field comes from: `contract` is the original `src/api/contract.ts`, `added` is ours. Every route that needs login can return `unauthorized`, and every route can return `internal`. These two are not repeated.
 
 In the examples, `$API` is the base URL. All were captured from the hosted server. Long values are cut with `...`.
 
@@ -64,7 +64,7 @@ In the examples, `$API` is the base URL. All were captured from the hosted serve
 
 ### POST /auth/signup
 
-Creates an account and signs the user in.
+Creates an account and signs the user in. The app has no sign-up screen: only the tests call this route.
 
 | Request field | Type | Required | Rules |
 |---|---|---|---|
@@ -95,7 +95,7 @@ Signs the user in. A test account is put back to its starting state first, but o
 |---|---|---|---|
 | `email` | string | yes | Upper or lower case |
 | `password` | string | yes | |
-| `timezone` | string | no | Our addition. When sent, it becomes the user's timezone |
+| `timezone` | string | no | Our addition. When sent, it becomes the user's timezone. Without it the server keeps the last one. The app signs in once more without it after `invalid_timezone` |
 
 The response is the same as signup.
 
@@ -310,7 +310,7 @@ curl "$API/cards?view=tile&filter=owned&sort=acquired&order=desc&limit=60" -H 'A
 
 ### GET /catalogue
 
-Returns every card at once, so the app can save them and work offline. This route is our addition. No parameters.
+Returns every card at once. This route is our addition. **The app does not call it:** the Binder uses `GET /cards`, and offline it shows the first page of each filter that it saved. No parameters.
 
 | Response field | Type | Source | Meaning |
 |---|---|---|---|
@@ -393,7 +393,7 @@ Finishes a day. The server picks the reward card, then saves the day and the car
 
 | Request field | Type | Required | Rules |
 |---|---|---|---|
-| `day` | string | yes | A real date, `YYYY-MM-DD`. The user's day at the 8th swipe |
+| `day` | string | yes | A real date, `YYYY-MM-DD`. The user's day at the 8th swipe, as the phone knows it. See [The day of a finish](#the-day-of-a-finish) |
 | `requestId` | string | yes | 1 to 100 characters. New for each finish, the same for each retry |
 | `completedAt` | string | yes | ISO 8601 time of the 8th swipe. Saved, but not used for any decision |
 | `answers` | array | yes | Exactly 8 `{ cardId, guess }`, in the order of the cards. `guess` is `common`, `rare` or `holo` |
@@ -495,22 +495,33 @@ curl $API/health
 ## How a day works
 
 1. The app calls `POST /auth/login` with the phone's timezone and saves the token.
-2. `GET /me` gives the user's day and streak.
+2. `GET /me` gives the user's day and streak. A 401 for the current token signs the user out: there is no refresh token.
 3. `GET /daily` gives today's cards. The app saves them, so today can be played offline.
 4. The user swipes 8 cards. The phone checks each guess against `rarity`. No server call.
 5. After the 8th swipe the app makes a `requestId`, saves the finish on the phone, and calls `POST /daily/complete`.
 6. The app shows the reward and the streak from the response. `GET /collection` now has the new card.
 7. **Retry:** if the answer is lost, send the same body again. The same reward comes back with `alreadyCompleted: true`, and no second card is added.
 8. **Two phones:** the second finish for the same day also gets the first reward.
-9. **Offline:** keep the finish on the phone and send it later. There is no time limit: it counts for its own day. The reward is picked when it arrives. The cards of the next day need internet.
+9. **Offline:** keep the finish on the phone and send it later. There is no time limit: it counts for its own day. The reward is picked when it arrives. The cards of the next day need internet. Remove the saved finish only when the answer has the `streak`: a Wi-Fi login page can also answer with 200.
 10. **Midnight:** the day is the one at the 8th swipe. Start at 11:55 pm, finish at 12:03 am: send the new day with yesterday's cards. The server accepts this.
 11. Those cards are then used up. They cannot also finish yesterday.
+
+## The day of a finish
+
+- **What the phone sends:** the phone keeps the difference between its own clock and the last `serverTime`. So a wrong clock gives the right day. It sends the day of the 8th swipe, and never a day before the day of the cards.
+- **What the server accepts:** a day that has started for the user, with the cards of that day or of the day before. The cards must have been downloaded, and they can finish only one day.
+- **When the day is in the future:** the server answers `day_in_future`. If the phone's timezone has changed, the app sends it first and tries again. Otherwise it sends the same finish again with the day of the cards.
+
+The phone's clock matters only when it is changed while the phone is offline. Two limits are known:
+
+- **Clock set back:** the phone has the cards of one day only. So this can finish a missed day only if it is the last day that was downloaded, and it was not played.
+- **Clock set forward by a day:** this works only in a challenge that is already open, because the phone has no cards for the next day. Sent before the real next day, the finish is refused and then counts for the day of the cards. Sent later, it counts for the next day. The cards are then used up, so nothing is gained.
 
 ## Rules the server enforces
 
 | Rule | Detail |
 |---|---|
-| Day | The server's clock in the user's timezone. The phone's clock is never used |
+| Day | The server's clock in the user's timezone. For a finish, the phone sends the day and the server checks it: see [The day of a finish](#the-day-of-a-finish) |
 | Future | A day that has not started is refused |
 | One finish per day | One finished day and one reward per user per day, even with parallel calls |
 | Cards | 8 per day (`CARDS_PER_DAY`), fixed for each user and day. One set can finish only one day |
@@ -525,6 +536,8 @@ curl $API/health
 ## Test accounts
 
 The password is `pullday123` for all five. The first login of a new day puts the account back to this state, based on today's date, unless a challenge was finished on it that day. `POST /debug/reset-account` does it at any time.
+
+**Two phones with one test account:** this reset also removes the note of the downloaded cards. If the other phone already had its cards, its finish is then refused with `not_issued`. That phone then loads today's cards again, and the challenge can be done again.
 
 | Email | Streak | Best | Today done | Cards | Shows |
 |---|---|---|---|---|---|
