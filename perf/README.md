@@ -70,7 +70,7 @@ Both APKs have both types. Keep a Mac awake with `caffeinate -i node perf/run.mj
 
 The report, the charts and the raw files are in `perf/results/my-run/`.
 
-**Keep the PC quiet and do not touch the emulator.** A busy PC slows every app. The script checks this by scrolling Android's own Settings four times. About 17 ms is healthy. If a check is more than 1.5 times the fastest one, the report says which results not to use. Then cold boot and run again.
+**Keep the PC quiet and do not touch the emulator.** A busy PC slows every app. The script checks this by scrolling Android's own Settings four times. About 17 ms is healthy. If a check is more than 1.5 times the fastest one, the script prints a warning, and the report starts with "Problems in this run" and says which results not to use. Then cold boot and run again.
 
 ## What the script does
 

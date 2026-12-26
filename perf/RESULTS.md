@@ -15,7 +15,7 @@ Release builds, before (the starter) and after (ours). Made by `perf/report.mjs`
 - **Starter:** `pullday-starter-release.apk`, 53,831,901 bytes, SHA-256 `34a936548de245e4…`. Measured 2026-12-25 23:53 UTC.
 - **Ours:** `pullday-release-final14.apk`, 66,642,262 bytes, SHA-256 `bc38538be8d8e6d1…`. Measured 2026-12-26 00:08 UTC.
 - **RAM:** set to 2 GB, but this emulator version raises it to 2,560 MB. **Graphics:** drawn by the PC's graphics card.
-- **Speed check:** the p90 of scrolling Android's own Settings, at each check: 19, 17, 18, 17, 17, 17, 17, 17 ms. So the emulator kept its speed.
+- **Speed check:** the p90 of scrolling Android's own Settings, at each check: 19, 17, 18, 17, 17, 17, 17, 17 ms. So the emulator kept its speed. If one check is more than 1.5 times the fastest, the script prints a warning and this document starts with "Problems in this run".
 
 ## Before and after
 

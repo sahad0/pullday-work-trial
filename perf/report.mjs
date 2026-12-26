@@ -302,7 +302,7 @@ ${buildLines.join('\n')}${
 - **RAM:** set to 2 GB, but this emulator version raises it to 2,560 MB. **Graphics:** drawn by the PC's graphics card.`
       : ''
   }
-- **Speed check:** the p90 of scrolling Android's own Settings, at each check: ${controls.join(', ')} ms.${official ? ' So the emulator kept its speed.' : ''}`,
+- **Speed check:** the p90 of scrolling Android's own Settings, at each check: ${controls.join(', ')} ms.${official ? ' So the emulator kept its speed. If one check is more than 1.5 times the fastest, the script prints a warning and this document starts with "Problems in this run".' : ''}`,
 
   `## Before and after
 
