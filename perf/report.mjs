@@ -105,7 +105,7 @@ const table = [
     digits: 2,
   }),
   row(
-    'Collection: frame time p50 / p90 / p99',
+    'Collection: frame time, normal / slow / slowest',
     (build) => percentiles(runsOf(build, 'fling')),
     ' ms',
   ),
@@ -120,7 +120,7 @@ const table = [
     digits: 2,
   }),
   row(
-    'Challenge: frame time p50 / p90 / p99',
+    'Challenge: frame time, normal / slow / slowest',
     (build) => percentiles(runsOf(build, 'challenge')),
     ' ms',
   ),
@@ -135,7 +135,11 @@ const table = [
     ' MB',
   ),
   row('Reveal: janky frames', (build) => middle(finishOf(build), janky), '%', { digits: 2 }),
-  row('Reveal: frame time p50 / p90 / p99', (build) => percentiles(finishOf(build)), ' ms'),
+  row(
+    'Reveal: frame time, normal / slow / slowest',
+    (build) => percentiles(finishOf(build)),
+    ' ms',
+  ),
   row('Reveal: CPU time', (build) => middle(finishOf(build), cpu), ' ms'),
   row('Reveal: memory after', (build) => middle(finishOf(build), memory), ' MB'),
   // Only after `--only reveal` or `--long`.
@@ -279,6 +283,14 @@ const parts = [
 
 Release builds, before (the starter) and after (ours). Made by \`perf/report.mjs\` from the raw files. Do not edit by hand.${official ? ' How to run the test: [README.md](README.md).' : ''}`,
 
+  official &&
+    `## In short
+
+- **Better, the collection:** janky frames 10.02% → 2.97%, half the CPU time, and photos are not downloaded again (64 MB → 0 MB a run).
+- **Better, the swipes:** a fast second swipe counts (0 of 3 → 3 of 3), and no card is graded twice (4 of 6 → 0 of 6).
+- **About equal:** how smooth the challenge is (3.68% → 4.09% janky frames).
+- **Worse:** the challenge's CPU time, cold start, memory and APK size. The reasons are in "Where ours is worse, and why".`,
+
   warnings.length && `## Problems in this run\n\n${warnings.join('\n')}`,
 
   `## Device and builds
@@ -299,7 +311,7 @@ ${buildLines.join('\n')}${
 ${table}
 
 - **Janky frames:** frames that came too late, counted by Android.
-- **p50 / p90 / p99:** 50%, 90% and 99% of the frames took this long or less.
+- **Frame time, normal / slow / slowest:** half, 90% and 99% of the frames took this long or less (p50, p90, p99).
 - **CPU time:** work done by all threads of the app. **Memory:** Android's total for the app (PSS).
 - **Reveal:** the starter has none, so there is no "before".
 

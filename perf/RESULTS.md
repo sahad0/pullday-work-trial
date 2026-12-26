@@ -2,6 +2,13 @@
 
 Release builds, before (the starter) and after (ours). Made by `perf/report.mjs` from the raw files. Do not edit by hand. How to run the test: [README.md](README.md).
 
+## In short
+
+- **Better, the collection:** janky frames 10.02% → 2.97%, half the CPU time, and photos are not downloaded again (64 MB → 0 MB a run).
+- **Better, the swipes:** a fast second swipe counts (0 of 3 → 3 of 3), and no card is graded twice (4 of 6 → 0 of 6).
+- **About equal:** how smooth the challenge is (3.68% → 4.09% janky frames).
+- **Worse:** the challenge's CPU time, cold start, memory and APK size. The reasons are in "Where ours is worse, and why".
+
 ## Device and builds
 
 - **Device:** emulator, sdk_gphone64_x86_64, API 34, 2 CPU cores, 2,475 MB RAM seen by Android, 1080x2400 at 420 dpi.
@@ -17,18 +24,18 @@ Release builds, before (the starter) and after (ours). Made by `perf/report.mjs`
 | | Starter (before) | Ours (after) |
 |---|---|---|
 | Collection: janky frames | 10.02% | 2.97% |
-| Collection: frame time p50 / p90 / p99 | 20 / 32 / 61 ms | **22** / 26 / 32 ms |
+| Collection: frame time, normal / slow / slowest | 20 / 32 / 61 ms | **22** / 26 / 32 ms |
 | Collection: CPU time | 6,360 ms | 2,990 ms |
 | Collection: memory after | 210 MB | 189 MB |
 | Collection: downloaded per run | 64 MB | 0 MB |
 | Challenge: janky frames | 3.68% | **4.09**% |
-| Challenge: frame time p50 / p90 / p99 | 16 / 18 / 18 ms | 16 / **21** / **31** ms |
+| Challenge: frame time, normal / slow / slowest | 16 / 18 / 18 ms | 16 / **21** / **31** ms |
 | Challenge: frames drawn, average | 339 | 441 |
 | Challenge: CPU time | 1,590 ms | **2,390** ms |
 | Challenge: memory after | 142 MB | **184** MB |
 | Challenge: drawing memory after (not in the line above) | 55 MB | **108** MB |
 | Reveal: janky frames | – | 2.02% |
-| Reveal: frame time p50 / p90 / p99 | – | 17 / 18 / 26 ms |
+| Reveal: frame time, normal / slow / slowest | – | 17 / 18 / 26 ms |
 | Reveal: CPU time | – | 3,240 ms |
 | Reveal: memory after | – | 216 MB |
 | Cold start: first frame | 400 ms | **586** ms |
@@ -41,7 +48,7 @@ Release builds, before (the starter) and after (ours). Made by `perf/report.mjs`
 | APK size | 53.8 MB | **66.6** MB |
 
 - **Janky frames:** frames that came too late, counted by Android.
-- **p50 / p90 / p99:** 50%, 90% and 99% of the frames took this long or less.
+- **Frame time, normal / slow / slowest:** half, 90% and 99% of the frames took this long or less (p50, p90, p99).
 - **CPU time:** work done by all threads of the app. **Memory:** Android's total for the app (PSS).
 - **Reveal:** the starter has none, so there is no "before".
 
