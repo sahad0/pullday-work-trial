@@ -3,20 +3,41 @@
     "gradedPerTry": [
       2,
       2,
-      2,
       2
+    ],
+    "outcomes": [
+      "same card twice",
+      "same card twice",
+      "same card twice"
+    ],
+    "msBetween": [
+      170,
+      170,
+      160
     ]
   },
   "shortFlick": {
     "gradedPerTry": [
       0,
       0,
-      0,
       0
     ]
   },
-  "normalSwipe": {
-    "swipes": 8,
-    "counted": 8
+  "nextSwipe": {
+    "gradedPerTry": [
+      1,
+      1,
+      2
+    ],
+    "outcomes": [
+      "one card",
+      "one card",
+      "same card twice"
+    ],
+    "msBetween": [
+      160,
+      150,
+      170
+    ]
   }
 }

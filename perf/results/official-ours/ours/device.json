@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-25T17:51:13.388Z",
+  "date": "2026-12-26T00:08:58.002Z",
   "serial": "emulator-5556",
   "model": "sdk_gphone64_x86_64",
   "sdk": 34,
@@ -11,7 +11,7 @@
   },
   "refreshRate": 60.000004,
   "cores": 2,
-  "memTotalKb": 2534556,
+  "memTotalKb": 2534552,
   "renderer": "Google (NVIDIA Corporation), Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 5060/PCIe/SSE2), OpenGL ES 3.1 (4.5.0 NVIDIA 621.24)",
   "glesDriver": "emulation",
   "emulator": true,
@@ -22,11 +22,30 @@
   "compileState": "[status=verify] [reason=cmdline]",
   "versionName": "1.0.0",
   "apk": {
-    "file": "pullday-release-final4.apk",
-    "bytes": 66616218,
-    "sha256": "86fdc949725b94fca602f1e8128f11dd15cb35dc5aac2e32afb9ea82112b1bcd"
+    "file": "pullday-release-final14.apk",
+    "bytes": 66642262,
+    "sha256": "bc38538be8d8e6d12a88c0810739200e69359b81a1431434b278f0b87ffee153"
   },
   "trial": null,
+  "counts": {
+    "paths": [
+      "coldstart",
+      "fling",
+      "challenge",
+      "probes",
+      "sustained"
+    ],
+    "repeats": 3,
+    "warmUps": 0,
+    "coldStarts": 6,
+    "visibleStarts": 4,
+    "probeTries": 3,
+    "normalSwipes": false,
+    "checkAfter": [
+      "fling",
+      "probes"
+    ]
+  },
   "computer": "win32 x64, node v26.13.1",
   "constants": {
     "ACTIVITY": "test.pullday.starter/.MainActivity",
@@ -34,18 +53,62 @@
     "AFTER_SCREEN": 3000,
     "AFTER_START": 5000,
     "BETWEEN_STARTS": 2000,
-    "COLD_STARTS": 11,
     "COMPILE_MODE": "verify",
     "CONTROL": {
       "package": "com.android.settings",
       "slower": 1.5,
       "freshMinutes": 15
     },
+    "COUNTS": {
+      "short": {
+        "paths": [
+          "coldstart",
+          "fling",
+          "challenge",
+          "probes",
+          "sustained"
+        ],
+        "repeats": 3,
+        "warmUps": 0,
+        "coldStarts": 6,
+        "visibleStarts": 4,
+        "probeTries": 3,
+        "normalSwipes": false,
+        "checkAfter": [
+          "fling",
+          "probes"
+        ]
+      },
+      "long": {
+        "paths": [
+          "coldstart",
+          "fling",
+          "challenge",
+          "reveal",
+          "probes",
+          "sustained"
+        ],
+        "repeats": 5,
+        "warmUps": 1,
+        "coldStarts": 11,
+        "visibleStarts": 6,
+        "probeTries": 4,
+        "normalSwipes": true,
+        "checkAfter": [
+          "coldstart",
+          "fling",
+          "challenge",
+          "reveal",
+          "probes"
+        ]
+      }
+    },
     "DOUBLE": {
       "dp": 150,
       "ms": 80,
       "gap": 100,
-      "pause": 50
+      "pause": 50,
+      "beside": 60
     },
     "FLICK": {
       "dp": 60,
@@ -59,6 +122,7 @@
       "hold": 50,
       "rest": 1000
     },
+    "FLING_WARM_UPS": 1,
     "MEMORY_EVERY": 10000,
     "NORMAL": {
       "dp": 150,
@@ -67,13 +131,11 @@
     },
     "ON_DEVICE": "/data/local/tmp/pullday-perf",
     "PACKAGE": "test.pullday.starter",
-    "PROBE_TRIES": 4,
     "QUIET": {
       "busyPercent": 30,
       "times": 2,
       "timeout": 40000
     },
-    "REPEATS": 5,
     "REVEAL": {
       "arrive": 2000,
       "streak": 5000,
@@ -81,6 +143,8 @@
       "leave": 1000
     },
     "REVEAL_REPEATS": 3,
+    "ROUND_FLINGS": 3,
+    "STARTER_FLIGHT": 250,
     "SUSTAINED_MINUTES": 5,
     "SWIPE": {
       "dp": 190,
@@ -99,8 +163,6 @@
       "right"
     ],
     "TEST_ACCOUNT": "collector@pullday.test",
-    "TODAY_BUTTON_ABOVE_TABS": 43,
-    "VISIBLE_STARTS": 6,
-    "WARM_UPS": 1
+    "TODAY_BUTTON_ABOVE_TABS": 43
   }
 }

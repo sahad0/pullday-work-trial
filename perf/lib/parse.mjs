@@ -10,13 +10,19 @@ export function percentile(values, p) {
   return sorted[low] + ((sorted[low + 1] ?? sorted[low]) - sorted[low]) * (at - low);
 }
 
-const round = (value, digits = 1) => (value === null || !Number.isFinite(value) ? null : Number(value.toFixed(digits)));
+const round = (value, digits = 1) =>
+  value === null || !Number.isFinite(value) ? null : Number(value.toFixed(digits));
 
 // Median, smallest and largest.
 export function spread(values, digits = 1) {
   const real = values.filter(Number.isFinite);
   if (!real.length) return null;
-  return { median: round(median(real), digits), min: round(Math.min(...real), digits), max: round(Math.max(...real), digits), n: real.length };
+  return {
+    median: round(median(real), digits),
+    min: round(Math.min(...real), digits),
+    max: round(Math.max(...real), digits),
+    n: real.length,
+  };
 }
 
 // ---------------------------------------------------------------- screen
@@ -28,7 +34,10 @@ export function parseNodes(xml) {
     return {
       id: attribute('resource-id'),
       text: attribute('text'),
-      left, top, right, bottom,
+      left,
+      top,
+      right,
+      bottom,
       x: Math.round((left + right) / 2),
       y: Math.round((top + bottom) / 2),
     };
@@ -45,10 +54,16 @@ const number = (text, pattern) => {
 // The summary that Android itself keeps since the last reset. It counts every frame.
 export function parseGfxSummary(text) {
   const histogram = {};
-  for (const [, ms, count] of (text.match(/^HISTOGRAM: (.*)$/m)?.[1] ?? '').matchAll(/(\d+)ms=(\d+)/g)) {
+  for (const [, ms, count] of (text.match(/^HISTOGRAM: (.*)$/m)?.[1] ?? '').matchAll(
+    /(\d+)ms=(\d+)/g,
+  )) {
     if (Number(count)) histogram[ms] = Number(count);
   }
-  const over = (ms) => Object.entries(histogram).reduce((sum, [bucket, count]) => (Number(bucket) >= ms ? sum + count : sum), 0);
+  const over = (ms) =>
+    Object.entries(histogram).reduce(
+      (sum, [bucket, count]) => (Number(bucket) >= ms ? sum + count : sum),
+      0,
+    );
   return {
     frames: number(text, /Total frames rendered: (\d+)/),
     janky: number(text, /Janky frames: (\d+)/),
@@ -68,7 +83,9 @@ export function parseGfxSummary(text) {
 }
 
 export function percentileOfHistogram(histogram, p) {
-  const buckets = Object.entries(histogram).map(([ms, count]) => [Number(ms), count]).sort((a, b) => a[0] - b[0]);
+  const buckets = Object.entries(histogram)
+    .map(([ms, count]) => [Number(ms), count])
+    .sort((a, b) => a[0] - b[0]);
   const total = buckets.reduce((sum, [, count]) => sum + count, 0);
   let seen = 0;
   for (const [ms, count] of buckets) {
@@ -94,7 +111,12 @@ export function parseFrameRows(text) {
     const start = at('IntendedVsync');
     const end = at('FrameCompleted');
     if (at('Flags') !== 0 || !(end > start)) continue;
-    frames.set(start, { start: start / 1e6, ms: (end - start) / 1e6, late: end > at('FrameDeadline'), line: line.trim() });
+    frames.set(start, {
+      start: start / 1e6,
+      ms: (end - start) / 1e6,
+      late: end > at('FrameDeadline'),
+      line: line.trim(),
+    });
   }
   return { columns: columns ?? [], frames: [...frames.values()].sort((a, b) => a.start - b.start) };
 }
@@ -112,13 +134,24 @@ export function parseMarks(text, name, duration) {
 // A frame that was never drawn is not in the janky percentage, but it is a gap here.
 export function movementStats(frames, windows) {
   const perWindow = windows.map(({ from, to }) => {
-    const inside = frames.filter((frame) => frame.start >= from && frame.start <= to).map((frame) => frame.start);
+    const inside = frames
+      .filter((frame) => frame.start >= from && frame.start <= to)
+      .map((frame) => frame.start);
     const points = [from, ...inside, to];
-    return { frames: inside.length, gap: Math.max(...points.slice(1).map((point, index) => point - points[index])) };
+    return {
+      frames: inside.length,
+      gap: Math.max(...points.slice(1).map((point, index) => point - points[index])),
+    };
   });
   return {
-    framesPerSwipe: spread(perWindow.map((one) => one.frames), 0),
-    longestGapMs: spread(perWindow.map((one) => one.gap), 0),
+    framesPerSwipe: spread(
+      perWindow.map((one) => one.frames),
+      0,
+    ),
+    longestGapMs: spread(
+      perWindow.map((one) => one.gap),
+      0,
+    ),
   };
 }
 
@@ -164,7 +197,10 @@ export function parseThreads(text) {
     const found = line.match(/^(\d+) \((.*)\) \S (.*)$/);
     if (!found) continue;
     const rest = found[3].split(' ');
-    threads.set(Number(found[1]), { name: found[2], ms: (Number(rest[10]) + Number(rest[11])) * TICK_MS });
+    threads.set(Number(found[1]), {
+      name: found[2],
+      ms: (Number(rest[10]) + Number(rest[11])) * TICK_MS,
+    });
   }
   return threads;
 }

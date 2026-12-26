@@ -1,7 +1,14 @@
 // Finding things on the screen and moving through both builds.
 // Everything here happens BETWEEN measurements. While frames are recorded, only fixed coordinates are used.
 import {
-  ACTIVITY, AFTER_SCREEN, AFTER_START, ON_DEVICE, PACKAGE, QUIET, TEST_ACCOUNT, TODAY_BUTTON_ABOVE_TABS,
+  ACTIVITY,
+  AFTER_SCREEN,
+  AFTER_START,
+  ON_DEVICE,
+  PACKAGE,
+  QUIET,
+  TEST_ACCOUNT,
+  TODAY_BUTTON_ABOVE_TABS,
 } from './config.mjs';
 import { sleep } from './adb.mjs';
 import { parseNodes } from './parse.mjs';
@@ -55,18 +62,21 @@ export function createApp(device, build, screen, log) {
 
   async function need(match, options) {
     const node = await find(match, options);
-    if (!node) throw new Error(`Not on the screen: ${typeof match === 'string' ? match : 'the element'}`);
+    if (!node)
+      throw new Error(`Not on the screen: ${typeof match === 'string' ? match : 'the element'}`);
     return node;
   }
 
   const tap = ({ x, y }) => device.shell(`input tap ${x} ${y}`);
   const link = (url) => device.shell(`am start -a android.intent.action.VIEW -d ${url} ${PACKAGE}`);
-  const pid = async () => Number((await device.shell(`pidof ${PACKAGE}`)).trim().split(' ')[0]) || 0;
+  const pid = async () =>
+    Number((await device.shell(`pidof ${PACKAGE}`)).trim().split(' ')[0]) || 0;
   const stop = () => device.shell(`am force-stop ${PACKAGE}`);
 
   // Waits until the phone itself has nothing to do.
   async function quiet() {
-    const read = async () => (await device.shell('head -1 /proc/stat')).trim().split(/\s+/).slice(1, 9).map(Number);
+    const read = async () =>
+      (await device.shell('head -1 /proc/stat')).trim().split(/\s+/).slice(1, 9).map(Number);
     const end = Date.now() + QUIET.timeout;
     let calm = 0;
     let before = await read();
@@ -116,9 +126,13 @@ export function createApp(device, build, screen, log) {
     if (!email) return;
     await tap(email);
     await sleep(1500);
-    await device.shell(`input text ${TEST_ACCOUNT}; ${pause(500)}; input keyevent 66; ${pause(800)}; input text ${password}; ${pause(500)}; input keyevent 66`);
+    await device.shell(
+      `input text ${TEST_ACCOUNT}; ${pause(500)}; input keyevent 66; ${pause(800)}; input text ${password}; ${pause(500)}; input keyevent 66`,
+    );
     await sleep(8000);
-    const still = (await look())?.some((node) => node.id.startsWith('login-') || node.id === 'onboarding-screen');
+    const still = (await look())?.some(
+      (node) => node.id.startsWith('login-') || node.id === 'onboarding-screen',
+    );
     if (still) throw new Error('Signing in failed. Look at the screen of the phone.');
   }
 
@@ -137,7 +151,10 @@ export function createApp(device, build, screen, log) {
     await tap(button);
     await sleep(800);
     await tap(await need('dev-reset-confirm'));
-    const result = await need((node) => node.id === 'dev-done-today' || node.id === 'dev-error-today', { tries: 15 });
+    const result = await need(
+      (node) => node.id === 'dev-done-today' || node.id === 'dev-error-today',
+      { tries: 15 },
+    );
     if (result.id !== 'dev-done-today') throw new Error(`Reset today: ${result.text}`);
   }
 
@@ -163,7 +180,11 @@ export function createApp(device, build, screen, log) {
   async function progress() {
     const nodes = await look();
     const text = nodes?.find((node) => node.id === 'swipe-progress')?.text;
-    return text ? Number(text.split('/')[0]) : nodes?.some((node) => node.id === 'challenge-done') ? 8 : undefined;
+    return text
+      ? Number(text.split('/')[0])
+      : nodes?.some((node) => node.id === 'challenge-done')
+        ? 8
+        : undefined;
   }
 
   // From the middle of the card.
@@ -177,7 +198,29 @@ export function createApp(device, build, screen, log) {
   const readFrames = `dumpsys gfxinfo ${PACKAGE} framestats >>${ON_DEVICE}/frames.txt`;
 
   return {
-    ours, known, dp, middle: { x: screen.width / 2, y: screen.height / 2 }, look, lookAgain, find, need, tap, link, pid, stop, quiet, fresh, findTabs, openCollection, signIn,
-    openDevMenu, resetToday, openChallenge, progress, cardSwipe, screenshot, readFrames,
+    ours,
+    known,
+    dp,
+    middle: { x: screen.width / 2, y: screen.height / 2 },
+    look,
+    lookAgain,
+    find,
+    need,
+    tap,
+    link,
+    pid,
+    stop,
+    quiet,
+    fresh,
+    findTabs,
+    openCollection,
+    signIn,
+    openDevMenu,
+    resetToday,
+    openChallenge,
+    progress,
+    cardSwipe,
+    screenshot,
+    readFrames,
   };
 }

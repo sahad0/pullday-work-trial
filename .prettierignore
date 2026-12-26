@@ -19,8 +19,9 @@ expo-env.d.ts
 # Documents are laid out by hand
 *.md
 
-# The performance script and its results
-/perf/
+# The results and charts of the performance script
+/perf/results/
+/perf/charts/
 
 # One-time script that builds data/cards.json
 /scripts/

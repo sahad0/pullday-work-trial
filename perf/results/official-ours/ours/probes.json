@@ -3,20 +3,41 @@
     "gradedPerTry": [
       1,
       1,
-      1,
       1
+    ],
+    "outcomes": [
+      "one card",
+      "one card",
+      "one card"
+    ],
+    "msBetween": [
+      160,
+      170,
+      150
     ]
   },
   "shortFlick": {
     "gradedPerTry": [
       1,
       1,
-      1,
       1
     ]
   },
-  "normalSwipe": {
-    "swipes": 8,
-    "counted": 8
+  "nextSwipe": {
+    "gradedPerTry": [
+      2,
+      2,
+      2
+    ],
+    "outcomes": [
+      "two cards",
+      "two cards",
+      "two cards"
+    ],
+    "msBetween": [
+      160,
+      160,
+      150
+    ]
   }
 }
