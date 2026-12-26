@@ -28,3 +28,6 @@ expo-env.d.ts
 
 # The original API contract, kept exactly as it was given
 /src/api/contract.ts
+
+# raw output of the performance script
+/requirement-change/performance/raw/

@@ -154,7 +154,7 @@ Or with EAS: `npx eas-cli build --profile preview --platform android`.
 
 ## Performance
 
-**Both APKs:** [the `final14` release on GitHub](https://github.com/sahad0/pullday-work-trial/releases/tag/final14)
+**APKs:** [the `undo` release on GitHub](https://github.com/sahad0/pullday-work-trial/releases/tag/undo) has our build with undo, and the starter. The performance report was measured on the build before undo: [the `final14` release](https://github.com/sahad0/pullday-work-trial/releases/tag/final14). The swipe screen was measured again with undo: [requirement-change/performance/](requirement-change/performance/README.md).
 
 - [perf/README.md](perf/README.md): what you need, and how to run the test. About 15 minutes for each build.
 - [perf/RESULTS.md](perf/RESULTS.md): the starter against this app, with charts.
@@ -165,7 +165,7 @@ Or with EAS: `npx eas-cli build --profile preview --platform android`.
 | Item | Where |
 | --- | --- |
 | Repo with its full history | `https://github.com/sahad0/pullday-work-trial`, starter first (`8e0f1db`) |
-| Our APK | `pullday-release-final14.apk`, 66,642,262 bytes, built from commit `3df371a`. SHA-256: [perf/README.md](perf/README.md#what-you-need) |
+| Our APK | `pullday-release-undo.apk`, 66,655,214 bytes, built from commit `941e92f`, in [the `undo` release](https://github.com/sahad0/pullday-work-trial/releases/tag/undo). SHA-256: `9df892697dacca0710339dd3766d6725f6a9b85fea3e28819961e638e54397d0` |
 | Starter APK, the "before" of the script | `pullday-starter-release.apk`, 53,831,901 bytes, built from commit `8e0f1db` |
 | Decisions | [DECISIONS.md](DECISIONS.md), with [REQUIREMENTS.md](REQUIREMENTS.md) as the checklist |
 | Performance script, results and raw output | `perf/run.mjs`, `perf/RESULTS.md`, `perf/results/` |
