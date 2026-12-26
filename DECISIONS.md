@@ -27,7 +27,7 @@ A real server decides the day, cards, streak and reward. The app shows it, works
 | Memory after 5 minutes | 204 MB | **229 MB** |
 | Cold start: first frame/first screen | 400/1,258 ms | **586/1,678** ms |
 
-**Why worse:** the challenge draws more, on the UI thread. The starter loses or doubles swipes, which frame numbers hide. Our app is larger (66.6 against 53.8 MB), and Today waits 450 ms for the splash.
+**Why worse:** the challenge draws more, on the UI thread: about 440 frames in the same 10 seconds against about 340, because the keys and the word show the result after every swipe. The starter loses or doubles swipes, which frame numbers hide. Our app is larger (66.6 against 53.8 MB; both files carry two processor types, and for one type the gap is about 7 MB), and Today waits 450 ms for the splash.
 
 ## 2. The decisions that matter
 
