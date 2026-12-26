@@ -40,7 +40,11 @@ function land() {
 }
 
 globalThis.stubs = {
-  react: { useEffect: () => {}, useEffectEvent: (run) => (globalThis.tellPile = run) },
+  react: {
+    useEffect: () => {},
+    useEffectEvent: (run) => (globalThis.tellPile = run),
+    useState: (value) => [value, () => {}],
+  },
   'react-native-gesture-handler': { usePanGesture: (callbacks) => callbacks },
   'react-native-reanimated': {
     cancelAnimation: (shared) => (shared.value = shared.value),
@@ -52,7 +56,7 @@ globalThis.stubs = {
       },
     }),
     useReducedMotion: () => globalThis.reducedMotion,
-    useSharedValue: sharedValue,
+    useSharedValue: (value) => globalThis.keepShared(value),
     withDelay: () => {},
     withSequence: () => {},
     withSpring: animate,
@@ -79,18 +83,37 @@ const { isOnCard } = await import('./swipeRules.ts');
 const { useSwipeCard: startSwiping } = await import('./useSwipeCard.ts');
 
 // With `busy`, React draws no new cards until `draw()`.
-function open({ total = 8, reducedMotion = false, busy = false } = {}) {
+function open({ total = 8, reducedMotion = false, busy = false, refuseUndo = false } = {}) {
   globalThis.reducedMotion = reducedMotion;
   animations.clear();
   const graded = [];
-  const swipe = startSwiping({
-    cardIndex: 0,
-    total,
-    nudge: false,
-    onGraded: (index, guess) => graded.push([index, guess]),
-  });
-  const draw = () =>
-    globalThis.tellPile(graded.length, Math.min(graded.length + PILE_SIZE, total) - 1);
+  const undone = [];
+  let answered = 0;
+  const kept = []; // the shared values stay the same in every render
+  const render = () => {
+    let count = 0;
+    globalThis.keepShared = (value) => (kept[count++] ??= sharedValue(value));
+    return startSwiping({
+      cardIndex: answered,
+      total,
+      nudge: false,
+      canUndo: answered > 0,
+      onGraded: (index, guess) => {
+        graded.push([index, guess]);
+        answered = index + 1;
+      },
+      onUndone: (index) => {
+        if (refuseUndo) return;
+        undone.push(index);
+        answered = index;
+      },
+    });
+  };
+  const swipe = render();
+  const draw = () => {
+    render();
+    globalThis.tellPile(answered, Math.min(answered + PILE_SIZE, total) - 1);
+  };
   // A finger goes down in the middle of the screen or at `from`, moves by dx and dy, and lets go.
   const drag = (
     dx,
@@ -108,11 +131,12 @@ function open({ total = 8, reducedMotion = false, busy = false } = {}) {
     swipe.gesture.onFinalize({ canceled });
     if (!busy) draw();
   };
-  return { swipe, graded, drag, draw };
+  return { swipe, graded, undone, drag, draw, render };
 }
 
 const LEFT = -150;
 const RIGHT = 150;
+const DOWN = { absoluteX: CARD.x, absoluteY: CARD.y };
 // Not on a card that was let go 150 to the left, or 150 to the right.
 const NEXT_TO_LEFT = { x: 350, y: 484 };
 const NEXT_TO_RIGHT = { x: 60, y: 484 };
@@ -257,4 +281,146 @@ test('a key throws the card also when a finger rests on it', () => {
   swipe.gesture.onFinalize({ canceled: true });
   land();
   assert.deepEqual(graded, [[0, 'holo']]);
+});
+
+for (const [way, dx, dy, outside] of [
+  ['left', LEFT, 0, [-SCREEN.width, 0]],
+  ['right', RIGHT, 0, [SCREEN.width, 0]],
+  ['up', 0, -150, [0, -SCREEN.height * 0.8]],
+]) {
+  test(`undo of a throw ${way}: the card comes back from there, and counts once after a new swipe`, () => {
+    const { swipe, graded, undone, drag, draw, render } = open();
+    drag(dx, dy);
+    const { x, y } = swipe;
+    land();
+    draw();
+    render().undo();
+    assert.deepEqual([x.value, y.value], outside);
+    assert.deepEqual(undone, [0]);
+    assert.equal(swipe.index.value, 0);
+    land();
+    assert.deepEqual([x.value, y.value], [0, 0]);
+    draw();
+    drag(RIGHT, 0);
+    land();
+    assert.equal(graded.length, 2);
+    assert.deepEqual(graded[1], [0, 'rare']);
+  });
+}
+
+test('two fast presses take back one card, also when React has not drawn it yet', () => {
+  const { swipe, undone, drag, draw, render } = open();
+  drag(LEFT, 0);
+  land();
+  draw();
+  drag(LEFT, 0);
+  land();
+  draw();
+  const { undo } = render();
+  undo();
+  undo();
+  land();
+  undo();
+  assert.deepEqual(undone, [1]);
+  assert.equal(swipe.index.value, 1);
+});
+
+test('no undo on the first card, while a card is flying, or when the pile is further than React', () => {
+  const { undone, drag, draw, render } = open({ busy: true });
+  render().undo();
+  drag(LEFT, 0);
+  land();
+  draw();
+  const { undo } = render();
+  drag(LEFT, 0);
+  undo();
+  land();
+  undo();
+  assert.deepEqual(undone, []);
+});
+
+test('a swipe next to a card that comes back counts for its own side, once', () => {
+  const { graded, undone, drag, draw, render } = open();
+  drag(LEFT, 0);
+  land();
+  draw();
+  render().undo();
+  drag(RIGHT, 0);
+  land();
+  assert.deepEqual(undone, [0]);
+  assert.deepEqual(graded, [
+    [0, 'common'],
+    [0, 'rare'],
+  ]);
+});
+
+test('while a card comes back, the word and the keys show no way until a finger moves it', () => {
+  const { swipe, drag, draw, render } = open();
+  drag(RIGHT, 0);
+  land();
+  draw();
+  render().undo();
+  assert.equal(swipe.x.value, SCREEN.width);
+  assert.equal(swipe.wayX.value, 0);
+  land();
+  swipe.gesture.onBegin(DOWN);
+  swipe.gesture.onActivate({ ...DOWN, numberOfPointers: 1 });
+  swipe.gesture.onUpdate({ translationX: LEFT, translationY: 0 });
+  assert.equal(swipe.wayX.value, LEFT);
+});
+
+test('an undo is dropped while a finger holds the card, and works again after it', () => {
+  const { swipe, undone, drag, draw, render } = open();
+  drag(LEFT, 0);
+  land();
+  draw();
+  const { undo } = render();
+  swipe.gesture.onBegin(DOWN);
+  undo();
+  assert.deepEqual(undone, []);
+  swipe.gesture.onFinalize({ canceled: true });
+  undo();
+  assert.deepEqual(undone, [0]);
+});
+
+test('an undo that is refused leaves the pile as it was', () => {
+  const { swipe, drag, draw, render } = open({ refuseUndo: true });
+  drag(LEFT, 0);
+  land();
+  draw();
+  render().undo();
+  draw();
+  assert.equal(swipe.index.value, 1);
+  assert.equal(swipe.x.value, 0);
+});
+
+test('undo, swipe again, undo from an old render: each undo takes back one swipe', () => {
+  const { graded, undone, drag, draw, render } = open();
+  for (let card = 0; card < 2; card++) {
+    drag(LEFT, 0);
+    land();
+    draw();
+  }
+  const { undo } = render();
+  undo();
+  draw();
+  drag(RIGHT, 0);
+  land();
+  undo();
+  undo();
+  draw();
+  undo();
+  assert.deepEqual(undone, [1, 1]);
+  assert.equal(graded.length - undone.length, 1);
+});
+
+test('with reduced motion the card fades in where it lies', () => {
+  const { swipe, drag, draw, render } = open({ reducedMotion: true });
+  drag(LEFT, 0);
+  land();
+  draw();
+  render().undo();
+  assert.deepEqual([swipe.x.value, swipe.y.value, swipe.shown.value], [0, 0, 0]);
+  land();
+  assert.equal(swipe.shown.value, 1);
 });
