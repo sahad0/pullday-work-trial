@@ -10,6 +10,7 @@ import { usePage } from '@/features/onboarding/Page';
 import { RARITIES } from '@/theme';
 import { formatCardName } from '@/utils/format';
 
+import { UNDO_LABEL } from './keyLook';
 import { PILE_SIZE, TOUCH_TOP } from './layout';
 import { GRADES } from './rarity';
 import { useCardPlace } from './useCardPlace';
@@ -20,7 +21,8 @@ type Props = { cards: ServerCard[]; top: number; swipe: SwipeCardState };
 
 // The card on top and the one behind it. The one after that is there too but unseen, only to load its photo.
 // They are not inside the page, because the top one moves in the same dp as the finger. A picture keeps its
-// key when it becomes the next one and then the top one, so its photo stays loaded.
+// key when it becomes the next one and then the top one, so its photo stays loaded. The last graded card is there
+// too, unseen, as long as it can be taken back: so it comes back with its photo, without waiting for React.
 export function SwipeDeck({ cards, top, swipe }: Props) {
   const page = usePage();
   const { x, y, width, height } = useCardPlace();
@@ -28,7 +30,7 @@ export function SwipeDeck({ cards, top, swipe }: Props) {
   // The last one is drawn on top.
   const pile = cards
     .map((_, position) => position)
-    .slice(top, top + PILE_SIZE)
+    .slice(swipe.canUndo ? top - 1 : top, top + PILE_SIZE)
     .reverse();
 
   return (
@@ -42,7 +44,7 @@ export function SwipeDeck({ cards, top, swipe }: Props) {
             key={cards[position].id}
             card={cards[position]}
             position={position}
-            keepAsPicture={position <= top + 1}
+            keepAsPicture={position >= top && position <= top + 1}
             width={width}
             swipe={swipe}
           />
@@ -64,7 +66,7 @@ export function SwipeDeck({ cards, top, swipe }: Props) {
         >
           <SpokenCard
             card={cards[top]}
-            grade={swipe.grade}
+            swipe={swipe}
             style={{ width, height, left: x - width / 2, top: y - height / 2 - touchTop }}
           />
         </View>
@@ -126,14 +128,16 @@ function MovingHand({
   );
 }
 
+const UNDO = { name: 'undo', label: UNDO_LABEL };
+
 // The top card for a screen reader. It stays in the touch area, where a finger that explores the screen finds it.
 function SpokenCard({
   card,
-  grade,
+  swipe: { grade, canUndo, undo },
   style,
 }: {
   card: ServerCard;
-  grade: SwipeCardState['grade'];
+  swipe: SwipeCardState;
   style: ViewStyle;
 }) {
   return (
@@ -142,11 +146,15 @@ function SpokenCard({
       collapsable={false}
       accessible
       accessibilityLabel={`${formatCardName(card.cardName)}, ${card.setName}. Sort it with the buttons below.`}
-      accessibilityActions={GRADES.map(({ rarity }) => ({
-        name: rarity,
-        label: `Grade as ${RARITIES[rarity].label}`,
-      }))}
+      accessibilityActions={[
+        ...GRADES.map(({ rarity }) => ({
+          name: rarity,
+          label: `Grade as ${RARITIES[rarity].label}`,
+        })),
+        ...(canUndo ? [UNDO] : []),
+      ]}
       onAccessibilityAction={({ nativeEvent }) => {
+        if (nativeEvent.actionName === UNDO.name) return undo();
         const chosen = GRADES.find(({ rarity }) => rarity === nativeEvent.actionName);
         if (chosen) grade(chosen.rarity);
       }}

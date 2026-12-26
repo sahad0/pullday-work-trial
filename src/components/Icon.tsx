@@ -16,6 +16,7 @@ const PATHS = {
   arrowLeft: 'M20 12H4M11 5l-7 7 7 7',
   arrowUp: 'M12 20V4M5 11l7-7 7 7',
   arrowRight: 'M4 12h16M13 5l7 7-7 7',
+  undo: 'M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
   search: 'M11 3.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15M16.5 16.5l4.5 4.5',
   sort: 'M3 6h18M3 12h18M3 18h18M8 4v4M16 10v4M8 16v4',
   check: 'M5 12.5l4.5 4.5L19 7.5',

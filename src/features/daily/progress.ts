@@ -54,6 +54,18 @@ export function saveAnswer(
   return true;
 }
 
+// Takes the last answer back. Returns false when there is none, or when the day is complete: that day is
+// already in the list to send.
+export function removeAnswer(userId: string, day: string, total: number): boolean {
+  const saved = read(userId, day);
+  if (!saved?.answers.length || saved.answers.length === total) return false;
+  storage.setJson(keyFor(userId, day), {
+    ...saved,
+    answers: saved.answers.slice(0, -1),
+  } satisfies Progress);
+  return true;
+}
+
 export function clearAnswers(userId: string, day: string) {
   storage.remove(keyFor(userId, day));
 }

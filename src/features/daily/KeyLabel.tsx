@@ -2,6 +2,8 @@ import { AppText } from '@/components/AppText';
 import { Icon, type IconName } from '@/components/Icon';
 import type { ColorName } from '@/theme';
 
+import { KEY } from './keyLook';
+
 type Props = {
   icon: IconName;
   big?: boolean;
@@ -19,7 +21,7 @@ export function KeyLabel({ icon, big = false, label, color, labelColor = color }
       <AppText
         weight="extraBold"
         color={labelColor}
-        maxFontSizeMultiplier={1.1}
+        maxFontSizeMultiplier={KEY.maxFontScale}
         numberOfLines={1}
         style={{ fontSize: 19, lineHeight: 27, letterSpacing: -0.3 }}
       >

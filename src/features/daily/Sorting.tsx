@@ -9,11 +9,14 @@ import { GRADES } from './rarity';
 import { SwipeDeck } from './SwipeDeck';
 import { SwipeHint } from './SwipeHint';
 import { TopWord } from './TopWord';
+import { UndoKey } from './UndoKey';
 import { useAtRest } from './useAtRest';
 import type { Result } from './useChallenge';
 import type { SwipeCardState } from './useSwipeCard';
+import type { UndoWindow } from './useUndoWindow';
 
-export const KEYS_Y = 744; // the top of the three keys
+export const KEYS_Y = 750; // the top of the three keys
+const UNDO_Y = 678; // the top of the undo key, between the card and those three
 const keyX = (index: number) => 22 + index * 125.5;
 
 type Props = {
@@ -21,12 +24,13 @@ type Props = {
   answered: number; // so this is also the place of the card on top
   result: Result | null;
   isFirstTime: boolean;
+  undoWindow: UndoWindow;
   swipe: SwipeCardState;
 };
 
 // One giant word at the top answers the card, and three thick keys are at the bottom.
 // While the result of the last card is shown, the eight already take the empty place.
-export function Sorting({ cards, answered, result, isFirstTime, swipe }: Props) {
+export function Sorting({ cards, answered, result, isFirstTime, undoWindow, swipe }: Props) {
   const card = cards[answered];
   const atRest = useAtRest(swipe, answered);
 
@@ -42,6 +46,10 @@ export function Sorting({ cards, answered, result, isFirstTime, swipe }: Props) 
         {card ? null : <EightInGrid rarities={cards.map(({ rarity }) => rarity)} arrive />}
       </Page>
       {card ? <SwipeDeck cards={cards} top={answered} swipe={swipe} /> : null}
+      {/* After the deck, so it takes its own touches. */}
+      <Page from={UNDO_Y}>
+        <UndoKey undoWindow={undoWindow} isHidden={answered === 0 || !card} onUndo={swipe.undo} />
+      </Page>
       {/* A page of its own that starts below the card: a screen reader on Android reads from top to bottom. */}
       <Page from={KEYS_Y}>
         {GRADES.map((grade, index) => (
@@ -65,7 +73,7 @@ export function Sorting({ cards, answered, result, isFirstTime, swipe }: Props) 
           />
         ) : null}
       </Page>
-      {isFirstTime ? <SwipeHint y={CARD_PLACE.y + 216} /> : null}
+      {isFirstTime ? <SwipeHint y={CARD_PLACE.y + 210} /> : null}
     </>
   );
 }
