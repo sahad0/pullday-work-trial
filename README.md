@@ -169,4 +169,4 @@ Or with EAS: `npx eas-cli build --profile preview --platform android`.
 | Starter APK, the "before" of the script | `pullday-starter-release.apk`, 53,831,901 bytes, built from commit `8e0f1db` |
 | Decisions | [DECISIONS.md](DECISIONS.md), with [REQUIREMENTS.md](REQUIREMENTS.md) as the checklist |
 | Performance script, results and raw output | `perf/run.mjs`, `perf/RESULTS.md`, `perf/results/` |
-| Screen recording, 3 to 5 minutes on a real phone, with a kill | Not done yet. The author records it on the phone before hand-in |
+| Screen recording, 3 to 5 minutes on a real phone, with a kill | Done on a Pixel 7a, by hand. Sent directly to the reviewers |

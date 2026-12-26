@@ -123,4 +123,4 @@ Every requirement of the brief, in its order. **Done** means built and checked. 
 | README: app and backend from a fresh clone in under 10 minutes | Partly. The app took about 5 minutes on Windows, with the JDK set up and Gradle's downloads there. The backend was not timed, and it needs your own database | `README.md` |
 | Script, results and traces | Done with the handed-in build. Raw output of the two official runs is in the repo, the other tests are not | `perf/` |
 | DECISIONS.md, one to two pages | Done | `DECISIONS.md` |
-| A 3 to 5 minute recording on a real phone, with a kill | Not done yet. The author records it on the phone before hand-in | – |
+| A 3 to 5 minute recording on a real phone, with a kill | Done on a Pixel 7a, by hand. Sent directly to the reviewers | – |
