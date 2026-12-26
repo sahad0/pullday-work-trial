@@ -93,7 +93,9 @@ They were made by hand, on older or test builds. Their raw files are not in the 
 
 ## Raw files
 
-In [`results/official-starter/starter/`](results/official-starter/starter/) and [`results/official-ours/ours/`](results/official-ours/ours/). `fling` is the collection, `finish` is the reveal.
+The brief asks for the raw output of every run. It is in the repo, one folder for each build: [`results/official-starter/starter/`](results/official-starter/starter/) and [`results/official-ours/ours/`](results/official-ours/ours/).
+
+In the file names, `fling` means the collection test and `finish` means the reveal.
 
 | File | What it is |
 |---|---|
