@@ -170,3 +170,10 @@ Or with EAS: `npx eas-cli build --profile preview --platform android`.
 | Decisions | [DECISIONS.md](DECISIONS.md), with [REQUIREMENTS.md](REQUIREMENTS.md) as the checklist |
 | Performance script, results and raw output | `perf/run.mjs`, `perf/RESULTS.md`, `perf/results/` |
 | Screen recording, 3 to 5 minutes on a real phone, with a kill | Done on a Pixel 7a, by hand. Sent directly to the reviewers |
+| The requirement change (undo) | [requirement-change/](requirement-change/README.md): what was asked, what was built, the checklist |
+
+## The requirement change
+
+During the trial one requirement changed: the user can undo the most recent swipe before the day is complete.
+
+Everything about it is in one folder: **[requirement-change/](requirement-change/README.md)**. It has what was asked, what was built, the checklist, how it was checked and what was not tried.
