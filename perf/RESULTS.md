@@ -92,7 +92,7 @@ The reasons are in [Where ours is worse](#where-ours-is-worse-and-why).
 |---|---|---|
 | <img src="results/official-starter/starter/fling.stop-0s.png" width="250" alt="Starter, right after the stop"> | <img src="results/official-starter/starter/fling.stop-1s.png" width="250" alt="Starter, one second later"> | <img src="results/official-ours/ours/fling.stop-0s.png" width="250" alt="Ours, right after the stop"> |
 
-- **Starter:** no photo is there when the list stops. In this run, none is there one second later either.
+- **Starter:** no photo is there when the list stops. One second later, 5 of the 9 tiles have one, and most of these are still fading in.
 - **Ours:** all photos are there at once.
 - **Why:** each tile of the starter loads the full photo. It downloaded about 64 MB in every run, also when it had shown the same photos before. Ours loads small copies (360 px) and keeps them on the phone.
 - **Limit:** this is one screenshot moment for each build. Ours had shown these photos before, in the warm-up. The first visit to a part of the list, with an empty cache, was not measured on its own.
@@ -156,9 +156,9 @@ Median (lowest–highest start). The first start of each kind is thrown away.
 - **Ours starts signed in.** It restores the session and draws Today from saved data, without waiting for the network.
 - **How exact it is:** the second time is read from screenshots, one every 0.1 to 0.2 seconds. Use it to compare, not as an exact time.
 - **What it proves:** the first frame of ours comes later. The first screen comes later too, and the two ranges do not overlap. Without its fade, the starter would probably be faster still.
-- **The wait of 450 ms is our choice,** for how the start looks. In a separate test on an unplayed day, our older build needed 1373 ms (1081–1586) and the last build, which has the wait, 1720 ms (1523–2090). That is about 350 ms more. The last build has other changes in the start too, so the wait may not be all of it.
+- **The wait of 450 ms is our choice,** for how the start looks. An earlier test compared two older builds of ours on an unplayed day: 1373 ms (1081–1586) without the wait, and 1720 ms (1523–2090) with it. The second one had other changes in the start too, so the wait may not be all of the 350 ms. We did not repeat this test on the build of this file.
 - **What the end mark leaves out:** the button of Today is in its place, but the poster behind it still moves for about 0.2 to 0.6 seconds.
-- **Not the same state:** in this run our day was already finished. Today looks different on an unplayed day. The starter has no such state.
+- **Not recorded:** if our day was already finished during these starts. Today looks different then, and the script does not check it here. The starter has no such state.
 
 ## Reveal (only ours)
 
@@ -218,14 +218,21 @@ Each round: flings down, open a card, back, flings up, Today, collection.
 ### What our memory does, and why
 
 1. **Most of the climb is in the first two minutes:** 148 MB at the start, 220 MB in minute 2. After the third minute, the samples lie between 222 and 242 MB. The medians of minute 4 and minute 5 are 228 and 229 MB.
-2. **Most of the climb is the native heap:** 56 MB at the start, 108 MB in minute 2, 114 MB in minute 5. Android keeps the pixels of photos there. `expo-image` keeps shown photos in memory, up to a limit. We did not change that limit. The default of its library (Glide) is two screens full of pixels, about 20 MB here. So the photo cache explains a part of the climb, not all of it.
+2. **Most of this first climb is the native heap:** 56 MB at the start, 108 MB in minute 2, 114 MB in minute 5. Android keeps the pixels of photos there. `expo-image` keeps shown photos in memory, up to a limit. We did not change that limit. The default of its library (Glide) is two screens full of pixels, about 20 MB here. So the photo cache explains a part of the climb, not all of it.
 3. **The rest is "private other", which has the JS memory in it:** 21 MB at the start, 42 MB in minute 3, 42 MB in minute 5. This fits what the code keeps. Every loaded page of 100 cards stays in memory for 30 minutes after its last use. An opened card stays for 24 hours. The catalogue has 1,993 cards, so the pages have an end. We did not take a heap snapshot to prove this.
 4. **The list itself does not grow.** FlashList uses the same rows again: 345 to 403 views after the first minute, against 424 to 775 in the starter.
 5. **After the loop, memory goes down:** 218 MB at the end, 213 MB on the home screen, 201 MB after Android asked for memory back. The starter: 197, 189 and 185 MB. So a part of ours could be given back. Both stay well above their start.
 
-**Is there a leak?** Five minutes cannot answer that. A straight line through our samples gives +3.2 MB per minute after the first minute, and +0.5 after the third. The starter has +1.3 and -1.1. But two of our samples next to each other differ by up to 19 MB after the second minute, so a trend this small is not certain. After the loop, ours gave back 17 MB, so not all of the growth is a leak. A slow leak of 1 or 2 MB per minute is still possible. A longer run was not done.
+**Does it keep growing?** Five minutes are too short to say. A straight line through our samples gives +3.2 MB per minute after the first minute, and +0.5 after the third. The starter has +1.3 and -1.1. Two of our samples next to each other differ by up to 19 MB, so such small trends are not certain. So we also made longer tests:
 
-**Compared with the starter:** the level is about the same. We did not make memory lower. The starter's trend after the first minute is small too (+1.3 MB per minute), so these 5 minutes do not show the complaint "slower the longer I use it".
+- **30 minutes, on an older build of ours (`final12`), with an older version of this script:** memory rose from about 225 MB to 271 MB, about 2 MB per minute. It did not flatten in that time.
+- **The cause:** each card page that is opened and closed leaves about 0.5 MB of native memory behind (starter: 0.07 MB). Reanimated 4.7.1 keeps the views of the closed page until its UI runtime runs a garbage collection, and that is rare. It is an open issue: [#11501](https://github.com/software-mansion/react-native-reanimated/issues/11501).
+- **It can come back down:** in one test of 320 card openings, native memory was highest at about 160 openings and then fell by itself. All memory was 258 MB at its highest and 235 MB at the end.
+- **This 5-minute run shows only the first part of that curve:** 21 rounds, with one card opened in each.
+
+The numbers of these longer tests are written by hand, and their raw files are not in the repo. How we found the cause: [Memory in a long run](TESTING.md#memory-in-a-long-run).
+
+**Compared with the starter:** in the last minute, ours uses 229 MB and the starter 204 MB. The starter's trend after the first minute is +1.3 MB per minute, so these 5 minutes do not show the complaint "slower the longer I use it".
 
 **Not in this chart:** graphics memory. `dumpsys meminfo` reports 0 for it on this emulator. The rows "drawing memory" above are a second source, and there ours needs more in the challenge.
 
@@ -242,24 +249,26 @@ Each round: flings down, open a card, back, flings up, Today, collection.
 | Challenge, CPU time of the UI thread | 330 ms | 760 ms |
 | Challenge, memory after (PSS) | 142 MB | 184 MB |
 | Challenge, drawing memory after | 55 MB | 108 MB |
+| Long run, memory in the last minute | 204 MB | 229 MB |
 | Collection, frame time p50 | 20 ms | 22 ms |
 | Collection, CPU time of the RenderThread | 720 ms | 1,070 ms |
 | APK | 53.8 MB | 66.6 MB |
 
-- **Challenge, more to draw:** the starter moves one plain card. Ours has the top card, the next one behind it, a third one that loads its photo unseen, a card that shows the result, and three keys that react to the finger.
+- **Challenge, more to draw:** the starter moves one plain card. Ours has the top card, the next one behind it, a third one that loads its photo unseen, the word on top that shows the result, and three keys that react to the finger and show the result too.
 - **Challenge, a slower way to move things:** Reanimated sends each animated frame through React Native's normal update (Fabric), on the UI thread. The UI thread has 430 of the 800 ms that ours needs more. So this is the likely reason, but we did not prove it. Reanimated has a setting that avoids it (`ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS`). We left it off, because its docs warn that a `Pressable` inside a moving view can lose its press, and we have those. What we get for this cost: a swipe that does not wait for JS.
 - **Challenge, janky frames:** the medians are 3.68% and 4.09%. The runs do not overlap, so ours is worse.
 - **Collection:** the tiles are larger and turned, and their photos are there when the list stops. This is the likely reason, not a proven one. The middle frame takes 22 ms against 20 ms. But frames over 33 ms are 5 of 1113 (0.4%), against 95 of 1291 (7.4%).
+- **Long run, memory:** closed card pages stay in memory for a while. See [What our memory does](#what-our-memory-does-and-why).
 - **First screen:** Today's parts wait for the end of the splash. That is a choice: see [Cold start](#cold-start).
 - **First frame:** we did not measure the cause. Likely it is the larger app: more native libraries to load and a larger JS file (4.3 MB against 3.5 MB in the APK).
-- **APK:** the new native libraries (such as MMKV, SVG, AVIF and GIF pictures) are 10.8 of the 12.8 MB difference. Both APKs have every library twice, for `arm64-v8a` and `x86_64`, so each new one counts twice.
+- **APK:** the native libraries are 10.8 of the 12.8 MB difference, mostly new ones such as MMKV, SVG, AVIF and GIF pictures. Both APKs have every library twice, for `arm64-v8a` and `x86_64`, so each new one counts twice.
 
 What we already changed to lower the cost of the challenge, with numbers: [TESTING.md](TESTING.md), entries R1 to R3 and P1.
 
 ## Read this before you use the numbers
 
-- **Compare the two columns of this run, not two runs.** The same APK of ours needed 920 ms of UI thread time for the challenge in a morning run and 1050 ms in an evening run. In that evening, three of our builds, measured one after the other, were within 5% of each other (1050, 1070 and 1090 ms).
+- **Compare the two columns of this run, not two runs.** The same APK, an older build of ours, needed 920 ms of UI thread time for the challenge in a morning run and 1050 ms in an evening run. In that evening, three of our builds, measured one after the other, were within 5% of each other (1050, 1070 and 1090 ms). None of them is the build of this file.
 - **Frames never drawn are in no percentage.** That is why the gap and the number of frames during a finger movement are in the tables.
 - **Android's two ways to count differ.** These tables use its own histogram, which has every frame. The single rows (`framestats`) give times that are some milliseconds higher.
-- **Drawing memory** is "Total GPU memory usage" of `dumpsys gfxinfo`. Most of it is cache that Android can free. It does not count everything on the graphics card. It also changes from run to run: after the collection ours had 106 MB in an earlier run and 71 MB in this one. We do not know why, so we claim no gain.
+- **Drawing memory** is "Total GPU memory usage" of `dumpsys gfxinfo`. Most of it is cache that Android can free. It does not count everything on the graphics card. It also changes from run to run: after the collection, an older build of ours had 106 MB in an earlier run, and ours has 71 MB in this one. We do not know why, so we claim no gain.
 - **Sizes:** the APK in millions of bytes. Memory and downloads in units of 1,048,576 bytes.

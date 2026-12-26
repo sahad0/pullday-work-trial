@@ -3,9 +3,9 @@ export const PACKAGE = 'test.pullday.starter';
 export const ACTIVITY = `${PACKAGE}/.MainActivity`;
 export const ON_DEVICE = '/data/local/tmp/pullday-perf'; // working folder on the phone
 
-// How often. "short" is the default. "long" is --long: the official numbers in RESULTS.md were measured with it.
+// How often. "short" is the default, and the official numbers in RESULTS.md were measured with it. "long" is --long.
 //   repeats        measured runs of fling and challenge
-//   warmUps        runs of challenge and reveal that are thrown away. The short run has none: in the official run
+//   warmUps        runs of challenge and reveal that are thrown away. The short run has none: in an earlier run
 //                  their numbers were close to those of the measured runs. A fling always has one.
 //   coldStarts     the first one is dropped
 //   visibleStarts  cold starts with screenshots, the first one is dropped
