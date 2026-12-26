@@ -50,6 +50,10 @@ I asked how many swipes can be undone. The answer:
 | 8th swipe: the key is gone, one reveal, the streak goes from 12 to 13 | Pass |
 | No crash and no error in the log | Pass |
 
+## Performance
+
+Only the swipe screen was measured again. Janky frames did not rise (4.09% → 1.1%). CPU time rose from 2,390 to about 3,400 ms, because the time line draws for 3 seconds after each swipe. All numbers and the raw files: [performance/](performance/README.md).
+
 ## Not done, and not tried
 
 - No undo after the app was closed.
@@ -62,6 +66,8 @@ I asked how many swipes can be undone. The answer:
 | What | Where |
 | --- | --- |
 | The code | [Pull request 1](https://github.com/sahad0/pullday-work-trial/pull/1) |
+| The APK with undo | [The `undo` release](https://github.com/sahad0/pullday-work-trial/releases/tag/undo): `pullday-release-undo.apk` |
+| Performance of the swipe screen, with the raw files | [performance/](performance/README.md) |
 | Why it is built this way, and what it costs | [DECISIONS.md, section 2](../DECISIONS.md#2-the-decisions-that-matter) |
 | The 3 second rule | [`useUndoWindow.ts`](../src/features/daily/useUndoWindow.ts) |
 | Taking the answer out of storage | [`progress.ts`](../src/features/daily/progress.ts) |

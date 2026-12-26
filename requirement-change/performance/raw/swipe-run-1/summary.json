@@ -1,0 +1,624 @@
+{
+  "build": "ours",
+  "label": "undo",
+  "date": "2026-12-26T19:32:01.528Z",
+  "trial": null,
+  "apk": {
+    "file": "pullday-release-undo.apk",
+    "bytes": 66655214,
+    "sha256": "9df892697dacca0710339dd3766d6725f6a9b85fea3e28819961e638e54397d0"
+  },
+  "paths": {
+    "challenge": {
+      "date": "2026-12-26T19:32:12.836Z",
+      "runs": [
+        {
+          "computerBusyPercent": 14,
+          "seconds": 10.56,
+          "gfx": {
+            "frames": 624,
+            "janky": 5,
+            "jankyPercent": 0.8,
+            "p50": 21,
+            "p90": 24,
+            "p95": 25,
+            "p99": 32,
+            "missedVsync": 0,
+            "slowUiThread": 2,
+            "over16": 599,
+            "over33": 4,
+            "gpuCacheMb": 108.3,
+            "histogram": {
+              "5": 8,
+              "6": 4,
+              "7": 3,
+              "8": 1,
+              "14": 3,
+              "15": 1,
+              "16": 5,
+              "17": 13,
+              "18": 35,
+              "19": 99,
+              "20": 129,
+              "21": 116,
+              "22": 70,
+              "23": 68,
+              "24": 27,
+              "25": 13,
+              "26": 14,
+              "28": 4,
+              "29": 2,
+              "31": 2,
+              "32": 3,
+              "34": 3,
+              "42": 1
+            }
+          },
+          "rows": {
+            "rows": 623,
+            "coverage": 1,
+            "over16": 608,
+            "over33": 7,
+            "p50": 21.9,
+            "p90": 25,
+            "p99": 33.1
+          },
+          "cpuMs": {
+            "ui": 1150,
+            "render": 1380,
+            "js": 420,
+            "hermesGc": 0,
+            "images": 140,
+            "other": 210,
+            "total": 3300
+          },
+          "memoryBefore": {
+            "pid": 9478,
+            "totalPss": 147,
+            "javaHeap": 12.5,
+            "nativeHeap": 50.7,
+            "graphics": 0,
+            "code": 49,
+            "privateOther": 23.2,
+            "views": 276,
+            "activities": 1
+          },
+          "memoryAfter": {
+            "pid": 9478,
+            "totalPss": 178.5,
+            "javaHeap": 10.6,
+            "nativeHeap": 74.6,
+            "graphics": 0,
+            "code": 49,
+            "privateOther": 32.3,
+            "views": 405,
+            "activities": 1
+          },
+          "receivedMb": 0,
+          "movement": {
+            "framesPerSwipe": {
+              "median": 15,
+              "min": 13,
+              "max": 15,
+              "n": 8
+            },
+            "longestGapMs": {
+              "median": 17,
+              "min": 17,
+              "max": 34,
+              "n": 8
+            }
+          },
+          "counted": 8
+        },
+        {
+          "computerBusyPercent": 13,
+          "seconds": 10.46,
+          "gfx": {
+            "frames": 611,
+            "janky": 7,
+            "jankyPercent": 1.15,
+            "p50": 20,
+            "p90": 23,
+            "p95": 25,
+            "p99": 32,
+            "missedVsync": 0,
+            "slowUiThread": 2,
+            "over16": 490,
+            "over33": 3,
+            "gpuCacheMb": 108.1,
+            "histogram": {
+              "5": 44,
+              "6": 30,
+              "7": 14,
+              "8": 5,
+              "9": 5,
+              "10": 6,
+              "11": 4,
+              "13": 1,
+              "15": 1,
+              "16": 11,
+              "17": 36,
+              "18": 29,
+              "19": 98,
+              "20": 118,
+              "21": 77,
+              "22": 47,
+              "23": 32,
+              "24": 22,
+              "25": 8,
+              "26": 3,
+              "27": 5,
+              "28": 2,
+              "29": 1,
+              "30": 1,
+              "31": 3,
+              "32": 5,
+              "34": 1,
+              "57": 2
+            }
+          },
+          "rows": {
+            "rows": 610,
+            "coverage": 1,
+            "over16": 504,
+            "over33": 9,
+            "p50": 20.8,
+            "p90": 24,
+            "p99": 33.8
+          },
+          "cpuMs": {
+            "ui": 1180,
+            "render": 1390,
+            "js": 420,
+            "hermesGc": 0,
+            "images": 130,
+            "other": 220,
+            "total": 3340
+          },
+          "memoryBefore": {
+            "pid": 10075,
+            "totalPss": 151.2,
+            "javaHeap": 12.6,
+            "nativeHeap": 51.5,
+            "graphics": 0,
+            "code": 50.1,
+            "privateOther": 24.3,
+            "views": 276,
+            "activities": 1
+          },
+          "memoryAfter": {
+            "pid": 10075,
+            "totalPss": 182.2,
+            "javaHeap": 10.7,
+            "nativeHeap": 75.6,
+            "graphics": 0,
+            "code": 50.2,
+            "privateOther": 32.8,
+            "views": 405,
+            "activities": 1
+          },
+          "receivedMb": 0,
+          "movement": {
+            "framesPerSwipe": {
+              "median": 15,
+              "min": 13,
+              "max": 15,
+              "n": 8
+            },
+            "longestGapMs": {
+              "median": 17,
+              "min": 17,
+              "max": 34,
+              "n": 8
+            }
+          },
+          "counted": 8
+        },
+        {
+          "computerBusyPercent": 20,
+          "seconds": 10.5,
+          "gfx": {
+            "frames": 615,
+            "janky": 7,
+            "jankyPercent": 1.14,
+            "p50": 21,
+            "p90": 24,
+            "p95": 27,
+            "p99": 34,
+            "missedVsync": 0,
+            "slowUiThread": 3,
+            "over16": 579,
+            "over33": 8,
+            "gpuCacheMb": 108.7,
+            "histogram": {
+              "5": 9,
+              "6": 7,
+              "7": 7,
+              "9": 2,
+              "10": 1,
+              "11": 2,
+              "12": 3,
+              "13": 1,
+              "14": 1,
+              "16": 3,
+              "17": 19,
+              "18": 48,
+              "19": 86,
+              "20": 109,
+              "21": 100,
+              "22": 65,
+              "23": 60,
+              "24": 32,
+              "25": 18,
+              "26": 11,
+              "27": 10,
+              "28": 5,
+              "29": 1,
+              "30": 1,
+              "31": 3,
+              "32": 3,
+              "34": 3,
+              "36": 2,
+              "38": 1,
+              "40": 1,
+              "48": 1
+            }
+          },
+          "rows": {
+            "rows": 614,
+            "coverage": 1,
+            "over16": 583,
+            "over33": 36,
+            "p50": 21.9,
+            "p90": 26.5,
+            "p99": 41.6
+          },
+          "cpuMs": {
+            "ui": 1260,
+            "render": 1490,
+            "js": 390,
+            "hermesGc": 0,
+            "images": 140,
+            "other": 170,
+            "total": 3450
+          },
+          "memoryBefore": {
+            "pid": 10637,
+            "totalPss": 147.3,
+            "javaHeap": 11.4,
+            "nativeHeap": 49.5,
+            "graphics": 0,
+            "code": 49.9,
+            "privateOther": 23.8,
+            "views": 276,
+            "activities": 1
+          },
+          "memoryAfter": {
+            "pid": 10637,
+            "totalPss": 188.6,
+            "javaHeap": 14.4,
+            "nativeHeap": 79.1,
+            "graphics": 0,
+            "code": 50,
+            "privateOther": 32.2,
+            "views": 411,
+            "activities": 1
+          },
+          "receivedMb": 0,
+          "movement": {
+            "framesPerSwipe": {
+              "median": 15,
+              "min": 14,
+              "max": 15,
+              "n": 8
+            },
+            "longestGapMs": {
+              "median": 17,
+              "min": 17,
+              "max": 33,
+              "n": 8
+            }
+          },
+          "counted": 8
+        }
+      ],
+      "failures": [],
+      "finish": [
+        {
+          "computerBusyPercent": 13,
+          "seconds": 11.23,
+          "gfx": {
+            "frames": 543,
+            "janky": 9,
+            "jankyPercent": 1.66,
+            "p50": 17,
+            "p90": 25,
+            "p95": 28,
+            "p99": 32,
+            "missedVsync": 0,
+            "slowUiThread": 2,
+            "over16": 414,
+            "over33": 5,
+            "gpuCacheMb": 105.4,
+            "histogram": {
+              "5": 17,
+              "6": 7,
+              "7": 21,
+              "8": 11,
+              "9": 6,
+              "10": 1,
+              "11": 1,
+              "15": 2,
+              "16": 63,
+              "17": 205,
+              "18": 70,
+              "19": 19,
+              "20": 7,
+              "21": 16,
+              "22": 11,
+              "23": 9,
+              "24": 14,
+              "25": 13,
+              "26": 13,
+              "27": 8,
+              "28": 4,
+              "29": 7,
+              "30": 7,
+              "32": 6,
+              "34": 1,
+              "36": 1,
+              "38": 1,
+              "40": 2
+            }
+          },
+          "rows": {
+            "rows": 418,
+            "coverage": 0.77,
+            "over16": 375,
+            "over33": 57,
+            "p50": 17.9,
+            "p90": 37.4,
+            "p99": 45.5
+          },
+          "cpuMs": {
+            "ui": 890,
+            "render": 1760,
+            "js": 110,
+            "hermesGc": 0,
+            "images": 40,
+            "other": 390,
+            "total": 3190
+          },
+          "memoryBefore": {
+            "pid": 9478,
+            "totalPss": 190.7,
+            "javaHeap": 15.3,
+            "nativeHeap": 80.6,
+            "graphics": 0,
+            "code": 49,
+            "privateOther": 33.6,
+            "views": 382,
+            "activities": 1
+          },
+          "memoryAfter": {
+            "pid": 9478,
+            "totalPss": 197.3,
+            "javaHeap": 12.1,
+            "nativeHeap": 87,
+            "graphics": 0,
+            "code": 49,
+            "privateOther": 36.6,
+            "views": 205,
+            "activities": 1
+          },
+          "receivedMb": 0.4
+        },
+        {
+          "computerBusyPercent": 15,
+          "seconds": 11.19,
+          "gfx": {
+            "frames": 540,
+            "janky": 8,
+            "jankyPercent": 1.48,
+            "p50": 17,
+            "p90": 18,
+            "p95": 20,
+            "p99": 27,
+            "missedVsync": 0,
+            "slowUiThread": 0,
+            "over16": 296,
+            "over33": 1,
+            "gpuCacheMb": 103.7,
+            "histogram": {
+              "5": 54,
+              "6": 36,
+              "7": 21,
+              "8": 18,
+              "9": 13,
+              "10": 11,
+              "11": 4,
+              "13": 2,
+              "15": 10,
+              "16": 75,
+              "17": 215,
+              "18": 52,
+              "19": 2,
+              "20": 2,
+              "21": 4,
+              "22": 1,
+              "24": 8,
+              "25": 5,
+              "27": 3,
+              "28": 1,
+              "32": 2,
+              "34": 1
+            }
+          },
+          "rows": {
+            "rows": 419,
+            "coverage": 0.78,
+            "over16": 308,
+            "over33": 2,
+            "p50": 17.3,
+            "p90": 18.6,
+            "p99": 27.4
+          },
+          "cpuMs": {
+            "ui": 880,
+            "render": 1690,
+            "js": 100,
+            "hermesGc": 0,
+            "images": 10,
+            "other": 340,
+            "total": 3020
+          },
+          "memoryBefore": {
+            "pid": 10075,
+            "totalPss": 193,
+            "javaHeap": 15,
+            "nativeHeap": 80.6,
+            "graphics": 0,
+            "code": 50.2,
+            "privateOther": 34.2,
+            "views": 464,
+            "activities": 1
+          },
+          "memoryAfter": {
+            "pid": 10075,
+            "totalPss": 205.5,
+            "javaHeap": 14.5,
+            "nativeHeap": 91.1,
+            "graphics": 0,
+            "code": 50.3,
+            "privateOther": 36.6,
+            "views": 205,
+            "activities": 1
+          },
+          "receivedMb": 0
+        },
+        {
+          "computerBusyPercent": 17,
+          "seconds": 11.21,
+          "gfx": {
+            "frames": 545,
+            "janky": 10,
+            "jankyPercent": 1.83,
+            "p50": 17,
+            "p90": 23,
+            "p95": 25,
+            "p99": 32,
+            "missedVsync": 0,
+            "slowUiThread": 1,
+            "over16": 339,
+            "over33": 5,
+            "gpuCacheMb": 107.1,
+            "histogram": {
+              "5": 43,
+              "6": 16,
+              "7": 23,
+              "8": 20,
+              "9": 18,
+              "10": 14,
+              "11": 3,
+              "12": 2,
+              "13": 1,
+              "14": 1,
+              "15": 12,
+              "16": 53,
+              "17": 157,
+              "18": 90,
+              "19": 11,
+              "20": 9,
+              "21": 9,
+              "22": 7,
+              "23": 6,
+              "24": 10,
+              "25": 16,
+              "26": 7,
+              "27": 3,
+              "28": 5,
+              "29": 2,
+              "30": 1,
+              "32": 1,
+              "34": 2,
+              "36": 1,
+              "40": 1,
+              "65": 1
+            }
+          },
+          "rows": {
+            "rows": 419,
+            "coverage": 0.77,
+            "over16": 341,
+            "over33": 16,
+            "p50": 17.6,
+            "p90": 25.8,
+            "p99": 41.3
+          },
+          "cpuMs": {
+            "ui": 930,
+            "render": 1840,
+            "js": 130,
+            "hermesGc": 0,
+            "images": 10,
+            "other": 330,
+            "total": 3240
+          },
+          "memoryBefore": {
+            "pid": 10637,
+            "totalPss": 196.9,
+            "javaHeap": 17,
+            "nativeHeap": 83.2,
+            "graphics": 0,
+            "code": 50,
+            "privateOther": 33.7,
+            "views": 382,
+            "activities": 1
+          },
+          "memoryAfter": {
+            "pid": 10637,
+            "totalPss": 205.1,
+            "javaHeap": 15.2,
+            "nativeHeap": 89.3,
+            "graphics": 0,
+            "code": 50,
+            "privateOther": 37.4,
+            "views": 340,
+            "activities": 1
+          },
+          "receivedMb": 0
+        }
+      ],
+      "control": {
+        "before": 17,
+        "after": 18
+      }
+    }
+  },
+  "control": [
+    {
+      "when": "start",
+      "uptime": 10,
+      "frames": 265,
+      "jankyPercent": 0.38,
+      "p50": 16,
+      "p90": 17
+    },
+    {
+      "when": "after-challenge",
+      "uptime": 13,
+      "frames": 261,
+      "jankyPercent": 0.38,
+      "p50": 16,
+      "p90": 18
+    }
+  ],
+  "slowed": {
+    "fastestControl": 17,
+    "limit": 25.5,
+    "controls": [],
+    "paths": []
+  },
+  "crashLines": 0
+}

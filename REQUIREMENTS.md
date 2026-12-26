@@ -119,7 +119,7 @@ Every requirement of the brief, in its order. **Done** means built and checked. 
 | The brief asks | State | Where, and proof |
 |---|---|---|
 | One requirement change during the trial | Done. Undo the most recent swipe before the day is complete: an Undo key, on for 3 seconds after each swipe. Tried on the emulator; not tried with a screen reader | Decisions 2 |
-| APK | Done: `pullday-release-final14.apk` | `perf/README.md`, "What you need" |
+| APK | Done: `pullday-release-undo.apk`, the build with undo. The performance report was measured on the build before it, `pullday-release-final14.apk`; the swipe screen was measured again with undo | The `undo` release on GitHub; `requirement-change/performance/` |
 | README: app and backend from a fresh clone in under 10 minutes | Partly. The app took about 5 minutes on Windows, with the JDK set up and Gradle's downloads there. The backend was not timed, and it needs your own database | `README.md` |
 | Script, results and traces | Done with the handed-in build. Raw output of the two official runs is in the repo, the other tests are not | `perf/` |
 | DECISIONS.md, one to two pages | Done | `DECISIONS.md` |
