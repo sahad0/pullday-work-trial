@@ -10,7 +10,7 @@ import Animated, {
 import { LINE } from '@/components/CardBack';
 import { RARITIES, useTheme } from '@/theme';
 
-import { KEY, lookOf } from './keyLook';
+import { KEY, lookOf, PALE } from './keyLook';
 import { KeyLabel } from './KeyLabel';
 import { MissedKey } from './MissedKey';
 import type { Grade } from './rarity';
@@ -19,8 +19,6 @@ import { strengthOf } from './swipeRules';
 import type { Result } from './useChallenge';
 import { useKeyOpacity } from './useKeyOpacity';
 import type { SwipeCardState } from './useSwipeCard';
-
-const PALE = 0.35;
 
 type Props = {
   grade: Grade;
@@ -62,7 +60,7 @@ export function GradeKey({
   });
   const pressed = useSharedValue(0);
   const pressTo = (value: number) => {
-    pressed.value = withTiming(value, { duration: 80 });
+    pressed.value = withTiming(value, { duration: KEY.pressMs });
   };
 
   const fadeStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));

@@ -76,13 +76,19 @@ function Challenge({
   userId: string;
   daily: ServerDaily;
 }) {
-  const { answered, result, isFirstTime, recordGrade } = useChallenge(userId, day, cards);
+  const { answered, result, isFirstTime, undoWindow, recordGrade, recordUndo } = useChallenge(
+    userId,
+    day,
+    cards,
+  );
   const total = cards.length;
   const swipe = useSwipeCard({
     cardIndex: answered,
     total,
     nudge: isFirstTime,
+    canUndo: undoWindow.canUndo,
     onGraded: recordGrade,
+    onUndone: recordUndo,
   });
 
   // The server would refuse these cards, so they are closed. useToday also looks when the app is opened again.
@@ -112,6 +118,7 @@ function Challenge({
           answered={answered}
           result={result}
           isFirstTime={isFirstTime}
+          undoWindow={undoWindow}
           swipe={swipe}
         />
       )}

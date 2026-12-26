@@ -29,11 +29,13 @@ export function useDeckCard(position: number, { index, x, y, angle, shown }: Swi
     (visible, before) => {
       if (visible && !before)
         out.value = withTiming(1, { duration: COME_OUT_MS, easing: EASE_OUT });
+      else if (!visible) out.value = 0; // After an undo it lies deeper again, and comes out once more.
     },
   );
 
   return useAnimatedStyle(() => {
-    // Graded, and React takes it away later. Or further down in the pile, where it cannot be seen.
+    // Graded, and React takes it away later or keeps it for an undo. Or further down in the pile, where it
+    // cannot be seen.
     if (position < index.value || position > index.value + 1) return { opacity: 0 };
     if (position === index.value) {
       return {

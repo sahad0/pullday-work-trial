@@ -9,6 +9,7 @@ import {
 
 import type { Rarity } from '@/api/contract';
 
+import { KEY } from './keyLook';
 import { strengthOf, strongest } from './swipeRules';
 
 type Options = {
@@ -38,13 +39,13 @@ export function useKeyOpacity({
     // The answer is there at once. After it, everything comes back softly.
     rest.value = hasResult
       ? resting
-      : withTiming(1, { duration: 180, reduceMotion: ReduceMotion.Never });
+      : withTiming(1, { duration: KEY.fadeMs, reduceMotion: ReduceMotion.Never });
   }, [rest, hasResult, resting]);
 
   const opacity = useDerivedValue(() => {
     const most = strongest(x.value, y.value);
     const moving = strengthOf(rarity, x.value, y.value) > 0 ? 1 : faded;
-    const still = index.value === answered ? rest.value : 1;
+    const still = index.value <= answered ? rest.value : 1;
     return still + (moving - still) * most;
   });
   return { opacity };

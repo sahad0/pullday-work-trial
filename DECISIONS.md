@@ -35,6 +35,8 @@ A real server decides the day, cards, streak and reward. The app shows it, works
 
 **A swipe never waits, and the keys show the result.** The card is what you swipe. The word on top and the three keys tell at once if it was right. A finger on the flying card catches it; a finger elsewhere takes the next card. *Cost:* the brief asks for the result on the card, but the card has already left.
 
+**The most recent swipe can be undone for 3 seconds (the requirement change).** An Undo key sits between the card and the three keys, under the thumb at the moment of the mistake. It comes with the first swipe and takes back only the most recent card, never the one before it. That card returns from the side it left. After an undo the key is off until the next swipe. The 8th swipe cannot be undone: it completes the day, and the key is gone. A line under the key runs out with the time, and the first time a badge counts 3, 2, 1. The time is short on purpose: an accidental swipe is noticed at once, and a guess that can be changed for long is no guess. Each swipe starts the time again. With a screen reader there is no limit. The server does not change: answers are sent only when the day is complete. *Cost:* the line draws for 3 seconds after each swipe, so CPU time in the swipe test rose from 2.4 to 3.3 s. Janky frames did not rise (1.1%). I accept that: the user sees how long undo is still possible. A mistake noticed later stays.
+
 **The server counts the streak from the finished days. The phone only shows it.** A stored counter goes wrong when an offline day arrives late. *Cost:* the days are read each time.
 
 **The day is the server's clock in the user's time zone.** A finish counts for the local day of the 8th swipe, so 11:58 pm counts for that day. *Cost:* offline, the server must trust the phone's day, within limits (section 6).
@@ -104,6 +106,7 @@ More on some: [`TESTING.md`](perf/TESTING.md#rare-cases-in-detail).
 - **Unknown time zone name:** sign-in keeps the server's last one.
 - **Fast swipes:** a fourth very fast one can be lost.
 - **Key and swipe at the same instant:** can grade nothing, never two.
+- **Undo:** not after the app was closed. With reduced motion the key has no time line. Not tried with a screen reader.
 - **Test account on two phones:** the day's first sign-in rebuilds it, so the other phone's finish can be refused.
 - **Reminder:** does not know a finish on another phone. Stops after three unopened days. Can be an hour late.
 - **Every card owned:** the day gets no key in the week row. The streak counts it.
