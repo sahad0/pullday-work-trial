@@ -35,7 +35,7 @@ type Options = {
   cardIndex: number;
   total: number;
   nudge: boolean; // show a new user the three ways, once
-  canUndo: boolean; // the last swipe can be taken back
+  canUndo: boolean; // the most recent swipe can be taken back
   onGraded: (cardIndex: number, guess: Rarity) => void;
   onUndone: (cardIndex: number) => void; // the card that is on top again
 };
@@ -272,7 +272,7 @@ export function useSwipeCard({ cardIndex, total, nudge, canUndo, onGraded, onUnd
   };
   const grade = (guess: Rarity) => scheduleOnUI(pressGrade, guess, cardIndex);
 
-  // The throw backwards: the last card comes back from where it left. It is dropped for the same reasons as
+  // The throw backwards: the most recent card comes back from where it left. It is dropped for the same reasons as
   // `pressGrade`, so a fast second press never takes back a second card. Also while a finger holds the top card.
   const pressUndo = (pressedIndex: number) => {
     'worklet';

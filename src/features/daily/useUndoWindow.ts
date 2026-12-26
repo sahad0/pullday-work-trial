@@ -4,7 +4,7 @@ import { useScreenReader } from './useScreenReader';
 
 export const UNDO_MS = 3000;
 
-// How long the last swipe can be taken back. Only in memory: after the app was closed there is nothing to undo.
+// How long the most recent swipe can be taken back. Only in memory: after the app was closed there is nothing to undo.
 export function useUndoWindow(total: number) {
   const [isOpen, setIsOpen] = useState(false);
   const [isFirst, setIsFirst] = useState(false); // the first time on this phone, so the key also shows the seconds
@@ -25,7 +25,7 @@ export function useUndoWindow(total: number) {
     isFirst,
     swipes,
     hasLimit,
-    // Each swipe opens it again with the full time. The last card closes it: the day is complete.
+    // Each swipe opens it again with the full time. The 8th and final card closes it: the day is complete.
     openUndo: (index: number, first: boolean) => {
       setIsOpen(index < total - 1);
       setIsFirst(first);

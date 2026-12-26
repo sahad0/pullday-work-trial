@@ -54,7 +54,7 @@ export function saveAnswer(
   return true;
 }
 
-// Takes the last answer back. Returns false when there is none, or when the day is complete: that day is
+// Takes the most recent answer back. Returns false when there is none, or when the day is complete: that day is
 // already in the list to send.
 export function removeAnswer(userId: string, day: string, total: number): boolean {
   const saved = read(userId, day);

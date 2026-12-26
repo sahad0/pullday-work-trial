@@ -16,7 +16,7 @@ export const KEY = {
 // How visible a key is that has no part in it now.
 export const PALE = 0.35;
 
-// The smaller key that takes the last card back.
+// The smaller key that takes the most recent card back.
 export const UNDO_KEY = { width: 96, height: 40, radius: 20, edge: 5, push: 4 };
 export const UNDO_LABEL = 'Undo last card';
 
