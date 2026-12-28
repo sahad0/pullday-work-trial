@@ -2,6 +2,10 @@
 
 Pullday is a card collecting app built around a daily habit: sort 8 cards by rarity with a swipe, get one new card for your collection, keep your streak going.
 
+![The main screens of the app](docs/screens.png)
+
+The main screens. A tile marked "older build" is a screenshot from before the undo change.
+
 This is a work-trial project, not a real product. The repo starts from the starter app as received (the first commit) and builds on it.
 
 ## Quick start
