@@ -32,12 +32,12 @@ I asked how many swipes can be undone. The answer:
 | Not after the 8th swipe: the day is complete | Done. The key is gone, and storage refuses the undo | `progress.test.mjs`; tried on the emulator |
 | Natural and consistent with the rest | The key has the shape and the fade of the grade keys. The card returns the way it left | The picture above and the recording |
 | A card is never graded twice (the brief) | Still true. An undone card is graded again only after its answer was removed | `swipe.test.mjs` |
-| Kill the app: nothing lost, nothing counted twice (the brief) | Still true. Each swipe is saved at once, as before. After a restart there is no undo | Tried on the emulator with an earlier build of the change |
+| Kill the app: nothing lost, nothing counted twice (the brief) | Still true, after a later fix. In the first build with undo, a swipe made while JavaScript was blocked was lost when the app was killed. Now the UI thread saves each swipe when the card has left, and each undo when JavaScript has handled the key (it does nothing while JavaScript is blocked). After a restart there is no undo | Tried on the emulator: [perf/TESTING.md, "Blocked and killed"](../perf/TESTING.md#blocked-and-killed) |
 | The server | Not changed. Answers are sent only when the day is complete | – |
 
 ## How it was checked
 
-- Lint, TypeScript and Prettier are clean. 118 unit tests pass.
+- Lint, TypeScript and Prettier are clean. 129 unit tests pass (118 before the later fix).
 - On the reviewers' emulator (API 34, 2 cores, 2 GB) with the release build, from a cold start, twice:
 
 | Check | Result |

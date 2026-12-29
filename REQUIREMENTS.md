@@ -10,7 +10,7 @@ Every requirement of the brief, in its order. **Done** means built and checked. 
 | Rewrites are explained | Done | Decisions 2 |
 | Find why the collection lags, swipes stick and interruptions go wrong, and fix it | Done | Decisions 1 and 2 |
 | Investigate on a real Android phone | Partly. The causes were found in the code and on an emulator. A Pixel 7a came later, and found the sign-in jump and the swipe problems | T: "Earlier builds" |
-| Before and after numbers on the same device | Done, on the emulator, with the handed-in build | `perf/RESULTS.md` |
+| Before and after numbers on the same device | Done, on the emulator, with the build of the report (`final14`) | `perf/RESULTS.md` |
 
 ## The challenge
 
@@ -53,7 +53,7 @@ Every requirement of the brief, in its order. **Done** means built and checked. 
 | The phone's clock does not change the streak | Partly. True online. Offline, a clock set back can repair one missed day, and a clock set forward can count for the next day in an open challenge | Decisions 6; T: "Rare cases in detail" |
 | The whole challenge works offline and counts once, for its day | Done. Emulator only: after airplane mode with Wi-Fi off, the app needs a restart to send it | T: "The final build"; `README.md`, "Testing offline on an emulator" |
 | Explain what happens with today's card offline | Done | Decisions 2 |
-| Killed, backgrounded or called: back to where they were, nothing lost or counted twice | Partly. After a kill the app opens on Today, and one tap goes on with the same card. A half-done challenge is lost when it is closed and next opened after midnight, or when the user signs out. A phone call was not tried on its own | Decisions 6; T: "The final build" |
+| Killed, backgrounded or called: back to where they were, nothing lost or counted twice | Partly. After a kill the app opens on Today, and one tap goes on with the same card. A swipe is saved on the UI thread, so it also stays when JavaScript was blocked at the kill. A kill during the card's flight (up to 350 ms) loses that swipe. A half-done challenge is lost when it is closed and next opened after midnight, or when the user signs out. A phone call was not tried on its own | Decisions 2 and 6; T: "Blocked and killed", "The final build"; `progress.test.mjs` |
 | Lost answers: exactly one finish and the right card | Done on the server. Losing exactly that answer was not tried on a phone | Server test 1, `retryPending.test.mjs` |
 
 ## The backend
@@ -100,8 +100,8 @@ Every requirement of the brief, in its order. **Done** means built and checked. 
 | The brief asks | State | Where, and proof |
 |---|---|---|
 | A script for fling and stop, challenge and reveal | Done. 13 minutes for the starter, 15 for ours | `perf/run.mjs`, `perf/README.md` |
-| Frames, memory and cold start, before and after | Done with the handed-in build. Better in the collection. Worse in the challenge and the cold start, with the reasons | `perf/RESULTS.md` |
-| 5 minutes or more of use, with memory explained | Done. Also 30 minutes. Memory rises because Reanimated keeps closed card pages for a while. Not fixed: we wait for the library. Not known: how it goes on a real phone | `perf/RESULTS.md`, "What memory does" |
+| Frames, memory and cold start, before and after | Done with the build of the report (`final14`). Better in the collection. Worse in the challenge and the cold start, with the reasons | `perf/RESULTS.md` |
+| 5 minutes or more of use, with memory explained | Done. Also 30 minutes. Memory rises with each opened card page, from its animated parts. Two tries to clean up did not clearly lower the total. Not fixed: we wait for the library. Not known: how it goes on a real phone | `perf/RESULTS.md`, "What memory does"; Decisions 5 |
 | Release builds, the device, the raw output | Done | `perf/results/` |
 | Works on their emulator | Done on the same kind. It has 2,560 MB RAM, because the emulator raises 2 GB. The script ran only on Windows | T: "Limits of the method" and "Not tested" |
 
@@ -113,15 +113,15 @@ Every requirement of the brief, in its order. **Done** means built and checked. 
 | Move the day for app and server | Done | `debug/routes.ts` |
 | Show and change the server URL | Done | `ServerSection.tsx` |
 | Reset today | Done | `DaySections.tsx` |
-| Block JavaScript for 2 seconds | Done. It starts 1 second after the press | `blockJs.ts` |
+| Block JavaScript for 2 seconds | Done. It starts 1 second after the press. A swipe made during the block is saved once its card has left, also when the app is then killed | `blockJs.ts`; T: "Blocked and killed" |
 
 ## The trial and the hand-in
 
 | The brief asks | State | Where, and proof |
 |---|---|---|
 | One requirement change during the trial | Done. Undo the most recent swipe before the day is complete: an Undo key, on for 3 seconds after each swipe. Tried on the emulator; not tried with a screen reader | Decisions 2 |
-| APK | Done: `pullday-release-undo.apk`, the build with undo. The performance report was measured on the build before it, `pullday-release-final14.apk`; the swipe screen was measured again with undo | The `undo` release on GitHub; `requirement-change/performance/` |
+| APK | Done: `pullday-release-swipe-saved.apk`, with undo and the fix for lost swipes. The performance report was measured on an earlier build, `pullday-release-final14.apk`; the swipe screen was measured again with undo, and before and after the fix | The `swipe-saved` release on GitHub; `requirement-change/performance/`; `perf/RESULTS.md` |
 | README: app and backend from a fresh clone in under 10 minutes | Partly. The app took about 5 minutes on Windows, with the JDK set up and Gradle's downloads there. The backend was not timed, and it needs your own database | `README.md` |
-| Script, results and traces | Done with the handed-in build. Raw output of the two official runs is in the repo, the other tests are not | `perf/` |
+| Script, results and traces | Done with the build of the report (`final14`). Raw output of the two official runs is in the repo, the other tests are not | `perf/` |
 | DECISIONS.md, one to two pages | Done | `DECISIONS.md` |
 | A 3 to 5 minute recording on a real phone, with a kill | Done on a Pixel 7a, by hand. Sent directly to the reviewers | – |

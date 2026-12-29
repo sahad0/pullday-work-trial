@@ -17,7 +17,7 @@ A real server decides the day, cards, streak and reward. The app shows it, works
 | Names overlap | Fixed heights | Text grows | – |
 | Slower over time | Listeners stayed | Removed on close | No gain shown in 5 minutes |
 
-**Measured** on the handed-in build. [All results](perf/RESULTS.md). Bold is worse.
+**Measured** on the build of the report (`final14`). [All results](perf/RESULTS.md). Bold is worse.
 
 | | Starter | Ours |
 |---|---|---|
@@ -33,6 +33,8 @@ A real server decides the day, cards, streak and reward. The app shows it, works
 
 **Swipes and animations run on the UI thread, with Reanimated.** React Native's own way is simpler, but then busy JavaScript stops the card. With JavaScript blocked (developer menu), three swipes, the flame and the reveal's turn still move; buttons wait. *Cost:* harder code, more CPU and memory. A few janky frames are better than a stuck card.
 
+**A swipe is saved on the UI thread too.** Before, the UI thread told JavaScript, and JavaScript wrote the answer. So a swipe made while JavaScript was blocked was lost when the app was killed. The hiring team found this. Now the UI thread writes the answer itself, before it tells JavaScript, and undo removes it the same way. The answers have their own file, because the storage library's hooks are not safe to use from two threads. *Cost:* storage work on the thread that draws ([measured](perf/RESULTS.md#a-swipe-is-saved-while-javascript-is-blocked)). A kill during the card's flight (up to 350 ms) still loses that swipe: it is saved when the flight ends.
+
 **A swipe never waits, and the keys show the result.** The card is what you swipe. The word on top and the three keys tell at once if it was right. A finger on the flying card catches it; a finger elsewhere takes the next card. *Cost:* the brief asks for the result on the card, but the card has already left.
 
 **The most recent swipe can be undone for 3 seconds (the requirement change).** An Undo key sits between the card and the three keys, under the thumb at the moment of the mistake. It comes with the first swipe and takes back only the most recent card, never the one before it. That card returns from the side it left. After an undo the key is off until the next swipe. The 8th swipe cannot be undone: it completes the day, and the key is gone. A line under the key runs out with the time, and the first time a badge counts 3, 2, 1. The time is short on purpose: an accidental swipe is noticed at once, and a guess that can be changed for long is no guess. Each swipe starts the time again. With a screen reader there is no limit. The server does not change: answers are sent only when the day is complete. *Cost:* the line draws for 3 seconds after each swipe, so CPU time in the swipe test rose from 2.4 to 3.3 s. Janky frames did not rise (1.1%). I accept that: the user sees how long undo is still possible. A mistake noticed later stays.
@@ -43,7 +45,7 @@ A real server decides the day, cards, streak and reward. The app shows it, works
 
 **Offline, the phone holds one day of cards.** The whole challenge works, is sent later by itself, and counts for its own day. The reward waits, because only the server picks it. *Cost:* no second day offline. I tried it, but a card could miss its reveal.
 
-**A finish and its reward are saved once.** The server saves both in one step. A retry sends the same id and gets the same card. The phone saves every swipe, and keeps the won card until its reveal was seen, so a kill on the same day loses nothing. *Cost:* the next pull waits for the reveal.
+**A finish and its reward are saved once.** The server saves both in one step. A retry sends the same id and gets the same card. The phone saves every swipe when the card has left, and the 8th with its time and time zone. JavaScript puts the finished day in the list to send, at once or at the next start, and the list takes each day once. The won card is kept until its reveal was seen. So a kill on the same day loses no saved swipe. *Cost:* the next pull waits for the reveal.
 
 **Signing out removes the user's files from the phone.** The next user starts clean. *Cost:* a half-done challenge starts again at card 1, an unsent day is lost (the app warns first), and an unseen reveal is skipped. The card is still won.
 
@@ -95,7 +97,10 @@ Not built or tested: the brief judges on a real Android phone, and the time went
 
 ## 5. Not done, and next
 
-- **Memory:** it rose from 210 to 271 MB in 30 minutes. Closed card pages stay in memory until Reanimated cleans up ([its open issue](https://github.com/software-mansion/react-native-reanimated/issues/11501)). In one longer test it peaked at 258 MB, then fell by itself. I changed nothing: a rewrite the night before hand-in is too risky. I would take the library's fix, then measure again.
+- **Memory:** it rose from 210 to 271 MB in 30 minutes. In one longer test it peaked at 258 MB, then fell by itself. **No fix is shipped.**
+  - The growth comes from the animated parts of the card page. A test build without Reanimated on that page grew 0.05 MB of native memory per opening, against 0.94 MB (first 20 of 40 openings, one run each, emulator, app in front). Over all 40 openings: 0.09 against 0.46 MB, and 0.24 and 0.26 MB for the two clean-ups below. Native memory fell after opening 20 in the three builds with Reanimated. That build also had no gesture detector and no card effects, so this does not prove that Reanimated alone is the cause.
+  - I tried two clean-ups of the UI thread's JavaScript runtime: a forced garbage collection after each close, and telling it about the memory it holds outside. Each gave 0.78 MB per opening in one run (first 20), which can be noise. Total memory at the end was 207 and 221 MB, against 220 MB. The 13 MB can be noise: the unchanged build went 219, 204, 220 MB in the same run.
+  - Read in the library's code, not measured: the UI runtime's copy of a view is kept alive by an object of React Native's runtime, so that runtime must clean up first. Open issues: [#11501](https://github.com/software-mansion/react-native-reanimated/issues/11501), [#11511](https://github.com/software-mansion/react-native-reanimated/issues/11511). I would take the library's fix, then measure again.
 - No performance numbers from a real phone. A Pixel 7a was used for other checks.
 - Not tested: a screen reader by ear, split screen, the script outside Windows.
 - The debug routes are on for this test. A real release turns them off.
@@ -115,6 +120,8 @@ More on some: [`TESTING.md`](perf/TESTING.md#rare-cases-in-detail).
 - **Wi-Fi login page or wrong server:** counts as no connection. The unsent day stays.
 - **Unknown time zone name:** sign-in keeps the server's last one.
 - **Fast swipes:** a fourth very fast one can be lost.
+- **Killed during the flight:** a swipe is saved when the card has left, up to 350 ms after letting go (150 ms with reduced motion). A kill before that loses it.
+- **Undo while JavaScript is blocked:** does nothing, because the key needs JavaScript. The swipe stays. A kill right after the tap (up to about 0.2 s) can miss the undo.
 - **Key and swipe at the same instant:** can grade nothing, never two.
 - **Undo:** not after the app was closed. With reduced motion the key has no time line. Not tried with a screen reader.
 - **Test account on two phones:** the day's first sign-in rebuilds it, so the other phone's finish can be refused.

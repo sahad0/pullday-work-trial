@@ -36,12 +36,25 @@ type Options = {
   total: number;
   nudge: boolean; // show a new user the three ways, once
   canUndo: boolean; // the most recent swipe can be taken back
-  onGraded: (cardIndex: number, guess: Rarity) => void;
+  // Two worklets that save on the UI thread. They answer false when nothing was saved.
+  saveGrade: (cardIndex: number, guess: Rarity) => boolean;
+  saveUndo: (cardIndex: number) => boolean;
+  // After the saving, for React. They can come late, when JS is busy.
+  onGraded: (cardIndex: number, guess: Rarity, saved: boolean) => void;
   onUndone: (cardIndex: number) => void; // the card that is on top again
 };
 
 // Everything that moves the top card. It runs on the UI thread, so it stays smooth while React works.
-export function useSwipeCard({ cardIndex, total, nudge, canUndo, onGraded, onUndone }: Options) {
+export function useSwipeCard({
+  cardIndex,
+  total,
+  nudge,
+  canUndo,
+  saveGrade,
+  saveUndo,
+  onGraded,
+  onUndone,
+}: Options) {
   const { width, height } = useSafeAreaFrame();
   const place = useCardPlace();
   const reducedMotion = useReducedMotion();
@@ -79,7 +92,11 @@ export function useSwipeCard({ cardIndex, total, nudge, canUndo, onGraded, onUnd
   // It takes `thrown` away, so the second of the two finds nothing to grade.
   const finishThrow = () => {
     'worklet';
-    if (thrown.value) scheduleOnRN(onGraded, index.value, thrown.value);
+    if (thrown.value) {
+      // Saved first and right here: when the app is killed while JS is busy, onGraded never runs.
+      const saved = saveGrade(index.value, thrown.value);
+      scheduleOnRN(onGraded, index.value, thrown.value, saved);
+    }
     thrown.value = null;
     leftAt.value = { x: x.value, y: y.value };
     // At once, also when React is busy. Without a next card this one stays outside, and counts as flying.
@@ -277,6 +294,7 @@ export function useSwipeCard({ cardIndex, total, nudge, canUndo, onGraded, onUnd
   const pressUndo = (pressedIndex: number) => {
     'worklet';
     if (flying.value || holding.value || index.value !== pressedIndex) return;
+    if (!saveUndo(pressedIndex - 1)) return;
     landed.value = { x: 0, y: 0 };
     undone.value = true;
     showCard(pressedIndex - 1);

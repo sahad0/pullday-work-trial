@@ -345,7 +345,7 @@ if (official) {
 
 In the ${ours.minutes}-minute run, ours goes from ${mb(ours.startMb)} MB to ${mb(secondMinute)} MB in the second minute, while photos and lists load. Then it rises slowly, to ${mb(ours.lastMinuteMb)} MB in the last minute. The starter ends at ${mb(starter.lastMinuteMb)} MB. On the home screen, after Android asked for memory back, ours falls to ${mb(ours.settledMb)} MB and the starter to ${mb(starter.settledMb)} MB.
 
-The slow rise comes mostly from Reanimated, the animation library. It keeps the views of a closed card page until its own clean-up runs, and that is rare. This is an [open issue](https://github.com/software-mansion/react-native-reanimated/issues/11501) of the library. Five minutes are too short to rule out a leak, so we also looked at longer runs.
+The slow rise comes from the animated parts of the card page: a test build without them hardly grew. We think the animation library, Reanimated, keeps the views of a closed page until a later clean-up. It has an [open issue](https://github.com/software-mansion/react-native-reanimated/issues/11501) about this. Our own two tries to clean up did not clearly lower the total, so nothing is fixed. The numbers are in [DECISIONS.md, section 5](../DECISIONS.md#5-not-done-and-next). Five minutes are too short to rule out a leak, so we also looked at longer runs.
 
 They were made by hand, on older or test builds. Their raw files are not in the repo:
 
@@ -360,9 +360,75 @@ They were made by hand, on older or test builds. Their raw files are not in the 
 - **Memory:** closed card pages stay for a while, as explained above. The challenge also keeps the next cards ready.
 - **APK:** 66.6 against 53.8 MB. Both files carry two processor types. For one type the gap is about 7 MB.`,
 
+    `## A swipe is saved while JavaScript is blocked
+
+A later fix. Before, a swipe made while JavaScript was blocked was lost when the app was then killed. Now the UI thread saves the answer itself. The tables above were measured before this fix, and before undo.
+
+### What it costs
+
+The swipe screen, before the fix (commit \`2a1b427\`) and after it. The same script and the same emulator, 29 December 2026.
+
+| 8 swipes in 10 seconds, median of 9 | Before the fix | After the fix |
+|---|---|---|
+| Janky frames | 1.79% | 1.47% |
+| Frame time, normal / slow / slowest, all frames of the 9 runs together | 20 / 24 / 36 ms | 20 / 24 / 34 ms |
+| Frames drawn | 613 | 616 |
+| CPU time | 3,710 ms | 3,470 ms |
+| CPU time, UI thread | 1,360 ms | 1,260 ms |
+| CPU time, JavaScript thread | 470 ms | 450 ms |
+| Memory after | 179 MB | 180 MB |
+| A day with one undo (9 swipes, 8 counted), median of 6: janky frames | 1.84% | 1.69% |
+| A day with one undo (9 swipes, 8 counted), median of 6: CPU time | 3,900 ms | 4,095 ms |
+
+| Each run | Before the fix | After the fix |
+|---|---|---|
+| Janky %, 8 swipes | 1.13 · 0.82 · 1.79 · 1.98 · 2.46 · 2.28 · 2.43 · 1.14 · 0.99 | 1.46 · 1.14 · 0.97 · 1.95 · 2.76 · 1.95 · 1.47 · 1.79 · 0.96 |
+| CPU ms, 8 swipes | 3260 · 3220 · 3830 · 3710 · 4020 · 4430 · 4480 · 3490 · 3320 | 3360 · 3300 · 3300 · 3930 · 4830 · 3700 · 3450 · 3840 · 3470 |
+| Janky %, with an undo | 1.42 · 1.13 · 2.27 · 2.26 · 1.42 · 2.26 | 1.41 · 1.55 · 1.83 · 1.40 · 1.83 · 2.57 |
+| CPU ms, with an undo | 3670 · 3610 · 4130 · 4000 · 3800 · 4730 | 3750 · 4060 · 4130 · 4200 · 4000 · 4700 |
+
+**No cost was seen.** Every difference is smaller than the difference between two runs of the same build. We do not claim that the fix made anything faster.
+
+| The 600 ms after the finger is up | Before the fix | After the fix |
+|---|---|---|
+| After the 8th swipe: late frames | 19 of 288 | 18 of 300 |
+| After the 8th swipe: longest frame, median of 9 | 63 ms | 52 ms |
+| After an undo: late frames | 2 of 201 | 2 of 199 |
+| After an undo: longest frame, median of 6 | 31 ms | 34 ms |
+
+The 8th swipe has the longest frames in both builds.
+
+**The saving itself,** timed on the UI thread in a test build: 51 swipes, median 0.07 ms, 90% under 0.3 ms, longest 3.1 ms. Three undos: 0.05, 0.06 and 0.48 ms. A frame has 16.7 ms.
+
+- **The runs:** three for each build, in the order before, after, after, before, before, after. Each one with a cold boot. A new install when the build changed (4 of the 6 runs). In each run 3 days of 8 swipes and 2 days with an undo. All swipes counted.
+- **Speed check:** 17 to 21 ms in all six runs.
+- **Not counted:** three runs of a first try, which had one boot for all runs. The emulator slowed down (speed check 38 ms), so we stopped it and measured again with a cold boot for each run. Their janky medians: 1.1% and 1.6% after the fix, 6.5% before it. So leaving them out does not help the fix. Only the first run of that try, right after the boot, is in the tables.
+- **The two builds** have one processor type (x86_64). The handed-in APK has the same JavaScript as the measured one.
+- The raw files, the extra script for the undo days and the script that made the medians are not in the repo.
+
+### How it was checked
+
+"Block JS" in the developer menu, a swipe inside the 2 seconds, then the app is killed while JavaScript is still blocked. Release builds, on the emulator. The steps: [TESTING.md](TESTING.md#blocked-and-killed).
+
+| JavaScript blocked, then killed | Before the fix | The handed-in APK |
+|---|---|---|
+| One swipe | **Lost** 6 of 6 | Kept 7 of 7 |
+| Three fast swipes | **Lost** 3 of 3 | Kept 3 of 3 |
+| **The 8th swipe** | **Lost** in the one try | Kept 3 of 3: one new card, the reveal comes, nothing left to send |
+| **The 8th swipe, offline** | Not tried | Kept in the one try: sent once when online again |
+| **Undo,** killed about 0.8 s later. JavaScript not blocked | Not tried in this way | The undo stayed 6 of 6 |
+
+**Known limits**
+
+- A kill during the card's flight still loses that swipe: up to 350 ms, or 150 ms with reduced motion. It is saved when the flight ends.
+- Undo does nothing while JavaScript is blocked, because the key needs JavaScript. The swipe stays.
+- A kill right after the undo tap (0.02 to 0.35 s) can miss the undo: missed 4 of 11 times with an earlier build of the fix, and 3 of 10 times before the fix (two more tries not counted: the count could not be read after an Android "not responding" dialog).
+- "Counted once" was read from the app: one new card, and no finish left to send. The network was not logged.
+- Not checked on a real phone, on an arm64 processor or on iOS.`,
+
     `## Raw files
 
-The brief asks for the raw output of every run. It is in the repo, one folder for each build: [\`results/official-starter/starter/\`](results/official-starter/starter/) and [\`results/official-ours/ours/\`](results/official-ours/ours/).
+The brief asks for the raw output of every run. For the tables of the two official runs it is in the repo, one folder for each build: [\`results/official-starter/starter/\`](results/official-starter/starter/) and [\`results/official-ours/ours/\`](results/official-ours/ours/).
 
 In the file names, \`fling\` means the collection test and \`finish\` means the reveal.
 

@@ -11,10 +11,16 @@ import { storage } from './storage';
 const GAP_KEY = 'serverClockGap';
 const listeners = new Set<() => void>();
 
-export const getNow = () => Date.now() + (storage.getJson<number>(GAP_KEY) ?? 0);
+const toServerTime = (phoneTime: number) => phoneTime + (storage.getJson<number>(GAP_KEY) ?? 0);
+
+export const getNow = () => toServerTime(Date.now());
 export const getTimeZone = () => getCalendars()[0].timeZone ?? undefined; // Asked each time: it changes on a trip.
 
 export const getToday = () => dayKey(getNow(), getTimeZone());
+
+// The day it was at a moment of the phone's clock, in the timezone of that moment.
+export const getDayAt = (phoneTime: number, timeZone?: string) =>
+  dayKey(toServerTime(phoneTime), timeZone);
 
 // Called with every answer that has the server's time.
 export function syncClock(serverTime: string) {
