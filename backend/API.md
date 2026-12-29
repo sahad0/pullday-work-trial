@@ -200,7 +200,7 @@ curl -X POST $API/me/onboarded -H 'Authorization: Bearer <token>'
 
 ### GET /cards/:id
 
-Returns one card. The id goes in the path, for example `c_0001`. This shape is called **Card** below.
+Returns one card. The id goes in the path, for example `c_0001`. The table is the shape called **Card** below. Only this route adds `compared` and `setCards` to it.
 
 | Response field | Type | Source | Meaning |
 |---|---|---|---|
@@ -221,6 +221,17 @@ Returns one card. The id goes in the path, for example `c_0001`. This shape is c
 | `largeUrl` | string or null | added | WebP, up to 1080 px wide. For a full card |
 | `placeholder` | string or null | added | ThumbHash in base64. A blur to show while loading |
 | `imageOk` | boolean | added | `false` when the original is broken. The three fields above are then null |
+
+Only in `GET /cards/:id`, for the page of the card. An older server does not send them, and the app then leaves those lines out:
+
+| Response field | Type | Source | Meaning |
+|---|---|---|---|
+| `compared.cards` | number | added | Every card there is |
+| `compared.sameRarity` | number | added | Cards with the rarity of this card, itself included. "1 in 10" |
+| `compared.moreCopies` | number | added | Cards with more copies than this one. "Rarer than 91% of all cards" is this number out of `cards` |
+| `setCards` | array | added | The other cards of the same game and set, fewest copies first. Empty when it is the only one. Each has `id`, `cardName`, `rarity`, `thumbUrl` (string or null), `priceCents` and `population` |
+
+The app compares `population` itself to see whether the card is the rarest of its set.
 
 Errors: `card_not_found`.
 
@@ -245,6 +256,11 @@ curl $API/cards/c_0001 -H 'Authorization: Bearer <token>'
   "priceHistory": [
     { "date": "2026-08-10", "priceCents": 827 }
     // 12 more weeks
+  ],
+  "compared": { "cards": 1993, "sameRarity": 1486, "moreCopies": 786 },
+  "setCards": [
+    { "id": "c_0533", "cardName": "TRAFALGAR LAW", "rarity": "rare", "thumbUrl": "https://.../thumb/c_0533.webp", "priceCents": 40259, "population": 26 }
+    // 1 more
   ]
 }
 ```

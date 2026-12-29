@@ -13,6 +13,7 @@ import {
 } from '../shared/card.ts';
 import type { Sql } from '../shared/db.ts';
 import { apiError, invalidRequest } from '../shared/errors.ts';
+import { compareCard } from './compare.ts';
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 100;
@@ -106,7 +107,7 @@ export function cardRoutes(sql: Sql) {
   routes.get('/cards/:id', async (c) => {
     const card = await findCard(sql, c.req.param('id'));
     if (!card) throw apiError(404, 'card_not_found', 'No such card.');
-    return c.json(card);
+    return c.json({ ...card, ...(await compareCard(sql, card.id)) });
   });
 
   routes.get('/catalogue', async (c) => {

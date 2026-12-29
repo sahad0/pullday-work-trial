@@ -84,7 +84,7 @@ All bodies and responses are JSON in the shapes of `src/api/contract.ts`. Errors
 | `PUT /me/timezone` | `{timezone}`. Returns `Me`. |
 | `POST /me/onboarded` | No body. Sets `onboarded = true` for the signed-in user. Safe to repeat. Returns `Me`. |
 | `GET /cards` | `q` (matches card name or set name, case-insensitive, wildcards escaped, max 100 chars), `sort` (`name`, `price`, `grade`, `year`, `title`, `rarity`, `acquired`), `order` (`asc` default, `desc`), `filter` (`all` default, `owned`, `missing`), `view` (`full` default; `tile` returns light rows with `owned`, plus `counts`), `cursor`, `limit` (default 50, max 100). The cursor encodes the sort value and the card id, so ties never skip or repeat a card. |
-| `GET /cards/:id` | One card. 404 `card_not_found`. |
+| `GET /cards/:id` | One card, plus `compared` (`cards`, `sameRarity`, `moreCopies`: how many cards there are, have its rarity, and have more copies) and `setCards` (the other cards of the same game and set, fewest copies first). Both are counted by queries on `cards`. 404 `card_not_found`. |
 | `GET /catalogue` | Every card without `story` and `priceHistory`, plus a `version` string. |
 | `GET /collection` | `{ cardIds, items: [{cardId, acquiredDay}] }`. |
 | `GET /daily` | `DailyChallenge` for `today` plus `reward` (when completed), `config` (`cardsPerDay`, `rarities`, `directions`) and `serverTime`. Writes `daily_issues` for `today` only, so the cards of a later day are never sent early. |
