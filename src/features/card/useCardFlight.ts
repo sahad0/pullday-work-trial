@@ -25,6 +25,7 @@ type Options = {
   from?: TilePlace; // the tile that was tapped
   to: Place; // where this page shows the card
   rotation: number; // of the card in its place, in degrees
+  beforeFlight: (fly: () => void) => void; // brings the card back on the screen, and then calls `fly`
   leave: () => void;
 };
 
@@ -32,7 +33,7 @@ type Options = {
 // and a transform moves it back over the tile while `progress` is 0. The page is see-through, so the
 // binder stays visible below until the background is there.
 // Without a tile, or with reduced motion, nothing flies and the whole page fades.
-export function useCardFlight({ from, to, rotation, leave }: Options) {
+export function useCardFlight({ from, to, rotation, beforeFlight, leave }: Options) {
   const reducedMotion = useReducedMotion();
   const flies = from !== undefined && !reducedMotion;
   const progress = useSharedValue(flies ? 0 : 1);
@@ -66,11 +67,13 @@ export function useCardFlight({ from, to, rotation, leave }: Options) {
       });
       return;
     }
-    setInFlight(true);
-    // From where the card is now, also in the middle of opening. A shorter way takes less time.
-    const duration = CLOSE_MS * progress.value;
-    progress.value = withTiming(0, { duration, easing: EASE_OUT }, (finished) => {
-      if (finished) scheduleOnRN(leave);
+    beforeFlight(() => {
+      setInFlight(true);
+      // From where the card is now, also in the middle of opening. A shorter way takes less time.
+      const duration = CLOSE_MS * progress.value;
+      progress.value = withTiming(0, { duration, easing: EASE_OUT }, (finished) => {
+        if (finished) scheduleOnRN(leave);
+      });
     });
   };
 
@@ -123,11 +126,6 @@ export function useCardFlight({ from, to, rotation, leave }: Options) {
     opacity: interpolate(progress.value, [0.5, 1], [0, 1], 'clamp'),
   }));
 
-  // The name rises through the place of the facts, so they come after it.
-  const factsStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(progress.value, [0.85, 1], [0, 1], 'clamp'),
-  }));
-
   return {
     progress,
     landed,
@@ -139,6 +137,5 @@ export function useCardFlight({ from, to, rotation, leave }: Options) {
     flightStyle,
     lightStyle,
     wordsStyle,
-    factsStyle,
   };
 }

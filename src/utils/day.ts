@@ -75,6 +75,10 @@ export function weekdayName(key: string): string {
   return toUtcDate(key).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
 }
 
+// "Wed, Dec 23"
+export const formatShortDay = (key: string): string =>
+  `${weekdayName(key).slice(0, 3)}, ${formatMonthDay(key)}`;
+
 // "W"
 export function weekdayLetter(key: string): string {
   return toUtcDate(key).toLocaleDateString('en-US', { weekday: 'narrow', timeZone: 'UTC' });

@@ -6,6 +6,8 @@ import { CARD_RATIO } from '@/components/BlankCard';
 import { useCardLean } from '@/components/useCardLean';
 import { playHaptics } from '@/utils/playHaptics';
 
+import { DRAG_START } from './dragStart';
+
 const SHEEN_MS = 900;
 
 type Options = {
@@ -16,7 +18,8 @@ type Options = {
 
 export type CardTouch = ReturnType<typeof useCardTouch>;
 
-// What the card does in its place. It tilts to the finger. Over a card that `shines` one band of light passes, once.
+// What the card does in its place. It tilts to a finger that moves sideways first. Over a card that `shines` one
+// band of light passes, once.
 export function useCardTouch({ width, ready, shines }: Options) {
   const still = useReducedMotion();
   const { leanTo, level, lean, tiltStyle } = useCardLean({ width, height: width / CARD_RATIO });
@@ -24,6 +27,8 @@ export function useCardTouch({ width, ready, shines }: Options) {
 
   const gesture = usePanGesture({
     enabled: ready && !still,
+    activeOffsetX: DRAG_START,
+    failOffsetY: DRAG_START,
     onActivate: (event) => leanTo(event.x, event.y),
     onUpdate: (event) => leanTo(event.x, event.y),
     onFinalize: () => level(),

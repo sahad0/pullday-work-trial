@@ -2,10 +2,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import type { ReactNode } from 'react';
 
 import { ApiError } from '@/api/errors';
+import type { ServerCardPage } from '@/api/types';
 import { RARITY_EFFECTS } from '@/components/rarityEffects';
 import { StateView } from '@/components/StateView';
 
-import type { Facts } from './CardFacts';
 import { CardView } from './CardView';
 import { useCard, type KnownCard } from './useCard';
 import type { TilePlace } from './useCardFlight';
@@ -13,14 +13,14 @@ import type { TilePlace } from './useCardFlight';
 const openBinder = () => router.dismissTo('/collection');
 const goBack = () => (router.canGoBack() ? router.back() : openBinder());
 
-// x, y, width and tilt: the picture of the tile that was tapped. Only the binder sends them.
+// x, y, width and tilt: the picture of the tile that was tapped. A link does not have them.
 type Params = { id: string; x?: string; y?: string; width?: string; tilt?: string };
 
 export type CardViewProps = {
   id: string;
   card?: KnownCard;
   largeUrl?: string | null;
-  facts?: Facts; // They come from the server, a moment after the card.
+  facts?: ServerCardPage; // They come from the server, a moment after the card.
   factsFailed: boolean;
   offline: boolean;
   owned?: boolean; // undefined: not known

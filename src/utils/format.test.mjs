@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-const { formatCount, formatPrice, formatSetName } = await import('./format.ts');
+const { formatCount, formatDifference, formatPrice, formatSetName } = await import('./format.ts');
 
 test('a set name loses the game before it and keeps its codes', () => {
   const names = {
@@ -27,7 +27,14 @@ test('a count has a comma between the thousands', () => {
     assert.equal(formatCount(Number(count)), shown);
 });
 
-test('a price is in whole dollars', () => {
-  assert.equal(formatPrice(25310), '$253');
-  assert.equal(formatPrice(472744), '$4,727');
+test('a price has its cents', () => {
+  const prices = { 5: '$0.05', 1487: '$14.87', 25310: '$253.10', 472744: '$4,727.44' };
+  for (const [cents, shown] of Object.entries(prices))
+    assert.equal(formatPrice(Number(cents)), shown);
+});
+
+test('a difference is short: cents alone, and no cents from $1,000', () => {
+  const differences = { 20: '20¢', 101: '$1.01', 99999: '$999.99', 120811: '$1,208' };
+  for (const [cents, shown] of Object.entries(differences))
+    assert.equal(formatDifference(Number(cents)), shown);
 });

@@ -120,15 +120,17 @@ for (const start of START_WIDTHS) {
 
   // In a short window the name, the facts and the words already need more than the whole height.
   check('page of a card', (screenWidth, screenHeight) =>
-    ['Pikachu', 'Dark Magician Girl the Dragon Knight'].flatMap((name) => {
-      const layout = cardLayout(name, {
-        screenWidth,
-        screenHeight,
-        insets: { top: 24, bottom: 24 },
-        fontScale: 1,
-      });
-      return [layout.photo.width, layout.name.size];
-    }),
+    ['Pikachu', 'Dark Magician Girl the Dragon Knight'].flatMap((name) =>
+      [false, true].flatMap((missing) => {
+        const layout = cardLayout(name, missing, {
+          screenWidth,
+          screenHeight,
+          insets: { top: 24, bottom: 24 },
+          fontScale: 1,
+        });
+        return [layout.photo.width, layout.name.size];
+      }),
+    ),
   );
 }
 

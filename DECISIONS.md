@@ -59,7 +59,16 @@ A real server decides the day, cards, streak and reward. The app shows it, works
 
 **Design:** bold and playful, one task per screen, own colours and reveal per rarity. A missed day is never red. No dark mode or rotation.
 
-**Cut:** a sign-up screen, a rich card page, a limit on wrong passwords.
+**Cut:** a sign-up screen, a limit on wrong passwords.
+
+**The card page tells what the data can prove, and no more.** Price of 13 weeks, copies at this grade, rarity among all cards, the story and its set. No sales, no other grades, no owners: we do not have them. What I chose:
+
+- *The chart is one Skia canvas.* The finger, the pole and the gold card move on the UI thread, without a render of React. The giant price stays "right now", so the two never disagree. Prices are not red or green: this is a collection, not a stock. *Cost:* about 14 MB more in the APK for each processor type.
+- *Sideways slides through the weeks, up and down scrolls the page.* The large card follows the same rule: it now tilts only when the finger starts sideways.
+- *Views first, values later.* The first screen and the price poster are there from the first frame. A value that is not loaded yet is a small bar, and all values of one answer replace their bars together. Before, whole parts came in one after the other, and the opening felt restless. Copies, story and set are below the screen, so they are added in small steps after the card has landed: all at once they held up the screen for about 70 ms.
+- *Back from further down* first scrolls to the top, and then the card flies home. From a link, or with reduced motion, the page fades where it is.
+- *A card you do not have* shows the way to win it: "Start daily pull" or "Resume pull". When today's pull is done it says when the next one comes. When Today must finish something first, such as a reveal, it shows nothing.
+- *Three facts need all cards*, so the server counts them (section 3). Without them the page leaves those lines out.
 
 ## 3. Changes to the contract
 
@@ -69,6 +78,7 @@ A real server decides the day, cards, streak and reward. The app shows it, works
 - `GET /me`: `today`, `todayCompleted`, `bestStreak`, `onboarded`, `debugOffsetDays`.
 - `Card`: `thumbUrl`, `largeUrl`, `placeholder`, `imageOk`.
 - `POST /auth/login`: optional time zone. `POST /daily/complete` returns `reward: null` when every card is owned.
+- `GET /cards/:id`: `compared` and `setCards`, for the card page.
 - `GET /cards`: `order`, `filter`, three more sorts, a light `view=tile`. `GET /collection`: the day each card was won.
 - New: `POST /auth/logout`, `POST /me/onboarded`, `GET /catalogue` (not used by the app), `GET /health`, `/debug`.
 
@@ -110,6 +120,7 @@ More on some: [`TESTING.md`](perf/TESTING.md#rare-cases-in-detail).
 - **Test account on two phones:** the day's first sign-in rebuilds it, so the other phone's finish can be refused.
 - **Reminder:** does not know a finish on another phone. Stops after three unopened days. Can be an hour late.
 - **Every card owned:** the day gets no key in the week row. The streak counts it.
+- **Card page, slow network:** the parts below the price poster wait for the answer. Until then the page ends at the poster.
 - **Binder offline:** only the first page, newest first. Another sort shows the offline note.
 - **Reduced motion:** a change needs a restart.
 - **Clearing the app's storage:** loses an unsent day.
