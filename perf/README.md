@@ -21,6 +21,8 @@ One script drives a release build of the app on an Android emulator and measures
 | Size | 53,831,901 bytes | 66,642,262 bytes |
 | Built from commit | `8e0f1db` | `3df371a` |
 
+**The newest build** is `pullday-release-swipe-saved.apk`: undo, and a swipe that is saved while JavaScript is blocked. 66,660,914 bytes, SHA-256 `a3039ebbedc97d948bf1e75a9b07bec3d0cb0a181600651299ec9c4bde0e4d62`, in [the `swipe-saved` release](https://github.com/sahad0/pullday-work-trial/releases/tag/swipe-saved). Only the swipe screen was measured, on an x86_64 build with the same JavaScript: [RESULTS.md](RESULTS.md#a-swipe-is-saved-while-javascript-is-blocked). The two APKs in the table are the ones of the full report.
+
 SHA-256 of the starter: `34a936548de245e44843428829a6eed241eba7dba7b6fd3d7a44d2e7cd518189`
 
 SHA-256 of ours: `bc38538be8d8e6d12a88c0810739200e69359b81a1431434b278f0b87ffee153`
@@ -101,5 +103,7 @@ yarn install --frozen-lockfile
 npx expo prebuild --platform android --no-install
 cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
 ```
+
+On Windows, use a short folder such as `C:\pb`, and add `-Pexpo.android.cmakeObjectPathMax=230` to the last line. In a long folder the release build stops at the 260-character limit.
 
 The APK is `android/app/build/outputs/apk/release/app-release.apk`. For the starter, do the same in a copy of commit `8e0f1db`, but install with `npm install --save-exact react-native-worklets@0.13.3 react-native-reanimated@4.7.1`. It has no lockfile, and newer versions do not compile.

@@ -158,7 +158,7 @@ Or with EAS: `npx eas-cli build --profile preview --platform android`.
 
 ## Performance
 
-**APKs:** [the `undo` release on GitHub](https://github.com/sahad0/pullday-work-trial/releases/tag/undo) has our build with undo, and the starter. The performance report was measured on the build before undo: [the `final14` release](https://github.com/sahad0/pullday-work-trial/releases/tag/final14). The swipe screen was measured again with undo: [requirement-change/performance/](requirement-change/performance/README.md).
+**APKs:** [the `swipe-saved` release on GitHub](https://github.com/sahad0/pullday-work-trial/releases/tag/swipe-saved) has our newest build: undo, and a swipe is saved also while JavaScript is blocked. [The `undo` release](https://github.com/sahad0/pullday-work-trial/releases/tag/undo) has the build before that, and the starter. The performance report was measured on the build before undo: [the `final14` release](https://github.com/sahad0/pullday-work-trial/releases/tag/final14). The swipe screen was measured again with undo: [requirement-change/performance/](requirement-change/performance/README.md). And once more before and after the fix for lost swipes: [perf/RESULTS.md](perf/RESULTS.md#a-swipe-is-saved-while-javascript-is-blocked).
 
 - [perf/README.md](perf/README.md): what you need, and how to run the test. About 15 minutes for each build.
 - [perf/RESULTS.md](perf/RESULTS.md): the starter against this app, with charts.
@@ -169,7 +169,7 @@ Or with EAS: `npx eas-cli build --profile preview --platform android`.
 | Item | Where |
 | --- | --- |
 | Repo with its full history | `https://github.com/sahad0/pullday-work-trial`, starter first (`8e0f1db`) |
-| Our APK | `pullday-release-undo.apk`, 66,655,214 bytes, built from commit `941e92f`, in [the `undo` release](https://github.com/sahad0/pullday-work-trial/releases/tag/undo). SHA-256: `9df892697dacca0710339dd3766d6725f6a9b85fea3e28819961e638e54397d0` |
+| Our APK | `pullday-release-swipe-saved.apk`, 66,660,914 bytes, built from the commit of the lost swipe fix, in [the `swipe-saved` release](https://github.com/sahad0/pullday-work-trial/releases/tag/swipe-saved). SHA-256: `a3039ebbedc97d948bf1e75a9b07bec3d0cb0a181600651299ec9c4bde0e4d62` |
 | Starter APK, the "before" of the script | `pullday-starter-release.apk`, 53,831,901 bytes, built from commit `8e0f1db` |
 | Decisions | [DECISIONS.md](DECISIONS.md), with [REQUIREMENTS.md](REQUIREMENTS.md) as the checklist |
 | Performance script, results and raw output | `perf/run.mjs`, `perf/RESULTS.md`, `perf/results/` |

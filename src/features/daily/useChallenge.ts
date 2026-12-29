@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+import { useCalendars } from 'expo-localization';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
@@ -8,7 +9,7 @@ import { RARITIES } from '@/theme';
 import { formatCardName } from '@/utils/format';
 import { storage } from '@/utils/storage';
 
-import { countAnswers, removeAnswer, saveAnswer } from './progress';
+import { addFinishedDay, countAnswers, removeAnswer, saveAnswer } from './progress';
 import { useUndoWindow } from './useUndoWindow';
 
 const RESULT_MS = 900; // Long enough to read. The next card does not wait for it.
@@ -39,12 +40,26 @@ export function useChallenge(userId: string, day: string, cards: ServerCard[]) {
     return () => clearTimeout(timer);
   }, [result]);
 
-  const recordGrade = (index: number, guess: Rarity) => {
-    const { id, rarity } = cards[index];
-    const saved = saveAnswer(userId, day, index, { cardId: id, guess }, cards.length);
+  // These two run on the UI thread, at the moment of the swipe or the undo.
+  const { timeZone } = useCalendars()[0];
+  const cardIds = cards.map(({ id }) => id);
+  const saveGrade = (index: number, guess: Rarity) => {
+    'worklet';
+    const answer = { cardId: cardIds[index], guess };
+    return saveAnswer(userId, day, index, answer, cardIds.length, timeZone);
+  };
+  const saveUndo = (index: number) => {
+    'worklet';
+    return removeAnswer(userId, day, index);
+  };
+
+  // These two come after it, on the JS thread, and only show what is saved already.
+  const recordGrade = (index: number, guess: Rarity, saved: boolean) => {
+    addFinishedDay(userId, day); // Does nothing until all cards are sorted.
     setAnswered(countAnswers(userId, day));
     if (!saved) return;
 
+    const { rarity } = cards[index];
     const correct = guess === rarity;
     const text = correct
       ? `Correct · ${RARITIES[rarity].label}`
@@ -69,16 +84,22 @@ export function useChallenge(userId: string, day: string, cards: ServerCard[]) {
 
   const recordUndo = (index: number) => {
     closeUndo();
-    if (!removeAnswer(userId, day, cards.length)) return;
-
-    const left = countAnswers(userId, day);
-    setAnswered(left);
+    setAnswered(countAnswers(userId, day));
     setResult(null); // The word is the question again.
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     AccessibilityInfo.announceForAccessibility(
-      `${formatCardName(cards[index].cardName)} is back. ${left} of ${cards.length} sorted.`,
+      `${formatCardName(cards[index].cardName)} is back. ${index} of ${cards.length} sorted.`,
     );
   };
 
-  return { answered, result, isFirstTime, undoWindow, recordGrade, recordUndo };
+  return {
+    answered,
+    result,
+    isFirstTime,
+    undoWindow,
+    saveGrade,
+    saveUndo,
+    recordGrade,
+    recordUndo,
+  };
 }
