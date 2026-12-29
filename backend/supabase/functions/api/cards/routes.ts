@@ -107,7 +107,9 @@ export function cardRoutes(sql: Sql) {
   routes.get('/cards/:id', async (c) => {
     const card = await findCard(sql, c.req.param('id'));
     if (!card) throw apiError(404, 'card_not_found', 'No such card.');
-    return c.json({ ...card, ...(await compareCard(sql, card.id)) });
+    // The comparison is extra. If it fails, the card is still sent, and the app leaves those parts out.
+    const extra = await compareCard(sql, card.id).catch(() => ({}));
+    return c.json({ ...card, ...extra });
   });
 
   routes.get('/catalogue', async (c) => {
