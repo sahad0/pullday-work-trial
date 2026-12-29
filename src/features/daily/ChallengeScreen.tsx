@@ -76,7 +76,7 @@ function Challenge({
   userId: string;
   daily: ServerDaily;
 }) {
-  const { answered, result, isFirstTime, undoWindow, recordGrade, recordUndo } = useChallenge(
+  const { answered, result, isFirstTime, undoWindow, ...challenge } = useChallenge(
     userId,
     day,
     cards,
@@ -87,8 +87,10 @@ function Challenge({
     total,
     nudge: isFirstTime,
     canUndo: undoWindow.canUndo,
-    onGraded: recordGrade,
-    onUndone: recordUndo,
+    saveGrade: challenge.saveGrade,
+    saveUndo: challenge.saveUndo,
+    onGraded: challenge.recordGrade,
+    onUndone: challenge.recordUndo,
   });
 
   // The server would refuse these cards, so they are closed. useToday also looks when the app is opened again.

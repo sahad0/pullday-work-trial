@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 
 import { queryClient } from '@/api/queryClient';
 import type { ServerMe } from '@/api/types';
+import { addFinishedDays } from '@/features/daily/progress';
 import { storage, tokenStorage, userKey } from '@/utils/storage';
 
 // The signed-in user is the last answer of /me. It is saved, so Today opens at once and offline.
@@ -20,6 +21,8 @@ const ME_KEY = 'me';
 const onboardedKey = (userId: string) => userKey(userId, 'onboarded');
 
 let state = readSavedSession();
+// Before the first screen, so all of them already see a day that was finished right before the app was killed.
+if (state.status === 'signedIn') addFinishedDays(state.user.userId);
 const listeners = new Set<() => void>();
 
 function setState(next: SessionState) {
@@ -100,6 +103,7 @@ export async function saveSession(token: string, user: ServerMe) {
   await tokenStorage.set(token);
   const saved: SavedMe = { user, savedAt: Date.now() };
   storage.setJson(ME_KEY, saved);
+  addFinishedDays(user.userId); // The same as at the start of the app: before the screens.
   setState({
     status: 'signedIn',
     token,

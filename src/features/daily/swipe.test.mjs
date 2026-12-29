@@ -64,7 +64,7 @@ globalThis.stubs = {
   },
   'react-native-safe-area-context': { useSafeAreaFrame: () => SCREEN },
   'react-native-worklets': {
-    scheduleOnRN: (run, ...args) => run(...args),
+    scheduleOnRN: (run, ...args) => globalThis.blocked || run(...args),
     scheduleOnUI: (run, ...args) => run(...args),
   },
   './useCardPlace': { useCardPlace: () => CARD },
@@ -82,9 +82,17 @@ registerHooks({
 const { isOnCard } = await import('./swipeRules.ts');
 const { useSwipeCard: startSwiping } = await import('./useSwipeCard.ts');
 
-// With `busy`, React draws no new cards until `draw()`.
-function open({ total = 8, reducedMotion = false, busy = false, refuseUndo = false } = {}) {
+// With `busy`, React draws no new cards until `draw()`. With `blocked`, JS hears nothing at all.
+function open({
+  total = 8,
+  reducedMotion = false,
+  busy = false,
+  blocked = false,
+  refuseUndo = false,
+} = {}) {
   globalThis.reducedMotion = reducedMotion;
+  globalThis.blocked = blocked;
+  const saved = []; // what the UI thread saved
   animations.clear();
   const graded = [];
   const undone = [];
@@ -98,12 +106,22 @@ function open({ total = 8, reducedMotion = false, busy = false, refuseUndo = fal
       total,
       nudge: false,
       canUndo: answered > 0,
-      onGraded: (index, guess) => {
+      saveGrade: (index, guess) => {
+        if (index !== saved.length) return false;
+        saved.push(guess);
+        return true;
+      },
+      saveUndo: (index) => {
+        if (refuseUndo || index !== saved.length - 1) return false;
+        saved.pop();
+        return true;
+      },
+      onGraded: (index, guess, wasSaved) => {
+        assert.equal(wasSaved, true);
         graded.push([index, guess]);
         answered = index + 1;
       },
       onUndone: (index) => {
-        if (refuseUndo) return;
         undone.push(index);
         answered = index;
       },
@@ -131,7 +149,7 @@ function open({ total = 8, reducedMotion = false, busy = false, refuseUndo = fal
     swipe.gesture.onFinalize({ canceled });
     if (!busy) draw();
   };
-  return { swipe, graded, undone, drag, draw, render };
+  return { swipe, saved, graded, undone, drag, draw, render };
 }
 
 const LEFT = -150;
@@ -248,6 +266,32 @@ test('React is behind: three drawn cards are graded, a fourth touch does nothing
   assert.equal(swipe.x.value, 0);
   land();
   assert.deepEqual(graded, three);
+});
+
+test('JS is blocked: every swipe is saved at once, in order, and a caught card is not', () => {
+  const { saved, graded, drag } = open({ blocked: true, busy: true });
+  drag(LEFT, 0);
+  assert.deepEqual(saved, []);
+  drag(RIGHT, 0, { from: NEXT_TO_LEFT });
+  land();
+  assert.deepEqual(saved, ['common', 'rare']);
+  drag(0, -150);
+  drag(20, 0, { from: { x: CARD.x, y: CARD.y - 150 } }); // catches it, and lets it go higher up: thrown again
+  land();
+  assert.deepEqual(saved, ['common', 'rare', 'holo']);
+  assert.deepEqual(graded, []);
+});
+
+test('an undo is saved before JS hears of it', () => {
+  const { saved, undone, drag, draw, render } = open();
+  drag(LEFT, 0);
+  land();
+  draw();
+  const { undo } = render();
+  globalThis.blocked = true;
+  undo();
+  assert.deepEqual(saved, []);
+  assert.deepEqual(undone, []);
 });
 
 test('a short flick counts, and a fast one keeps the speed of the finger', () => {

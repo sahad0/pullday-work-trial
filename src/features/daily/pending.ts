@@ -18,8 +18,12 @@ export const readPending = (userId: string) =>
 
 const save = (userId: string, list: PendingCompletion[]) => storage.setJson(keyFor(userId), list);
 
-export const addPending = (userId: string, item: PendingCompletion) =>
-  save(userId, [...readPending(userId), item]);
+// A day that is in the list already is not added again.
+export function addPending(userId: string, item: PendingCompletion) {
+  const list = readPending(userId);
+  if (list.some(({ requestId }) => requestId === item.requestId)) return;
+  save(userId, [...list, item]);
+}
 
 export const removePending = (userId: string, requestId: string) =>
   save(
