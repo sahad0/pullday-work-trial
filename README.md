@@ -158,7 +158,7 @@ Or with EAS: `npx eas-cli build --profile preview --platform android`.
 
 ## Performance
 
-**APKs:** [the `swipe-saved` release on GitHub](https://github.com/sahad0/pullday-work-trial/releases/tag/swipe-saved) has our newest build: undo, and a swipe is saved also while JavaScript is blocked. [The `undo` release](https://github.com/sahad0/pullday-work-trial/releases/tag/undo) has the build before that, and the starter. The performance report was measured on the build before undo: [the `final14` release](https://github.com/sahad0/pullday-work-trial/releases/tag/final14). The swipe screen was measured again with undo: [requirement-change/performance/](requirement-change/performance/README.md). And once more before and after the fix for lost swipes: [perf/RESULTS.md](perf/RESULTS.md#a-swipe-is-saved-while-javascript-is-blocked).
+**APKs:** [the `card-details` release on GitHub](https://github.com/sahad0/pullday-work-trial/releases/tag/card-details) has our newest build: the card details page with price history, copies, story and set. [The `swipe-saved` release](https://github.com/sahad0/pullday-work-trial/releases/tag/swipe-saved) has the build before that: undo, and a swipe is saved also while JavaScript is blocked. [The `undo` release](https://github.com/sahad0/pullday-work-trial/releases/tag/undo) has the build before that, and the starter. The performance report was measured on the build before undo: [the `final14` release](https://github.com/sahad0/pullday-work-trial/releases/tag/final14). The swipe screen was measured again with undo: [requirement-change/performance/](requirement-change/performance/README.md). And once more before and after the fix for lost swipes: [perf/RESULTS.md](perf/RESULTS.md#a-swipe-is-saved-while-javascript-is-blocked).
 
 - [perf/README.md](perf/README.md): what you need, and how to run the test. About 15 minutes for each build.
 - [perf/RESULTS.md](perf/RESULTS.md): the starter against this app, with charts.
@@ -169,7 +169,7 @@ Or with EAS: `npx eas-cli build --profile preview --platform android`.
 | Item | Where |
 | --- | --- |
 | Repo with its full history | `https://github.com/sahad0/pullday-work-trial`, starter first (`8e0f1db`) |
-| Our APK | `pullday-release-swipe-saved.apk`, 66,660,914 bytes, built from the commit of the lost swipe fix, in [the `swipe-saved` release](https://github.com/sahad0/pullday-work-trial/releases/tag/swipe-saved). SHA-256: `a3039ebbedc97d948bf1e75a9b07bec3d0cb0a181600651299ec9c4bde0e4d62` |
+| Our APK | `pullday-release-card-details.apk`, 96,386,947 bytes, built from commit `a1b7b77`, in [the `card-details` release](https://github.com/sahad0/pullday-work-trial/releases/tag/card-details). SHA-256: `9471c02ca9ba6081c7a2661c33f80961abeb91435c5fba19b5ceed2ba50d0bca`. It is about 30 MB larger than the build before, because of the canvas library of the price chart |
 | Starter APK, the "before" of the script | `pullday-starter-release.apk`, 53,831,901 bytes, built from commit `8e0f1db` |
 | Decisions | [DECISIONS.md](DECISIONS.md), with [REQUIREMENTS.md](REQUIREMENTS.md) as the checklist |
 | Performance script, results and raw output | `perf/run.mjs`, `perf/RESULTS.md`, `perf/results/` |
