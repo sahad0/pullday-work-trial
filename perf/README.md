@@ -21,7 +21,7 @@ One script drives a release build of the app on an Android emulator and measures
 | Size | 53,831,901 bytes | 66,642,262 bytes |
 | Built from commit | `8e0f1db` | `3df371a` |
 
-**The newest build** is `pullday-release-swipe-saved.apk`: undo, and a swipe that is saved while JavaScript is blocked. 66,660,914 bytes, SHA-256 `a3039ebbedc97d948bf1e75a9b07bec3d0cb0a181600651299ec9c4bde0e4d62`, in [the `swipe-saved` release](https://github.com/sahad0/pullday-work-trial/releases/tag/swipe-saved). Only the swipe screen was measured, on an x86_64 build with the same JavaScript: [RESULTS.md](RESULTS.md#a-swipe-is-saved-while-javascript-is-blocked). The two APKs in the table are the ones of the full report.
+**The newest build** is `pullday-release-card-details.apk`, with the card details page: 96,386,947 bytes, SHA-256 `9471c02ca9ba6081c7a2661c33f80961abeb91435c5fba19b5ceed2ba50d0bca`, in [the `card-details` release](https://github.com/sahad0/pullday-work-trial/releases/tag/card-details). Only its card page was measured, one run: [pull request #6](https://github.com/sahad0/pullday-work-trial/pull/6). **The build before it** is `pullday-release-swipe-saved.apk`: undo, and a swipe that is saved while JavaScript is blocked. 66,660,914 bytes, SHA-256 `a3039ebbedc97d948bf1e75a9b07bec3d0cb0a181600651299ec9c4bde0e4d62`, in [the `swipe-saved` release](https://github.com/sahad0/pullday-work-trial/releases/tag/swipe-saved). Only the swipe screen was measured, on an x86_64 build with the same JavaScript: [RESULTS.md](RESULTS.md#a-swipe-is-saved-while-javascript-is-blocked). The two APKs in the table are the ones of the full report.
 
 SHA-256 of the starter: `34a936548de245e44843428829a6eed241eba7dba7b6fd3d7a44d2e7cd518189`
 

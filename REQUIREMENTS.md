@@ -120,7 +120,7 @@ Every requirement of the brief, in its order. **Done** means built and checked. 
 | The brief asks | State | Where, and proof |
 |---|---|---|
 | One requirement change during the trial | Done. Undo the most recent swipe before the day is complete: an Undo key, on for 3 seconds after each swipe. Tried on the emulator; not tried with a screen reader | Decisions 2 |
-| APK | Done: `pullday-release-swipe-saved.apk`, with undo and the fix for lost swipes. The performance report was measured on an earlier build, `pullday-release-final14.apk`; the swipe screen was measured again with undo, and before and after the fix | The `swipe-saved` release on GitHub; `requirement-change/performance/`; `perf/RESULTS.md` |
+| APK | Done: `pullday-release-card-details.apk`, with the card details page, undo and the fix for lost swipes. The performance report was measured on an earlier build, `pullday-release-final14.apk`; the swipe screen was measured again with undo, and before and after the fix | The `card-details` release on GitHub; `requirement-change/performance/`; `perf/RESULTS.md` |
 | README: app and backend from a fresh clone in under 10 minutes | Partly. The app took about 5 minutes on Windows, with the JDK set up and Gradle's downloads there. The backend was not timed, and it needs your own database | `README.md` |
 | Script, results and traces | Done with the build of the report (`final14`). Raw output of the two official runs is in the repo, the other tests are not | `perf/` |
 | DECISIONS.md, one to two pages | Done | `DECISIONS.md` |
