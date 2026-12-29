@@ -60,7 +60,7 @@ Every requirement of the brief, in its order. **Done** means built and checked. 
 
 | The brief asks | State | Where, and proof |
 |---|---|---|
-| A real server behind the contract, no mock | Done: Postgres and one function on Supabase | `backend/`, 12 test files |
+| A real server behind the contract, no mock | Done: Postgres and one function on Supabase | `backend/`, 13 test files |
 | Reachable over the internet, running until the review | Partly. It is hosted, but the free plan pauses after 7 unused days, and nothing keeps it awake | Decisions 2 |
 | The APK points at it | Done | `src/api/client.ts` |
 | Server decides streak, daily card and collection | Done | Decisions 2 |
@@ -83,7 +83,8 @@ Every requirement of the brief, in its order. **Done** means built and checked. 
 | Loading, empty, error and offline states on every screen that loads data | Done where they apply: Today, Challenge, Binder, Card | `StateView.tsx`, `EmptyBinder.tsx`, `SoftPoster.tsx` |
 | Comfortable touch targets, readable contrast, labels for screen readers | Partly. 48 dp targets and labels are there, and small text has a contrast of 4.6:1 or more on the page. With TalkBack on, the main controls have labels and a double tap on a key grades (emulator). Not listened to by a person | `src/theme/`; T: "The final build" |
 | Nothing clips at the largest font | Done at font scale 2.0 on the emulator and the Pixel, also the new key results. Some large words and the keys grow only a little | T: "The final build" and "Earlier builds" |
-| Stretch: rich card page, second capability | Not done | Decisions 2, "Cut" |
+| Stretch: rich card page | Done: price of 13 weeks to slide through, copies, rarity, story and set. Emulator only | Decisions 2, "The card page"; `src/features/card/` |
+| Stretch: second capability | Not done | - |
 
 ## Platform and tooling
 

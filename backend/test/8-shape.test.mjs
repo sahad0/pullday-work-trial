@@ -166,9 +166,12 @@ test('/cards and /cards/:id match Card', async () => {
   items.forEach(assertCard);
   assert.ok(isText(nextCursor));
 
-  const card = await user.get(`/cards/${items[0].id}`);
+  // Only the page of one card also has these two. See 13-compare-card.test.mjs.
+  const { compared, setCards, ...card } = await user.get(`/cards/${items[0].id}`);
   assertCard(card);
   assert.deepEqual(card, items[0]);
+  assertShape(compared, { cards: isWhole, sameRarity: isWhole, moreCopies: isWhole }, 'compared');
+  assert.ok(Array.isArray(setCards));
 });
 
 test('/catalogue has every card, equal to the source data, without story and price history', async () => {

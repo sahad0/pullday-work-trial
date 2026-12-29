@@ -2,8 +2,9 @@ import { View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
-import { useTheme, type CardSkin } from '@/theme';
-import { GIANT_BASELINE, GIANT_DOT, GIANT_LINE, GIANT_SPACING } from '@/utils/giantText';
+import { GiantDot } from '@/components/GiantDot';
+import type { CardSkin } from '@/theme';
+import { GIANT_BASELINE, GIANT_LINE, GIANT_SPACING } from '@/utils/giantText';
 
 import type { CardFlight } from './useCardFlight';
 
@@ -33,7 +34,6 @@ export function GiantName({
   skin,
   flight,
 }: NameProps) {
-  const theme = useTheme();
   const { progress } = flight;
   const riseStyle = useAnimatedStyle(() => {
     const shown = interpolate(progress.value, [0.45, 1], [0, 1], 'clamp');
@@ -46,11 +46,6 @@ export function GiantName({
       transform: [{ translateY: (shown - 1) * size * 0.9 }, { rotate: `${9 * shown}deg` }],
     };
   });
-  const dot = {
-    width: GIANT_DOT.width * size,
-    height: GIANT_DOT.height * size,
-    borderRadius: GIANT_DOT.corner * size,
-  };
 
   return (
     <Animated.View
@@ -92,26 +87,7 @@ export function GiantName({
                 dropStyle,
               ]}
             >
-              <View
-                style={[
-                  dot,
-                  {
-                    position: 'absolute',
-                    top: GIANT_DOT.edge * size,
-                    backgroundColor: theme[skin.edge],
-                  },
-                ]}
-              />
-              <View
-                style={[
-                  dot,
-                  {
-                    borderWidth: GIANT_DOT.line * size,
-                    borderColor: theme[skin.line],
-                    backgroundColor: theme[skin.face],
-                  },
-                ]}
-              />
+              <GiantDot size={size} skin={skin} />
             </Animated.View>
           ) : null}
         </View>

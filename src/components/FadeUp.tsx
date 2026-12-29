@@ -9,10 +9,10 @@ import Animated, {
 
 import { EASE_OUT } from '@/theme';
 
-type Props = { delay: number; style?: ViewStyle; children: ReactNode };
+type Props = { delay: number; rise?: number; style?: ViewStyle; children: ReactNode };
 
 // Used instead of Reanimated's `entering`, which left the content hidden with reduced motion on.
-export function FadeUp({ delay, style, children }: Props) {
+export function FadeUp({ delay, rise = 24, style, children }: Props) {
   const shown = useSharedValue(0);
 
   useEffect(() => {
@@ -21,7 +21,7 @@ export function FadeUp({ delay, style, children }: Props) {
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: shown.value,
-    transform: [{ translateY: (1 - shown.value) * 24 }],
+    transform: [{ translateY: (1 - shown.value) * rise }],
   }));
 
   return <Animated.View style={[style, animatedStyle]}>{children}</Animated.View>;

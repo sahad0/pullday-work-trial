@@ -45,6 +45,17 @@ export type ServerTile = Pick<ServerCard, 'id' | 'cardName' | 'rarity' | 'thumbU
   owned: boolean;
 };
 
+// GET /cards/:id. An older server does not send the last two, so the page must do without them.
+export interface ServerCardPage extends ServerCard {
+  compared?: { cards: number; sameRarity: number; moreCopies: number }; // how many of all cards
+  setCards?: ServerSetCard[]; // the other cards of its set
+}
+
+export type ServerSetCard = Pick<
+  ServerCard,
+  'id' | 'cardName' | 'rarity' | 'thumbUrl' | 'priceCents' | 'population'
+>;
+
 export interface ServerTilePage {
   items: ServerTile[];
   nextCursor: string | null; // null on the last page

@@ -5,7 +5,7 @@ import { FRESH_FOR, KEPT_FOR } from '@/api/cacheTimes';
 import { api } from '@/api/client';
 import { useIsOffline } from '@/api/queryClient';
 import { queryKeys } from '@/api/queryKeys';
-import type { ServerCard } from '@/api/types';
+import type { ServerCard, ServerCardPage } from '@/api/types';
 import { findTappedCard } from '@/features/collection/openCard';
 import type { BinderCard } from '@/features/collection/useBinder';
 import { useCollection } from '@/features/collection/useCollection';
@@ -19,8 +19,10 @@ export type KnownCard = ServerCard | BinderCard;
 export function useCard(id: string, fromTile: boolean) {
   const request = useQuery({
     queryKey: queryKeys.card(id),
-    queryFn: async ({ signal }) => (await api.get<ServerCard>(`/cards/${id}`, { signal })).data,
-    initialData: () => findSavedReward(id), // Today links to this card, also offline.
+    queryFn: async ({ signal }) => (await api.get<ServerCardPage>(`/cards/${id}`, { signal })).data,
+    // Today links to this card, also offline. It counts as old, because only this route has the set of a card.
+    initialData: (): ServerCardPage | undefined => findSavedReward(id),
+    initialDataUpdatedAt: 0,
     staleTime: FRESH_FOR.card,
     gcTime: KEPT_FOR.card,
     networkMode: 'always', // Without internet it fails, so the page can say so instead of waiting.

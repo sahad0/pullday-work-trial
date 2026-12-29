@@ -1,6 +1,8 @@
-export function formatGrade(grader: string, grade: number): string {
-  return `${grader} ${Number.isInteger(grade) ? grade : grade.toFixed(1)}`;
-}
+export const formatGradeNumber = (grade: number): string =>
+  Number.isInteger(grade) ? String(grade) : grade.toFixed(1);
+
+export const formatGrade = (grader: string, grade: number): string =>
+  `${grader} ${formatGradeNumber(grade)}`;
 
 // Names come in capitals. These parts are abbreviations and keep them.
 const KEEP_CAPITALS = new Set([
@@ -65,13 +67,21 @@ export function formatSetName(name: string): string {
   );
 }
 
+// How a card is printed: "ALTERNATE ART" becomes "Alternate Art".
+export const formatVariety = (variety: string): string => formatTitle(variety);
+
 // "12,345"
 export const formatCount = (count: number): string => count.toLocaleString('en-US');
 
 // The word after a number of days.
 export const formatDays = (count: number): string => (count === 1 ? 'day' : 'days');
 
-// In whole dollars: "$253".
-export function formatPrice(cents: number): string {
-  return `$${formatCount(Math.round(cents / 100))}`;
+// "$1,253.10"
+export const formatPrice = (cents: number): string =>
+  `$${formatCount(Math.floor(cents / 100))}.${String(cents % 100).padStart(2, '0')}`;
+
+// How far two prices are apart, as short as possible: "20¢", "$1.01", "$1,208".
+export function formatDifference(cents: number): string {
+  if (cents < 100) return `${cents}¢`;
+  return cents < 100_000 ? formatPrice(cents) : `$${formatCount(Math.round(cents / 100))}`;
 }

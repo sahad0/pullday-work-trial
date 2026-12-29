@@ -1,4 +1,5 @@
-// Where everything on the page of a card goes. Only numbers.
+// Where everything on the first screen of the page of a card goes, and where the posters below it start. Only
+// numbers.
 import { frameSizes } from '@/components/CardFrame';
 import { MIN_TOUCH, typography } from '@/theme';
 import { fitGiant, GIANT_DOT, SMALLEST_SIZE } from '@/utils/giantText';
@@ -8,6 +9,10 @@ import { factsHeight } from './CardFacts';
 import { DOT_GAP, LINE_STEP } from './GiantName';
 
 const NAME_SIZES = [100, 84, 60]; // the largest size on one, two and three lines
+// What stays free below the words, so the first poster looks in from below. A card the user does not have has
+// no line of text there, and the button of the daily pull instead.
+const PEEK = { owned: 70, missing: 107 };
+const BODY_UP = 24; // The first poster starts this far above the end of the rarity: its top is a slope.
 
 type Window = {
   screenWidth: number;
@@ -16,9 +21,15 @@ type Window = {
   fontScale: number;
 };
 
+export type CardLayout = ReturnType<typeof cardLayout>;
+
 // The name, the facts and the words get their room first, and the card takes what is left. So the place of the
 // card is known before anything is drawn, and it can fly there.
-export function cardLayout(name: string, { screenWidth, screenHeight, insets, fontScale }: Window) {
+export function cardLayout(
+  name: string,
+  missing: boolean, // The user does not have this card.
+  { screenWidth, screenHeight, insets, fontScale }: Window,
+) {
   const unit = screenWidth / DESIGN_WIDTH;
 
   const sizes = NAME_SIZES.map((size) => size * unit);
@@ -32,7 +43,8 @@ export function cardLayout(name: string, { screenWidth, screenHeight, insets, fo
 
   const rarityHeight = 72 * unit;
   const noteHeight = typography.large.lineHeight * Math.min(fontScale, typography.large.maxScale);
-  const wordsTop = screenHeight - insets.bottom - 14 * unit - noteHeight - rarityHeight;
+  const belowWords = missing ? PEEK.missing * unit : PEEK.owned * unit + noteHeight;
+  const wordsTop = screenHeight - insets.bottom - belowWords - rarityHeight;
 
   // In a very short window this is below 0.
   const room = wordsTop - factsBottom - 30 * unit;
@@ -46,6 +58,8 @@ export function cardLayout(name: string, { screenWidth, screenHeight, insets, fo
   return {
     unit,
     fontScale,
+    screenWidth,
+    nameBottom,
     factsTop,
     name: { lines, size, baseline },
     photo: {
@@ -54,5 +68,6 @@ export function cardLayout(name: string, { screenWidth, screenHeight, insets, fo
       width: photoWidth,
     },
     words: { top: wordsTop, rarityHeight },
+    bodyTop: wordsTop + rarityHeight - BODY_UP * unit,
   };
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { View } from 'react-native';
 
 import { CARD_RATIO } from '@/components/BlankCard';
 import type { CardBackVariant } from '@/components/CardBack';
@@ -10,16 +11,21 @@ import { LyingCard } from './LyingCard';
 export function DrawnCard({
   width,
   back,
+  asPicture,
   children,
 }: {
   width: number;
   back: CardBackVariant;
+  asPicture?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <LyingCard width={width} height={width / CARD_RATIO}>
-      <ThickCard width={width} back={back} shadow={false} />
-      {children}
+    <LyingCard width={width} height={width / CARD_RATIO} asPicture={asPicture}>
+      {/* The words count from the corner of the card. */}
+      <View>
+        <ThickCard width={width} back={back} shadow={false} />
+        {children}
+      </View>
     </LyingCard>
   );
 }
